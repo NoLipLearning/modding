@@ -521,3 +521,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   movement, so a medic who was clear in the rules was drawn with the nose in the patient's face. `People/Poses/HeadRoom.cs` does it last, with a limit on the speed, or he jerks.
 - **The C# game draws through `Show` in Core/StageUnity.cs, not through `Draw` in Stage.cs** (Jan 2): a light fix sent from `Draw` compiled, passed every
   check and did nothing in the film. Whatever a picture begins or ends with goes in a method that both call (`LampsFrom`, `LampsTo`).
+- **"Every second" with `tick % 60` is everybody in the same tick** (Jan 2): forty rioters all looked for their way at once, every two seconds, and that one step
+  took ten times as long. Give each their own moment (`Turn` in Protest.cs). An average hides it: look at the slowest steps (`march steps` in tools/unity/playcs).

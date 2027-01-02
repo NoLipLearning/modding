@@ -235,6 +235,11 @@ namespace PaidLeave.Sim
                 return;
             var tick = Js.Round(world.t * 30);
             var every = FIDGET_S * 30;
+            // (Nobody's turn in this tick: no list of everybody, 30 times a second.)
+            if (tick < 60) return;
+            var any = false;
+            for (var n = world.extras.Count + world.civilians.Count; n >= 0 && !any; n--) any = !Js.Truthy((tick + n * 67) % every);
+            if (!any) return;
             var everyone = new List<string> {
                 "driver",
                 Js.Spread(world.extras.Map((_, i) => $"extra{Js.Str(i + 1)}")),

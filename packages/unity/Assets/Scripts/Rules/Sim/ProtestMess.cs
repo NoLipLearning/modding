@@ -126,8 +126,8 @@ namespace PaidLeave.Sim
 
         static OnFoot Foot(World world, Civilian c)
         {
-            foreach (var p in CarHit.OnFoot(world)) if (p.id == c.id) return p;
-            return null;
+            if (c.state == "gone" || c.state == "down" || !(c.pos.y - SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z) < 0.9)) return null;
+            return new OnFoot { kind = "civ", i = world.civilians.IndexOf(c), id = c.id, pos = c.pos };
         }
 
         /// <summary>Over they go; whoever stands right there in that direction goes with them, a moment later. `nth`: of a row already falling.</summary>

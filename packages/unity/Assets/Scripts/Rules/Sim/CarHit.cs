@@ -97,58 +97,41 @@ namespace PaidLeave.Sim
         public static List<OnFoot> OnFoot(World world)
         {
             var @out = new List<OnFoot>();
-            object Add(string kind, double i, string id, Vec3 pos) =>
-                pos.y - SharedTerrain.HeightAt(world.level, pos.x, pos.z) < 0.9 ? @out.Push(
-                    new OnFoot { kind = kind, i = i, id = id, pos = pos }
-                ) : (double?)null;
+            void Add(string kind, double i, string id, Vec3 pos)
+            {
+                if (pos.y - SharedTerrain.HeightAt(world.level, pos.x, pos.z) < 0.9) @out.Add(new OnFoot { kind = kind, i = i, id = id, pos = pos });
+            }
             if (world.opts.patrol != true)
             {
-                new List<Driver> { world.driver, Js.Spread(world.extras) }.ForAll(
-                    (d, i) =>
-                    {
-                        if (OnFeet(d)) Add("suspect", i, $"suspect:{Js.Str(i)}", d.pos);
-                    }
-                );
+                if (OnFeet(world.driver)) Add("suspect", 0, "suspect:0", world.driver.pos);
+                for (var i = 0; i < world.extras.Count; i++)
+                    if (OnFeet(world.extras[i])) Add("suspect", i + 1, $"suspect:{Js.Str(i + 1)}", world.extras[i].pos);
             }
-            world.civilians.ForAll(
-                (c, i) =>
-                {
-                    if (c.state != "gone"
-                    && c.state != "down") Add("civ", i, c.id, c.pos);
-                }
-            );
-            world.walkers.ForAll(
-                (w, i) =>
-                {
-                    if (w.down != true
-                    && !StreetStop.OffStreet(w)) Add("walker", i, Raycast.WalkerId(i), w.pos);
-                }
-            );
-            world.ems?.medics.ForAll(
-                (m, i) =>
-                {
-                    if (!m.gone
-                    && m.down != true
-                    && m.seat == null) Add("medic", i, $"medic:{Js.Str(i)}", m.pos);
-                }
-            );
-            world.fireCrew?.men.ForAll(
-                (m, i) =>
-                {
-                    if (!m.gone
-                    && !new List<string> { "down", "fallen", "tased" }.Contains(
-                        m.act
-                    )) Add("fire", i, $"fire:{Js.Str(i)}", m.pos);
-                }
-            );
-            world.officers.ForAll(
-                (o, i) =>
-                {
-                    if (o.alive
-                    && o.seated != true
-                    && o.away != true) Add("officer", i, $"officer:{Js.Str(i)}", o.pos);
-                }
-            );
+            for (var i = 0; i < world.civilians.Count; i++)
+            {
+                var c = world.civilians[i];
+                if (c.state != "gone" && c.state != "down") Add("civ", i, c.id, c.pos);
+            }
+            for (var i = 0; i < world.walkers.Count; i++)
+            {
+                var w = world.walkers[i];
+                if (w.down != true && !StreetStop.OffStreet(w)) Add("walker", i, Raycast.WalkerId(i), w.pos);
+            }
+            for (var i = 0; i < (world.ems?.medics.Count ?? 0); i++)
+            {
+                var m = world.ems.medics[i];
+                if (!m.gone && m.down != true && m.seat == null) Add("medic", i, $"medic:{Js.Str(i)}", m.pos);
+            }
+            for (var i = 0; i < (world.fireCrew?.men.Count ?? 0); i++)
+            {
+                var m = world.fireCrew.men[i];
+                if (!m.gone && m.act != "down" && m.act != "fallen" && m.act != "tased") Add("fire", i, $"fire:{Js.Str(i)}", m.pos);
+            }
+            for (var i = 0; i < world.officers.Count; i++)
+            {
+                var o = world.officers[i];
+                if (o.alive && o.seated != true && o.away != true) Add("officer", i, $"officer:{Js.Str(i)}", o.pos);
+            }
             if (world.k9 != null
                 && world.k9.handler.down != true
                 && world.k9.phase != "gone"

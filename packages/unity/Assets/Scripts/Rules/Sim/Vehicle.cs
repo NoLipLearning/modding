@@ -810,14 +810,17 @@ namespace PaidLeave.Sim
             MessRules.RoundStands(world, p, r);
             foreach (var car in world.cars)
             {
+                var dx = p.x - car.pos.x;
+                var dz = p.z - car.pos.z;
+                var half = car.half ?? CAR_HALF;
+                // Nowhere near it, however it stands.
+                var near = half.x + half.z + r + 0.01;
+                if (dx > near || dx < -near || dz > near || dz < -near) continue;
                 // Work in the car's frame, where its footprint is an axis-aligned box.
                 var s = V8.Sin(car.yaw);
                 var c = V8.Cos(car.yaw);
-                var dx = p.x - car.pos.x;
-                var dz = p.z - car.pos.z;
                 var lx = dx * c - dz * s;
                 var lz = dx * s + dz * c;
-                var half = car.half ?? CAR_HALF;
                 var nx = Math.Max(-half.x, Math.Min(lx, half.x));
                 var nz = Math.Max(-half.z, Math.Min(lz, half.z));
                 var ox = lx - nx;

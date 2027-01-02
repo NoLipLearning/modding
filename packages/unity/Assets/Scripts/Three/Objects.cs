@@ -37,7 +37,7 @@ namespace PaidLeave.Three
         public Object3D()
         {
             rotation.changed = () => quaternion.SetFromEuler(rotation, false);
-            quaternion.changed = () => rotation.SetFromQuaternion(quaternion, null, false);
+            quaternion.changed = () => rotation.late = quaternion;
         }
 
         public Object3D Add(params Object3D[] all)

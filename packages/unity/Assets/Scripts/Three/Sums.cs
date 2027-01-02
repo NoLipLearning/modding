@@ -119,25 +119,34 @@ namespace PaidLeave.Three
         double _x, _y, _z;
         string _order;
         internal Action changed;
-        public double x { get => _x; set { _x = value; changed?.Invoke(); } }
-        public double y { get => _y; set { _y = value; changed?.Invoke(); } }
-        public double z { get => _z; set { _z = value; changed?.Invoke(); } }
-        public string order { get => _order; set { _order = value; changed?.Invoke(); } }
+        /// The turn these angles are still to be worked out from, or null. Joints are turned a thousand times a picture, and hardly anybody asks for
+        /// their angles.
+        internal Quaternion late;
+        void Now() { var q = late; late = null; SetFromQuaternion(q, null, false); }
+        public double x { get { if (late != null) Now(); return _x; } set { if (late != null) Now(); _x = value; changed?.Invoke(); } }
+        public double y { get { if (late != null) Now(); return _y; } set { if (late != null) Now(); _y = value; changed?.Invoke(); } }
+        public double z { get { if (late != null) Now(); return _z; } set { if (late != null) Now(); _z = value; changed?.Invoke(); } }
+        public string order { get => _order; set { if (late != null) Now(); _order = value; changed?.Invoke(); } }
         public Euler(double x = 0, double y = 0, double z = 0, string order = "XYZ") { _x = x; _y = y; _z = z; _order = order; }
         public Euler Set(double x, double y, double z, string order = null)
         {
+            late = null;
             _x = x; _y = y; _z = z; _order = order ?? _order;
             changed?.Invoke();
             return this;
         }
-        public Euler Copy(Euler e) => Set(e._x, e._y, e._z, e._order);
-        public Euler Clone() => new Euler(_x, _y, _z, _order);
+        public Euler Copy(Euler e) => Set(e.x, e.y, e.z, e._order);
+        public Euler Clone() => new Euler(x, y, z, _order);
         public Euler SetFromRotationMatrix(Matrix4 m, string order = null, bool tell = true)
         {
             var e = m.elements;
-            double m11 = e[0], m12 = e[4], m13 = e[8], m21 = e[1], m22 = e[5], m23 = e[9], m31 = e[2], m32 = e[6], m33 = e[10];
-            double C(double v) => Math.Max(-1, Math.Min(1, v));
+            return Turned(e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10], order, tell);
+        }
+        Euler Turned(double m11, double m12, double m13, double m21, double m22, double m23, double m31, double m32, double m33, string order, bool tell)
+        {
+            static double C(double v) => Math.Max(-1, Math.Min(1, v));
             order ??= _order;
+            late = null;
             const double near = 0.9999999;
             switch (order)
             {
@@ -171,8 +180,13 @@ namespace PaidLeave.Three
             if (tell) changed?.Invoke();
             return this;
         }
-        public Euler SetFromQuaternion(Quaternion q, string order = null, bool tell = true) =>
-            SetFromRotationMatrix(new Matrix4().MakeRotationFromQuaternion(q), order, tell);
+        public Euler SetFromQuaternion(Quaternion q, string order = null, bool tell = true)
+        {
+            // The turn as in `Matrix4.Compose`, without making one.
+            double x = q.x, y = q.y, z = q.z, w = q.w, x2 = x + x, y2 = y + y, z2 = z + z;
+            double xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+            return Turned(1 - (yy + zz), xy - wz, xz + wy, xy + wz, 1 - (xx + zz), yz - wx, xz - wy, yz + wx, 1 - (xx + yy), order, tell);
+        }
     }
 
     public class Quaternion
@@ -218,7 +232,11 @@ namespace PaidLeave.Three
         public Quaternion SetFromRotationMatrix(Matrix4 m)
         {
             var e = m.elements;
-            double m11 = e[0], m12 = e[4], m13 = e[8], m21 = e[1], m22 = e[5], m23 = e[9], m31 = e[2], m32 = e[6], m33 = e[10], trace = m11 + m22 + m33;
+            return Turned(e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]);
+        }
+        internal Quaternion Turned(double m11, double m12, double m13, double m21, double m22, double m23, double m31, double m32, double m33)
+        {
+            var trace = m11 + m22 + m33;
             if (trace > 0) { var s = 0.5 / Math.Sqrt(trace + 1.0); return Set((m32 - m23) * s, (m13 - m31) * s, (m21 - m12) * s, 0.25 / s); }
             if (m11 > m22 && m11 > m33) { var s = 2.0 * Math.Sqrt(1.0 + m11 - m22 - m33); return Set(0.25 * s, (m12 + m21) / s, (m13 + m31) / s, (m32 - m23) / s); }
             if (m22 > m33) { var s = 2.0 * Math.Sqrt(1.0 + m22 - m11 - m33); return Set((m12 + m21) / s, 0.25 * s, (m23 + m32) / s, (m13 - m31) / s); }
@@ -412,10 +430,8 @@ namespace PaidLeave.Three
             if (det == 0) { s.Set(1, 1, 1); q.Identity(); return this; }
             double sx = Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), sy = Math.Sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]), sz = Math.Sqrt(e[8] * e[8] + e[9] * e[9] + e[10] * e[10]);
             if (det < 0) sx = -sx;
-            var m = Clone();
             double ix = 1 / sx, iy = 1 / sy, iz = 1 / sz;
-            for (var i = 0; i < 3; i++) { m.elements[i] *= ix; m.elements[4 + i] *= iy; m.elements[8 + i] *= iz; }
-            q.SetFromRotationMatrix(m);
+            q.Turned(e[0] * ix, e[4] * iy, e[8] * iz, e[1] * ix, e[5] * iy, e[9] * iz, e[2] * ix, e[6] * iy, e[10] * iz);
             s.Set(sx, sy, sz);
             return this;
         }

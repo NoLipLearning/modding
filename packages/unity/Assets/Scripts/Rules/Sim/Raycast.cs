@@ -473,6 +473,20 @@ namespace PaidLeave.Sim
             return x * x + z * z > reach * reach;
         }
 
+        /// <summary>How far from the hips any part of somebody who lies there can be met: to the joint furthest off, and as thick as people get.</summary>
+        static double Spread(Ragdoll rd)
+        {
+            var pos = rd.pos;
+            var hips = (int)RagdollBody.P.pelvis * 3;
+            double most = 0;
+            for (var i = 0; i < pos.Length; i += 3)
+            {
+                double x = pos[i] - pos[hips], z = pos[i + 2] - pos[hips + 2];
+                most = Math.Max(most, x * x + z * z);
+            }
+            return Math.Sqrt(most) + 0.8;
+        }
+
         /// <summary>Where a ray meets one body no further off than `far`, or null. `skip` leaves out what is no longer there.</summary>
         public static MeetBodyResult MeetBody(
             Skeleton skel,
@@ -587,7 +601,7 @@ namespace PaidLeave.Sim
                 if (c.state == "gone") continue;
                 // Somebody who lies out of the way: seen before their whole body is worked out, for every ray anew.
                 var lies = world.bodies?[c.id]?.rd;
-                if (lies != null && GoesPast(Bodies.PelvisOf(lies), origin, rd, best?.dist ?? maxDist)) continue;
+                if (lies != null && GoesPast(Bodies.PelvisOf(lies), origin, rd, best?.dist ?? maxDist, big ? 5 : Spread(lies))) continue;
                 var limp = lies == null || still != null && still.ContainsKey(c) ? null : Bodies.BodyOf(world, c.id);
                 // In a crowd (Mobs.cs, Protest.cs) that leaves too many: standing up, an ordinary body ends well within two metres.
                 if (lies == null && GoesPast(c.pos, origin, rd, best?.dist ?? maxDist, !big && (c.mob != null || c.suit is { size: < 1.2 }) ? 2 : 5)) continue;
