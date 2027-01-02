@@ -22,6 +22,8 @@ namespace PaidLeave.Core
         /// Behind the loading card: how long (ms) new things may take in one picture (0: as long as it takes), and whether all of them are there.
         double Share { set; }
         bool Settled { get; }
+        /// Something covers all of the 3D: none of it is drawn until this is false again. The page and the display still are.
+        bool Covered { set; }
         /// What it holds on to at the moment, for the developer menu: shapes, pictures, and paints.
         (double shapes, double pictures, double paints) Kept { get; }
     }
@@ -275,7 +277,7 @@ namespace PaidLeave.Core
                     Play.DisplayAgain();
                 }
                 var behind = Desk.Mode != "play" && Desk.Mode != "video" && Desk.Mode != "clip" && !Menus.MakingClip;
-                if (!behind) Unveil();
+                if (!behind) { Unveil(); parts.Screen.Covered = false; }
                 if (Desk.Mode == "video")
                 {
                     Video.Videos.Turn(dt);
@@ -431,7 +433,9 @@ namespace PaidLeave.Core
             // Not while the speed is measured: it takes up a part of the computer.
             if (!probing && !handing) Views.MeetTheTown();
             // A film covers all of this; only the speed check still needs it drawn.
-            if (Menus.FilmCovers && !probing && !handing) return;
+            var covered = Menus.FilmCovers && !probing && !handing;
+            parts.Screen.Covered = covered;
+            if (covered) return;
             // The last call's people (or nobody's suspect, arms out, waiting for a first one) aren't extras here.
             away.Clear();
             void Hide(IPerson p)

@@ -342,6 +342,8 @@ namespace PaidLeave.Core
 
         int Me => net?.Me ?? 0;
 
+        /// The player's own mouse turns the view, and nobody does it for them.
+        bool steered;
         /// What the keys ask, in the words of the rules.
         PlayerInput Keys()
         {
@@ -355,6 +357,7 @@ namespace PaidLeave.Core
                 command = i.Command, ask = i.Ask,
             };
             TestInput?.Invoke(to);
+            steered = to.yaw == i.Yaw && to.pitch == i.Pitch;
             return to;
         }
         /// The same for the server, which has a smaller language: what only matters on your own isn't in it.

@@ -58,6 +58,7 @@ namespace PaidLeave
         /// Something of the page is on the screen: then this shows the display too, and `HudUnity.Show` must not be called.
         public bool Open => PageWindow.Painted;
 
+        static readonly bool Mac = Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor;
         static void Typed(char c) { if (!char.IsControl(c)) PageWindow.Type(c.ToString()); }
         static void Focus(bool here) { if (!here) PageWindow.Away(); }
 
@@ -78,7 +79,8 @@ namespace PaidLeave
             if (Mouse.current is { } m)
             {
                 var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
-                PageWindow.Move(at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
+                var (dx, dy) = PageWindow.Came(by.x, by.y, Mac);
+                PageWindow.Move(at.x / dots, (Game.Size.y - at.y) / dots, dx, dy);
                 Button(0, m.leftButton);
                 Button(1, m.middleButton);
                 Button(2, m.rightButton);

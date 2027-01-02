@@ -42,9 +42,24 @@ namespace PaidLeave.Core
         public void SetQuality(QualityPreset preset)
         {
             bloom = preset.Bloom;
-            eye.GetUniversalAdditionalCameraData().renderShadows = preset.Shadows;
+            shadows = preset.Shadows;
             quality = preset.Copy();
             Fit();
+        }
+        bool shadows = true, covered;
+        int sees;
+        /// The camera stays, because the page is laid over its picture, but it sees nothing and its picture is small. Until Jan 2 it drew the whole
+        /// street behind the title screen's film, at the full size of the window, and on Eric's Mac the cursor dragged.
+        public bool Covered
+        {
+            set
+            {
+                if (value == covered) return;
+                covered = value;
+                if (covered) (sees, eye.cullingMask) = (eye.cullingMask, 0);
+                else eye.cullingMask = sees;
+                Fit();
+            }
         }
         /// Null on a screen that was never given a setting (PhotoUnity.cs): it draws with the game's.
         QualityPreset quality;
@@ -53,11 +68,12 @@ namespace PaidLeave.Core
         void Fit()
         {
             var full = Filming && !AsSet;
+            eye.GetUniversalAdditionalCameraData().renderShadows = shadows && !covered;
             if (quality == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe)) return;
 #if UNITY_EDITOR
             Keep(pipe);
 #endif
-            var scale = full ? 1 : (float)quality.Part;
+            var scale = covered ? 0.25f : full ? 1 : (float)quality.Part;
             if (!Mathf.Approximately(pipe.renderScale, scale)) pipe.renderScale = scale;
             var shadow = (int)(full ? System.Math.Max(2048, quality.ShadowMap) : quality.ShadowMap);
             // The sun's sheet holds a near and a far picture, each half as wide as the sheet.

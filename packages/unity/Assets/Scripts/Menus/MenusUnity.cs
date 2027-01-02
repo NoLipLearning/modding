@@ -92,7 +92,8 @@ namespace PaidLeave
             if (Mouse.current is { } m)
             {
                 var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
-                game.InvokeMethod("move", at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
+                var (dx, dy) = Front.PageWindow.Came(by.x, by.y, Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor);
+                game.InvokeMethod("move", at.x / dots, (Game.Size.y - at.y) / dots, dx, dy);
                 var n = 0;
                 foreach (var b in new[] { m.leftButton, m.middleButton, m.rightButton })
                 {

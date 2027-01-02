@@ -17,6 +17,9 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
 - If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+- On a Mac `Mouse.delta` is a quarter of the way in points, on purpose (Unity's issue UUM-148888), so the view turned about eleven times less than in the browser game. All mouse ways go through `PageWindow.Came`.
+- Quick pictures do not mean a quick menu: our C# took under 0.1 ms, yet a highlight came a second late because the painter's own thread repainted the whole sheet at 3024x1718. Time that thread too (`MenuSheet.Took`, `ALONE=menu`).
+- A soft shadow goes under the shape as a blurred shape (`Painter.Shadow`), not as a drop shadow on a finished picture: that took almost a second for one menu page.
 - A see-through shader cannot read `_CameraDepthTexture` here: URP copies it only after everything see-through is drawn, and the lens's ink needs it that way. Hand over what the shader has to know instead (`Cloud.shader`: how far in front of its wall a puff is).
 - What the town draws is not always known to the rules: the park's slide was a picture with one solid pole, and people walked through it. Anything to walk round needs a place in `Gather.cs` (`LANDMARKS`, `WIDE`).
 - Something thrown against a box that stands on the floor can dip under the floor in the same step, miss the box's side and end up inside it. Push it out again after every correction (`Flecks.Free`).

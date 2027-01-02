@@ -75,7 +75,7 @@ static partial class Program
         PaidLeave.Three.Pen.Wide = sheet.Wide;
         Pen.Forget();
         var to = new PageSheet(sheet);
-        (Doc.Host, Painting.Host) = (to, to);
+        (Doc.Host, Painting.Host) = (to, Environment.GetEnvironmentVariable("ALONE") == "menu" ? Sweep.Smooth(sheet, to) : to);
         Doc.Open(Json.Parse(File.ReadAllText(made + "/page.json")));
         PageWindow.Open();
         PageWindow.Size(1280, 720);
@@ -116,6 +116,8 @@ static partial class Program
             effects.Drawn();
             return null;
         };
+        var behindFilm = false;
+        answers["screen.set_Covered"] = a => { behindFilm = (bool)a[0]; return null; };
         answers["room.Room"] = _ => Make<ICoopRoom>("coop");
         answers["room.Voice"] = _ => Make<IRoomVoice>("voice");
         answers["coop.Me"] = _ => -1;
@@ -245,7 +247,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu")
         {
             double Row(string text)
             {
@@ -277,6 +279,7 @@ static partial class Program
             else if (alone == "fixed") Sweep.Fixed(kit);
             else if (alone == "reported") Sweep.Reported(kit);
             else if (alone == "still") Sweep.Still(kit);
+            else if (alone == "menu") Sweep.Menu(kit, sheet, () => drawn, () => behindFilm);
             else
             {
                 var part = alone[6..].Split('/');
