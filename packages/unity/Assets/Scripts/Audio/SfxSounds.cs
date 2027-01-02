@@ -474,13 +474,15 @@ namespace PaidLeave.GameSound
             shake.Stop(t + seconds + 0.05);
             for (var i = 0; i < Math.Floor(seconds / 0.07); i++) Hit(d, 0.04, 4200, 2600, 0.12, Pass.Band, 5, i * 0.07);
         }
-        /// Pepper spray: a long hiss from the can.
+        /// Pepper spray: a stream out of a can under pressure, and the patter of it where it lands.
         public void Spray(V3? at = null)
         {
             Note("spray");
             var d = Out(at);
-            Hit(d, 0.7, 5200, 3800, 0.3, Pass.High, 0.8);
-            Hit(d, 0.5, 2600, 2200, 0.18, Pass.Band, 2, 0.05);
+            Hit(d, 0.45, 6400, 4600, 0.14, Pass.High, 0.8);
+            Hit(d, 0.5, 2300, 1500, 0.34, Pass.Band, 1.1, 0.01);
+            Hit(d, 0.45, 760, 520, 0.2, Pass.Band, 1.6, 0.05);
+            for (var i = 0; i < 9; i++) Hit(d, 0.035, 900 + Random() * 1500, 500, 0.1 + Random() * 0.16, Pass.Band, 3, 0.16 + i * 0.045 + Random() * 0.03);
         }
         /// One puff of a fire extinguisher; five of them a second run together into a roar.
         public void Extinguisher(V3? at = null)
@@ -743,7 +745,7 @@ namespace PaidLeave.GameSound
             Hit(d, 1.1, 5200, 2600, 0.22, Pass.High, 0.7, 0.05);
         }
         /// What happens to somebody's blow-up suit (`Protest`). A suit for two is lower.
-        public void Suit(string phase, V3? at, double size = 1)
+        public void Suit(string phase, V3? at, double size = 1, long? pick = null)
         {
             Note("suit:" + phase);
             var d = Out(at);
@@ -770,6 +772,18 @@ namespace PaidLeave.GameSound
                 // Pepper into the blades: they choke on it and come back.
                 case "fan": Hit(d, 0.3, 3200, 1500, 0.34, Pass.Band, 1.5); Beep(d, 210 * low, 0.28, 0.22, Wave.Saw, 120 * low); Beep(d, 120 * low, 0.3, 0.14, Wave.Saw, 205 * low, 0.26); break;
                 case "drip": Hit(d, 0.12, 2400, 900, 0.16, Pass.Band, 2); break;
+                // The recordings, each in the voice of whoever is in there, out through a layer of vinyl.
+                case "coughfit": if (!Voice(new[] { "coughfit" }, at, 1, 0, pick)) Voice(new[] { "cough" }, at, 1, 0, pick); Hit(d, 0.1, 500, 200, 0.2, Pass.Low, 2); break;
+                case "sick" when Voice(new[] { "vomit" }, at, 1, 0, pick): Rec("splat", d, 0.55, 1.15, low); break;
+                // Out of the back of it: the pump of the fan, then all of it on the road.
+                case "hurl": if (!Voice(new[] { "retch" }, at, 0.9, 0, pick)) Raspberry(95, 70, 0.3, 0.2); Raspberry(150, 70, 0.7, 0.2, 0.1); if (!Rec("splat", d, 1, 0.3, low)) Hit(d, 0.3, 620, 200, 0.6, Pass.Low, 3, 0.3); Rec("splat", d, 0.7, 0.62, 0.85 * low); break;
+                case "rain": Rec("splat", d, 0.45, 0.35, 1.25); break;
+                case "slip": Beep(d, 900, 0.16, 0.16, Wave.Sine, 2300); Hit(d, 0.12, 1900, 3600, 0.3, Pass.Band, 6); Thud(at); Rec("splat", d, 0.5, 0.3, 1.1); break;
+                // Everything the wrong way round: in, tighter, and it creaks.
+                case "tight": Beep(d, 620, 0.7, 0.14, Wave.Triangle, 150); Hit(d, 0.7, 3200, 500, 0.4, Pass.Band, 1.6); for (var i = 0; i < 6; i++) Hit(d, 0.05, 2300 - i * 180, 1900, 0.2, Pass.Band, 9, 0.35 + i * 0.1); break;
+                case "hop": Hit(d, 0.06, 1500, 2100, 0.18, Pass.Band, 8); Hit(d, 0.07, 300, 110, 0.35, Pass.Low, 1, 0.3); break;
+                case "plank": Beep(d, 420, 0.4, 0.1, Wave.Triangle, 190); Hit(d, 0.16, 400, 90, 0.9, Pass.Low, 1, 0.42); Hit(d, 0.06, 2200, 900, 0.3, Pass.Band, 2, 0.42); break;
+                case "ball": Boing(95, 0.4); for (var i = 1; i < 9; i++) Hit(d, 0.1, 380, 150, 0.45, Pass.Low, 1, i * 0.3); break;
                 case "sick": Raspberry(95, 70, 0.3, 0.2); Hit(d, 0.2, 620, 200, 0.6, Pass.Low, 3, 0.26); foreach (var i in new[] { 0, 1, 2 }) Beep(d, 150 + i * 35, 0.06, 0.22, Wave.Sine, 300 + i * 50, 0.34 + i * 0.1); break;
                 // Blown up too far: rubber stretching, higher and higher.
                 case "fill": Beep(d, 170 * low, 0.9, 0.16, Wave.Triangle, 620 * low); Hit(d, 0.9, 900, 3400, 0.16, Pass.Band, 2); for (var i = 0; i < 4; i++) Hit(d, 0.05, 1700 + i * 350, 2300 + i * 350, 0.16, Pass.Band, 9, 0.2 + i * 0.17); break;

@@ -90,8 +90,9 @@ namespace PaidLeave.Front
             el.Style["display"] = "none";
         }
         /// `down`: how far down the window. What you put on is put on before your face: that card stays off it.
-        static string Big(string text, string small = null, double down = 0) =>
-            $"<br><span style=\"display:block;margin-top:{Js.Str(Js.Round(14 + down * PageWindow.Top.H))}px;padding:8px 22px;border-radius:6px;background:rgba(0,0,0,.72);font-size:26px\">{text}" +
+        /// `under`: how far a radio line has pushed all of it down already. A card with a place of its own stays where it is.
+        static string Big(string text, string small = null, double down = 0, double under = 0) =>
+            $"<br><span style=\"display:block;margin-top:{Js.Str(Math.Max(14, Js.Round(14 + down * PageWindow.Top.H - under)))}px;padding:8px 22px;border-radius:6px;background:rgba(0,0,0,.72);font-size:26px\">{text}" +
             (small == null ? "" : $"<br><span style=\"font-size:16px;color:#fff\">{small}</span>") + "</span>";
 
         /// `use`: the key that puts things on, as this player has it.
@@ -115,12 +116,14 @@ namespace PaidLeave.Front
                 banner = f.Clear ? Big("STREET'S CLEAR") : f.LastCleared ? Big("THAT LOT'S DONE", "There's more coming. Breathe through the mask.") : Big(Part(f.Kind), $"Part {Js.Str(f.Wave)} of {Js.Str(f.Last)}");
                 bannerUntil = now + 3.5;
             }
+            // Under a radio line, which has the top of the screen.
+            var at = Draw.RadioStrip() is { } radio ? Js.Round((radio.Bottom + 8) / Draw.H * PageWindow.Top.H) : 18;
             string html;
             if (f.Phase == "gear")
             {
                 html = $"HOT AIR · Riot gear {Js.Str(f.On)} of {Js.Str(f.Of)}" + (f.Next != null
-                    ? Big($"Put on the {Piece(f.Next)}: press {use}", f.On == 0 ? "They're coming down Mill Road." : f.Next == "riotHelmet" ? "You smell like a garden hose now." : null, LOW)
-                    : f.Waiting > 0 ? Big("You're dressed", "Your partner's still looking for the other shin.", LOW) : Big("You're dressed", "Here they come.", LOW));
+                    ? Big($"Put on the {Piece(f.Next)}: press {use}", f.On == 0 ? "They're coming down Mill Road." : f.Next == "riotHelmet" ? "You smell like a garden hose now." : null, LOW, at - 18)
+                    : f.Waiting > 0 ? Big("You're dressed", "Your partner's still looking for the other shin.", LOW, at - 18) : Big("You're dressed", "Here they come.", LOW, at - 18));
             }
             else
             {
@@ -130,8 +133,7 @@ namespace PaidLeave.Front
                 else if (f.Next != null) html += Hint($"You still need the {Piece(f.Next)}: press {use}");
                 else if (!f.Ended && Said(f) is { } hint) html += Hint(hint);
             }
-            // Under a radio line, which has the top of the screen.
-            var top = Draw.RadioStrip() is { } radio ? $"{Js.Str(Js.Round((radio.Bottom + 8) / Draw.H * PageWindow.Top.H))}px" : "18px";
+            var top = $"{Js.Str(at)}px";
             if (top != place) el.Style["top"] = place = top;
             if (html == previous) return;
             el.InnerHTML = html;

@@ -977,6 +977,17 @@ namespace PaidLeave.Core
             var suited = Inflatable.KindOf(c.wear) != null;
             h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
             if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
+            // Shrunk tight the cloth goes where they look, and their face is pressed flat on the window: a nose as long as ever would be through it.
+            var tight = suited && c.air is { } left ? SharedMath.Clamp((0.75 - left) / 0.25, 0, 1) : 0;
+            var neck = h.Bones.neck;
+            neck.scale.z = 1 - 0.34 * tight;
+            if (tight > 0)
+            {
+                double most = 0.12 + 0.6 * (1 - tight);
+                (neck.rotation.x, neck.rotation.y, neck.rotation.z) = (SharedMath.Clamp(neck.rotation.x, -most, most), SharedMath.Clamp(neck.rotation.y, -most, most), SharedMath.Clamp(neck.rotation.z, -most, most));
+            }
+            if (suited) Inflatable.KeepIn(h.Dressed.carry, neck, PaidLeave.People.Rig.NeckY);
+            else if (neck.position.z != 0) neck.position.Set(0, PaidLeave.People.Rig.NeckY, 0);
             Holds.Bystander(id, h, f, c.body == null);
         }
 

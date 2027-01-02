@@ -25,7 +25,7 @@ $U -batchmode -quit -projectPath . -executeMethod PaidLeave.Make.Mac --to <folde
 The same three are in the editor under the "Paid Leave PD" menu. The built game understands:
 
 - `--film=<folder> --proof=<file> --seed=12`: plays itself, saves pictures, sound and every key press
-- `--speed=<file>`: plays itself as fast as it can and writes down the frame rate (with `--csharp` too, where `--quality=low|medium|high|ultra` picks the graphics)
+- `--speed=<file>`: plays itself as fast as it can and writes down the frame rate (with `--csharp` too, where `--quality=low|medium|high|ultra` picks the graphics; `--card` begins behind the loading card and counts from when it is gone, as in play)
 - `--csharp --trace-states=<file>`: in a build made with `--development`, writes down what the graphics card had to make, for `states/` (see `Core/ReadyUnity.cs`); `--cold` starts without it, `--ready-at-once` makes all of it before the first picture and says how long that took
   - `states/WindowsPlayer-Direct3D12.graphicsstate` was written down on the PC on Jan 1: in a fresh build it cut the stop at the first shot from 150 to 33 ms. A paint or shader that changes later only makes it help less; then write it down again
 - `-batchmode -nographics --check --check-out=<file>`: the fixed script for all four drivers

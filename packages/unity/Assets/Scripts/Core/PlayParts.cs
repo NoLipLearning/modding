@@ -235,6 +235,8 @@ namespace PaidLeave.Core
         /// A burst from `nozzle` that fills the rules' own cone: from `eye` along `dir`, `range` metres long and `cone` radians either side.
         /// `powder`: a handful of something in this colour instead; `thick`: how much of it.
         void Fired(Vector3 nozzle, Vector3 eye, Vector3 dir, double range, double cone, int? powder = null, double? thick = null);
+        /// A stream of something wet; `range` and `cone`: where it stings.
+        void Squirt(PaidLeave.Replay.Stream s, double range = 0, double cone = 0);
         void Update(double dt, Vector3 eye);
         void Clear();
     }

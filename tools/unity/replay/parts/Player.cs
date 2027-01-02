@@ -233,7 +233,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
     public void TasedScream(V3? at, double seconds) => Say("tasedScream", at, seconds);
     public void Tyre(V3 at) => Say("tyre", at);
     public void Strip(V3 at) => Say("strip", at);
-    public void Suit(string phase, V3? at, double size) => Say("suit", at, phase);
+    public void Suit(string phase, V3? at, double size, string who) => Say("suit", at, phase);
     public void Whiz() => Say("whiz");
     public bool Scream(string slot, V3? at) { Say("scream", slot, at); return slot.Sum(c => c) % 2 == 1; }
     public void LastBreath(V3 at, string id) => Say("lastBreath", at, id);

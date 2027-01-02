@@ -492,6 +492,7 @@ namespace PaidLeave
                 i += 12;
                 block.Clear();
                 var mine = false;
+                var reach = Anywhere;
                 if ((flags & 2) != 0)
                 {
                     block.SetFloat(Bent, 1);
@@ -504,6 +505,7 @@ namespace PaidLeave
                 {
                     var many = (int)nums[i++];
                     for (var b = 0; b < many; b++, i += 12) if (b < bones.Length) bones[b] = Plain(i);
+                    if (form != null) reach = Reach(at, Mathf.Min(many, bones.Length), form.mesh.bounds);
                     block.SetFloat(Boned, 1);
                     block.SetMatrixArray(Bones, bones);
                     mine = true;
@@ -540,8 +542,8 @@ namespace PaidLeave
                     rendererPriority = order,
                     matProps = mine ? block : null,
                 };
-                // The bones may take it anywhere.
-                if ((flags & 4) != 0) how.worldBounds = Anywhere;
+                // It goes where its bones go: what nobody sees, and what throws no shadow into the picture, is left out like everything else.
+                if ((flags & 4) != 0) how.worldBounds = reach;
                 if ((flags & 16) != 0)
                 {
                     var many = (int)nums[i++];
@@ -715,6 +717,27 @@ namespace PaidLeave
             if (k.made) UnityEngine.Object.Destroy(k.made);
         }
 
+        /// Where a shape can be that hangs from these bones: every corner of it lies between the places the bones would take it to.
+        Bounds Reach(Matrix4x4 at, int many, Bounds still)
+        {
+            Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity, c = still.center, e = still.extents;
+            for (var b = 0; b < many; b++)
+            {
+                // (The bones are still the right way round, the shape and its place are mirrored.)
+                var m = bones[b];
+                (m.m01, m.m02, m.m03, m.m10, m.m20) = (-m.m01, -m.m02, -m.m03, -m.m10, -m.m20);
+                m = at * m;
+                Vector3 mid = m.MultiplyPoint3x4(c), to = new(Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z,
+                    Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z, Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
+                (low, high) = (Vector3.Min(low, mid - to), Vector3.Max(high, mid + to));
+            }
+            if (many == 0 || float.IsNaN(low.x + high.x + low.y + high.y + low.z + high.z)) return Anywhere;
+            var all = new Bounds();
+            all.SetMinMax(low, high);
+            // (A little room for what bends besides.)
+            all.Expand(0.1f);
+            return all;
+        }
         void Put(in RenderParams how, Form f, int part, Matrix4x4 at)
         {
             // Drawn in one paint, but cut in parts for somebody who uses more.

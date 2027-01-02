@@ -288,6 +288,8 @@ namespace PaidLeave.Core
         // ---- Before a call or shift is there ----
 
         bool loading, drawing;
+        /// The loading card is up.
+        public bool Waiting => loading;
         /// Real time since it began, and since the place was built.
         readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(), built = new System.Diagnostics.Stopwatch();
         double handed;
@@ -453,12 +455,15 @@ namespace PaidLeave.Core
             var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
             if (scene != null || crash != null) call = Staged.Call;
             // "Hot Air", the march in inflatable suits.
-            var march = call is "hot-air" or "hot-air:clip" or "hot-air:full" or "hot-air:above";
+            var march = call is "hot-air" or "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above";
             // "crowd:60": that many people before the bar (Rules/Sim/Mobs.cs).
             var crowd = call.StartsWith("crowd:") ? int.Parse(call.Split(':')[1]) : -1;
             var beside = call.EndsWith(":side");
             if (crowd >= 0) call = "bar-fight";
             // "look:park-streaker": a call from above, with everybody who came to look (Rules/Sim/Gather.cs). "look:street": the town as a shift begins.
+            // "pepper:park-streaker": that call, and the officer walks up to whoever is nearest and sprays them (MessFilm.cs).
+            var pepper = call.StartsWith("pepper:");
+            if (pepper) call = call.Substring(7);
             var above = call.StartsWith("look:");
             if (above) call = call.Substring(5);
             if (call == "street")
@@ -485,9 +490,10 @@ namespace PaidLeave.Core
                 if (crash != null) StagedCrashes.Begin(Play, crash); else Staged.Begin(Play, scene);
                 return;
             }
-            if (call is "hot-air:clip" or "hot-air:full" or "hot-air:above")
+            if (call is "hot-air:clip" or "hot-air:mess" or "hot-air:full" or "hot-air:above")
             {
                 if (call == "hot-air:clip") MarchFilm.Begin(Play);
+                else if (call == "hot-air:mess") MessFilm.Begin(Play);
                 else if (call == "hot-air:above") MarchFilm.Above(Play);
                 else MarchFilm.Full(Play);
                 return;
@@ -499,6 +505,11 @@ namespace PaidLeave.Core
                     var b = MarchBot.Input(Play.World);
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
                 };
+                return;
+            }
+            if (pepper)
+            {
+                MessFilm.Ordinary(Play);
                 return;
             }
             if (above)

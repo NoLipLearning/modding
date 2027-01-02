@@ -24,6 +24,10 @@ namespace PaidLeave.Views
         void Burst(uint seed, V3 nozzle, V3 eye, V3 dir, double range, double cone, int color, double thick, bool powder);
         void Update(double dt);
         void Clear();
+        /// A stream of something wet (Flecks/Squirts.cs); gives the number `Aim` wants.
+        int Squirt(uint seed, V3 nozzle, V3 eye, V3 to, bool hit, double flow, double wide, int color, double floor);
+        /// Whoever holds it has moved.
+        void Aim(int which, V3 nozzle, V3 to, bool hit);
     }
 
     /// Pepper spray in the air: each burst is a cone of mist that reaches exactly as far and as wide
@@ -155,6 +159,31 @@ namespace PaidLeave.Views
             b.points.material.Dispose();
         }
 
+        sealed class Run { public Stream s; public double left; public int which; }
+        readonly List<Run> runs = new List<Run>();
+        /// A stream of something wet. Pepper stings where its cloud used to hang: a fine mist of it always stays in the air, too thin to see.
+        public void Squirt(Stream s, double range = 0, double cone = 0)
+        {
+            var way = s.to - s.eye;
+            if (other == null) { if (range > 0) Fired(s.nozzle, s.eye, way, range, cone); return; }
+            if (range > 0) Fired(s.nozzle, s.eye, way, range, cone, null, 0);
+            var d = new Vector3(way.x, way.y, way.z).Normalize();
+            var run = new Run { s = s, left = s.flow, which = other.Squirt(SeedOf(s.eye, d), s.nozzle, s.eye, s.to, s.hit, s.flow, s.wide, s.color, s.floor) };
+            if (s.held != null) runs.Add(run);
+        }
+        /// Streams that somebody is still pressing out: they come from where the can is now.
+        void Hold(double dt)
+        {
+            for (var i = runs.Count - 1; i >= 0; i--)
+            {
+                var r = runs[i];
+                if ((r.left -= dt) <= 0) { runs.RemoveAt(i); continue; }
+                var now = r.s.held();
+                // On somebody it stays on them; into the air it goes along with the hand.
+                other.Aim(r.which, now, r.s.onto != null ? r.s.onto(now) : r.s.hit ? r.s.to : r.s.to + (now - r.s.nozzle), r.s.hit);
+            }
+        }
+
         void Draw(Cloud b)
         {
             if (b.points == null) return;
@@ -207,7 +236,7 @@ namespace PaidLeave.Views
             b.points = other != null ? null : Dots(powder);
             if (b.points != null) scene.Add(b.points);
             // (Fewer and softer puffs there: each has to be thicker than a dot.)
-            other?.Burst(seed, nozzle, eye, new V3(d.x, d.y, d.z), range, cone, powder ?? PEPPER, powder == null ? 0.3 : Math.Min(0.7, solid * 1.6), powder != null);
+            if (solid > 0) other?.Burst(seed, nozzle, eye, new V3(d.x, d.y, d.z), range, cone, powder ?? PEPPER, powder == null ? 0.3 : Math.Min(0.7, solid * 1.6), powder != null);
             b.nozzle.Set(nozzle.x, nozzle.y, nozzle.z);
             b.eye.Set(eye.x, eye.y, eye.z);
             bursts.Add(b);
@@ -217,6 +246,7 @@ namespace PaidLeave.Views
         /// Call each frame with where the camera is.
         public void Update(double dt, V3 camera)
         {
+            Hold(dt);
             other?.Update(dt);
             double now = 0;
             for (var i = 0; i < bursts.Count; i++)
@@ -265,17 +295,10 @@ namespace PaidLeave.Views
         {
             foreach (var b in bursts) Remove(b);
             bursts.Clear();
+            runs.Clear();
             other?.Clear();
             sting = 0;
             overlay.visible = false;
-        }
-
-        /// A sim spray event as a burst of mist: the cone runs from the event's start toward its end.
-        public static void MistFromEvent(ISprayMist mist, V3 nozzle, SimEvent e, EquipmentPepper pepper)
-        {
-            var a = (Vec3)e.a;
-            var eye = new V3(a.x, a.y, a.z);
-            mist.Fired(nozzle, eye, new V3(e.b.x, e.b.y, e.b.z) - eye, pepper.range, pepper.cone, null, null);
         }
 
         /// A puff from a fire extinguisher (`extinguisher` event), out to where it ends.

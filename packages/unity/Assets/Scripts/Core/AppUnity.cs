@@ -16,6 +16,8 @@ namespace PaidLeave.Core
     /// For a look without hands: `--csharp --film=<folder> [--call=traffic-stop] [--seed=12] [--seconds=30]` starts that call by itself,
     /// walks up to the driver, talks, and quits. `--speed=<file>` in place of `--film` does the same in the window, as fast as it can, and
     /// writes down how fast that was. `--quality=low|medium|high|ultra` picks the graphics, High without it: Auto takes the steady 33 ms of a film for a slow computer and steps down.
+    /// `--card` with `--speed`: begins behind the loading card as a player's call does, and counts from the moment the card is gone. Without it the first
+    /// second is full of stops that nobody who plays ever sees.
     /// `--bot`: somebody who shoots, chases and throws nets instead of talking (Rough.cs).
     public sealed class AppUnity : IDisposable
     {
@@ -41,6 +43,9 @@ namespace PaidLeave.Core
         readonly ReadyUnity states;
         /// Nobody plays: a film or a speed test.
         readonly bool alone;
+        /// Whether the last picture was behind the loading card, and when that went (`--card`).
+        bool behindCard;
+        double lifted;
         readonly string speed;
         readonly System.Collections.Generic.List<float> waits = new(), works = new();
         readonly System.Collections.Generic.List<(double ms, string what)> slow = new();
@@ -143,7 +148,7 @@ namespace PaidLeave.Core
             Doc.Browse = Application.OpenURL;
             app = new App(new AppParts
             {
-                Aside = !alone, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                Aside = !alone || speed != null && args.Contains("--card"), Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = measured ?? (People.ILimpPhysics)limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException, Say = Debug.Log,
@@ -218,8 +223,17 @@ namespace PaidLeave.Core
                 under.Show();
                 hud.Show(film != null);
             }
+            // The card has just gone: what counts begins here.
+            if (speed != null && behindCard && !app.Waiting)
+            {
+                until += clock;
+                (pictures, before) = (0, default);
+                slow.Clear();
+                lifted = clock;
+            }
+            behindCard = app.Waiting;
             // The first pictures make the town and everybody in it.
-            if (speed != null)
+            if (speed != null && !behindCard)
             {
                 var work = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000f / System.Diagnostics.Stopwatch.Frequency;
                 if (++pictures is 1 or 61) { swept = GC.CollectionCount(0); Timed.Begin(); Timed.Last = ""; }
@@ -232,10 +246,10 @@ namespace PaidLeave.Core
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
                 if (pictures > 1 && all > 33 && Longest(all))
-                    slow.Add((all, FormattableString.Invariant($"  {before.at:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}")));
+                    slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}; {before.parts}")));
                 before = (clock, work, GC.CollectionCount(0), Timed.Last, ranFrom < 0 || work < 33 ? "" : FormattableString.Invariant($" (the processor worked on it for {Ran() - ranFrom:0} of them)"));
             }
-            if (until >= 0 && clock > until)
+            if (until >= 0 && !behindCard && clock > until)
             {
                 var w = app.Play.World;
                 Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
