@@ -155,7 +155,7 @@ namespace PaidLeave.People
                 arm.sh.quaternion.Copy(_want).Multiply(_raw);
             }
         }
-        const double FINGERS = 0.25, ON_NOSE = 0.16, ARM_RATE = 18, ARM_BACK = 2;
+        const double FINGERS = 0.25, ON_NOSE = 0.16, ARM_RATE = 26, ARM_BACK = 2;
         static readonly Quaternion _raw = new Quaternion(), _want = new Quaternion(), _none = new Quaternion(), _all = new Quaternion(), _start = new Quaternion();
         static readonly Vector3 _way = new Vector3(), _tip = new Vector3(), _hand = new Vector3(), _joint = new Vector3(), _own = new Vector3(), _spot = new Vector3();
 
