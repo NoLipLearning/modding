@@ -87,12 +87,27 @@ namespace PaidLeave.Sim
             var full = new List<Vec3>(crew);
             if (e.plan != null && SharedMath.Dist2d(e.plan.treat, d.pos) < 2) full.Add(e.plan.treat);
             bool Clear(Vec3 p) => full.TrueForAll(q => SharedMath.Dist2d(p, q) > APART && SharedMath.Dist2d(KneelsToCuff(world, d, p), q) > BOTH_KNEEL);
-            if (Clear(o.pos)) return null;
             var head = HeadOf(world, d);
+            // Which side of him somebody works on, -1 or 1; 0 past his head or his feet, or nowhere near.
+            double SideOf(Vec3 q)
+            {
+                var (x, z) = (q.x - d.pos.x, q.z - d.pos.z);
+                var along = x * V8.Sin(head) + z * V8.Cos(head);
+                var off = x * V8.Cos(head) - z * V8.Sin(head);
+                return Math.Abs(along) > 1 || Math.Abs(off) < 0.3 || Math.Abs(off) > 1.2 ? 0 : Math.Sign(off);
+            }
+            var lies = d.state == "prone" || d.state == "down";
+            // Shoulder to shoulder with a medic is no room to work in, if the other side is free.
+            bool Across(Vec3 p) => !lies || full.TrueForAll(q => SideOf(q) == 0 || SideOf(q) != SideOf(KneelsToCuff(world, d, p)));
+            // At his feet a hair decides which side the picture takes: that is no side to start from.
+            bool Plain(Vec3 p) => !lies || Math.Abs(V8.Sin(EmsCrew.Towards(d.pos, p) - head)) > 0.5;
+            var mid = crew.Exists(q => SideOf(q) != 0) && !Plain(o.pos);
+            if (Clear(o.pos) && Across(o.pos) && !mid) return null;
             var spot = new List<double> { 1, -1 }.FlatMap(s => new List<double> { 0.5, 0.1, 0.8 }.ConvertAll(
                     k => EmsCrew.Ahead(EmsCrew.Ahead(d.pos, head, k), head + s * Math.PI / 2, 1)))
-                .FindAll(p => Free(world, p) && Clear(p))
-                .SortJs((a, b) => SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
+                .FindAll(p => Free(world, p) && Clear(p) && Reaches(world, d.pos, p))
+                .SortJs((a, b) => (Across(a) ? 0 : 99) - (Across(b) ? 0 : 99) + SharedMath.Dist2d(a, o.pos) - SharedMath.Dist2d(b, o.pos)).At(0);
+            if (Clear(o.pos) && (spot == null || !Across(spot))) return null;
             // Round whoever lies there, not over them.
             if (spot != null) return RoundPeople(world, o.pos, new List<Vec3> { spot }).At(0) ?? spot;
             return crew.Exists(q => SharedMath.Dist2d(q, d.pos) < 3) ? new Vec3(o.pos) : null;

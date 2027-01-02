@@ -373,6 +373,40 @@ static partial class Sweep
                         deep = Math.Max(deep, r + u - Vec.Far(Vec.Mix(p, q, i / 8.0), Vec.Mix(s, t, n / 8.0)));
         return deep;
     }
+    /// How deep the brim of his cap is in the other one's head (m).
+    static double Brim(PaidLeave.People.Bones cap, PaidLeave.People.Bones head)
+    {
+        var (b, h) = (Put(cap.neck, 0, PaidLeave.People.Rig.HeadY + 0.06, 0.3), Put(head.neck, 0, PaidLeave.People.Rig.HeadY, 0));
+        return 0.21 + 0.03 - Vec.Far(b, h);
+    }
+
+    /// How deep the head of somebody bent over him is in his hands and forearms (m).
+    static double Face(PaidLeave.People.Bones head, PaidLeave.People.Bones him)
+    {
+        var h = Put(head.neck, 0, PaidLeave.People.Rig.HeadY, 0);
+        var deep = -9.0;
+        foreach (var a in him.arms)
+            for (var i = 0; i <= 4; i++)
+                deep = Math.Max(deep, 0.19 + 0.05 - Vec.Far(h, Vec.Mix(Put(a.hand, 0, 0, 0), Put(a.el, 0, 0, 0), i / 4.0)));
+        return deep;
+    }
+    /// How deep the head of somebody bent over him is in his own head or his trunk (m).
+    static double Noses(PaidLeave.People.Bones head, PaidLeave.People.Bones him)
+    {
+        var h = Put(head.neck, 0, PaidLeave.People.Rig.HeadY, 0);
+        var deep = 0.42 - Vec.Far(h, Put(him.neck, 0, PaidLeave.People.Rig.HeadY, 0));
+        for (var i = 0; i <= 4; i++) deep = Math.Max(deep, 0.37 - Vec.Far(h, Vec.Mix(Put(him.neck, 0, 0, 0), Put(him.hips, 0, 0, 0), i / 4.0)));
+        return deep;
+    }
+    static readonly int[] headSeen = new int[4];
+    static readonly Vec[] headWas = new Vec[4];
+    static Vec Put(PaidLeave.Three.Object3D o, double x, double y, double z)
+    {
+        o.UpdateWorldMatrix(true, false);
+        var v = o.LocalToWorld(new PaidLeave.Three.Vector3(x, y, z));
+        return new Vec(v.x, v.y, v.z);
+    }
+
     readonly struct Vec
     {
         public readonly double X, Y, Z;
@@ -381,24 +415,54 @@ static partial class Sweep
         public static double Far(Vec a, Vec b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) + (a.Z - b.Z) * (a.Z - b.Z));
     }
 
+    /// Both on their knees beside him on the same side, as they are drawn.
+    static bool SameSide(Sim.World w, Sim.Driver d, PaidLeave.People.Bones a, PaidLeave.People.Bones b)
+    {
+        var head = Sim.EmsPatient.HeadDir(w, "driver");
+        double Off(PaidLeave.People.Bones h)
+        {
+            var v = h.hips.LocalToWorld(new PaidLeave.Three.Vector3());
+            var (x, z) = (v.x - d.pos.x, v.z - d.pos.z);
+            return Math.Abs(x * Math.Sin(head) + z * Math.Cos(head)) > 1 ? 0 : x * Math.Cos(head) - z * Math.Sin(head);
+        }
+        var (p, q) = (Off(a), Off(b));
+        return Math.Abs(p) > 0.25 && Math.Abs(q) > 0.25 && p * q > 0;
+    }
+
+    /// Whether there is floor to kneel on across from this medic.
+    static bool OtherSideFree(Sim.World w, Sim.Driver d, PaidLeave.People.Bones medic)
+    {
+        var head = Sim.EmsPatient.HeadDir(w, "driver");
+        var v = medic.hips.LocalToWorld(new PaidLeave.Three.Vector3());
+        var side = (v.x - d.pos.x) * Math.Cos(head) - (v.z - d.pos.z) * Math.Sin(head) > 0 ? -1 : 1;
+        return new[] { 0.1, 0.5 }.All(a => Sim.EmsCrew.Standable(w, Sim.EmsCrew.Ahead(Sim.EmsCrew.Ahead(d.pos, head, a), head + side * Math.PI / 2, 1)));
+    }
+
     // Unit 14 and the medic knelt in the same spot. In the rules they were apart; it was the drawing that put them there, so that is measured.
     static void OwnPlaces(Kit k)
     {
         // `late`: Unit 14 comes running with the cuffs just as the medic gets there.
-        foreach (var (call, seed, late) in new[] { ("traffic-stop", Seed, false), ("traffic-stop", 11, true), ("traffic-stop", 29, true), ("donut-heist", Seed, false), ("donut-heist", 7, true) })
+        foreach (var (call, seed, late, fx, fz) in new[] { ("traffic-stop", Seed, false, 0.0, 0.0), ("traffic-stop", 11, true, 1.5, -5.0), ("traffic-stop", 29, true, 1.5, -5.0), ("donut-heist", Seed, false, 0.0, 0.0), ("donut-heist", 7, true, 1.5, -2.0), ("donut-heist", 7, true, 2.5, 0.3), ("donut-heist", 7, true, 1.2, 2.0), ("donut-heist", 7, true, -2.5, 0.3), ("donut-heist", 7, true, 99, 0.25), ("donut-heist", 7, true, 99, -0.25), ("traffic-stop", 11, true, 99, 0.25), ("traffic-stop", 11, true, 99, -0.25),
+            ("donut-heist", 100, true, 99, 0.3), ("donut-heist", 100, true, 99, -0.3), ("donut-heist", 104, true, 99, 0.05) })
         {
             var w = Begin(k, call, seed);
             var d = w.driver;
             if (d.state == "in_car") { Sim.DriverActions.StartExit(w); k.Turn(3, null); }
             (d.beatDone, d.intent) = (true, "comply");
             Sim.DriverActions.SetState(w, "prone");
+            // From seed 100 up he lies with his head to the counter.
+            if (seed >= 100) HeadToCounter(w, (int)(seed - 100) * 3);
             d.wounded = true;
             w.officer.pos = new Sim.Vec3 { x = d.pos.x + 4, y = 0, z = d.pos.z };
             var (mate, at) = Backup(k, w);
             Sim.Ems.RequestEms(w, true);
             w.ems.dueAt = w.t + 3;
             var (worst, when, cuffed, treated, together) = (-9.0, 0.0, false, false, false);
-            var (inside, onCot) = (0.0, 0.0);
+            var (inside, onCot, squeezed) = (0.0, 0.0, 0.0);
+            var (brim, brims, face, faces) = (-9.0, 0.0, -9.0, 0.0);
+            var acts = new SortedSet<string>();
+            var jerk = 0.0;
+            var (noses, nosed, over) = (-9.0, 0.0, new SortedSet<string>());
             var ran = !late;
             var shot = 0;
             for (var n = 0; n < 50 * 30; n++)
@@ -409,7 +473,10 @@ static partial class Sweep
                     ran = true;
                     Sim.DriverActions.SetState(w, "prone");
                     d.t = 2;
-                    mate.pos = new Sim.Vec3 { x = d.pos.x + 1.5, y = 0, z = d.pos.z - (call == "donut-heist" ? 2 : 5) };
+                    mate.pos = new Sim.Vec3 { x = d.pos.x + fx, y = 0, z = d.pos.z + fz };
+                    // 99: up from his feet, where a hair decides which side it is.
+                    var head = Sim.EmsPatient.HeadDir(w, "driver");
+                    if (fx == 99) mate.pos = Sim.EmsCrew.SideStep(Sim.EmsCrew.Ahead(d.pos, head, -2.4), head, fz);
                 }
                 cuffed |= d.state == "cuffed";
                 treated |= w.ems?.phase == "treat";
@@ -418,11 +485,38 @@ static partial class Sweep
                 for (var i = 0; i < crew.Count; i++)
                 {
                     var m = crew[i];
+                    // Every kind of work but pressing on a chest, up to and along with the stretcher.
+                    if (!m.gone && m.seat == null && m.act != "cpr" && w.ems.phase is "treat" or "load" or "wheel" && Sim.SharedMath.Dist2d(m.pos, d.pos) < 2)
+                    {
+                        var at2 = Noses(k.App.Views.Medics[i].Bones, k.App.Views.driver.Bones);
+                        noses = Math.Max(noses, at2);
+                        var hd = Put(k.App.Views.Medics[i].Bones.neck, 0, PaidLeave.People.Rig.HeadY, 0);
+                        if (n - headSeen[i] == 1 && m.act == "lift") jerk = Math.Max(jerk, Vec.Far(hd, headWas[i]));
+                        (headSeen[i], headWas[i]) = (n, hd);
+                        if (at2 > 0) { nosed += 1.0 / 30; over.Add($"{m.act}{i}:{at2:0.00}"); }
+                        if (late && m.act is "strap" or "lift" or "drip" && n % 12 == 0) Picture(k, $"{m.act}{i}-{call}-{seed}-{n:0000}", (d.pos.x + 1.9, 1.7, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.8, d.pos.z), 5);
+                    }
+                    if (!m.gone && m.seat == null && d.state == "cuffed" && w.ems.phase == "treat" && Sim.SharedMath.Dist2d(m.pos, d.pos) < 1.6)
+                    {
+                        var nose = Face(k.App.Views.Medics[i].Bones, k.App.Views.driver.Bones);
+                        face = Math.Max(face, nose);
+                        if (late && m.act == "wrap" && n % 20 == 0) Picture(k, $"wrap-{call}-{seed}-{n:0000}", (d.pos.x + 1.9, 1.5, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.4, d.pos.z), 5);
+                        if (nose > 0)
+                        {
+                            faces += 1.0 / 30;
+                            acts.Add(m.act);
+                        }
+                    }
                     if (m.gone || m.seat != null || Sim.SharedMath.Dist2d(m.pos, mate.pos) > 3) continue;
                     together |= mate.cuffProg > 0 && Sim.SharedMath.Dist2d(m.pos, d.pos) < 1.6;
                     var deep = Deep(k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones);
+                    if (mate.cuffProg > 0 && SameSide(w, d, k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones) && OtherSideFree(w, d, k.App.Views.Medics[i].Bones)) squeezed += 1.0 / 30;
                     if (deep > worst) (worst, when) = (deep, w.t);
-                    if (deep > 0.06)
+                    var cap = Brim(k.App.Views.teammates[at].Bones, k.App.Views.Medics[i].Bones);
+                    brim = Math.Max(brim, cap);
+                    if (cap > 0) brims += 1.0 / 30;
+                    // Hair and a cap stand out this far from the heads.
+                    if (deep > -0.05)
                     {
                         inside += 1.0 / 30;
                         Picture(k, $"deep-{call}-{seed}-{n:0000}", (d.pos.x + 2.2, 2.1, d.pos.z - 2.2), (mate.pos.x, 0.6, mate.pos.z), 5);
@@ -430,9 +524,32 @@ static partial class Sweep
                 }
                 if (late && mate.cuffProg > 0 && shot++ % 9 == 0) Picture(k, $"crew-{call}-{seed}-{shot:000}", (d.pos.x + 1.9, 2.4, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.4, d.pos.z), 5);
             }
-            k.Want(inside < 0.15, $"{call} {seed}{(late ? ", running in" : "")}: Unit 14 and the medics as drawn keep out of each other ({worst:0.00} m deep at the worst, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated}, side by side {together})");
+            k.Want(inside < 0.15, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medics as drawn keep out of each other ({worst:0.00} m deep at the worst, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated}, side by side {together})");
+            k.Want(brims < 0.1, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: the brim of his cap keeps off the medic's head ({brim:0.00} m in it at the worst, {brims:0.0} s)");
+            k.Want(faces < 0.1, $"{call} {seed}: the medic's face keeps out of his cuffed hands ({face:0.00} m in them at the worst, {faces:0.0} s; {string.Join(" ", acts)})");
+            k.Want(jerk < 0.25, $"{call} {seed}: nor do they jerk out of its way while lifting ({jerk:0.00} m from one picture to the next)");
+            k.Want(nosed < 0.1, $"{call} {seed}: no medic has their head in the patient's, on the ground, lifting or at the stretcher ({noses:0.00} m at the worst, {nosed:0.0} s; {string.Join(" ", over.Take(6))})");
+            k.Want(squeezed < 0.2, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medic work on him from two sides ({squeezed:0.0} s squeezed in on one)");
             k.Want(onCot < 0.1, $"{call} {seed}: nobody cuffs him on the stretcher ({onCot:0.0} s)");
         }
+    }
+
+    /// Head to the counter: the spot past it is on the other side.
+    static bool HeadToCounter(Sim.World w, int skip = 0)
+    {
+        var d = w.driver;
+        var from = d.pos;
+        for (var a = 0; a < 16; a++)
+            for (var r = 0; r < 12; r++)
+            {
+                var yaw = a * Math.PI / 8;
+                var p = new Sim.Vec3 { x = from.x + Math.Sin(r * Math.PI / 6) * 0.8, y = 0, z = from.z + Math.Cos(r * Math.PI / 6) * 0.8 };
+                var past = Sim.EmsCrew.Ahead(p, yaw, 1.38);
+                if (!Sim.EmsCrew.Standable(w, p) || !Sim.EmsCrew.Standable(w, past) || Sim.Nav.Walkable(w.level, p, past) || skip-- > 0) continue;
+                (d.pos, d.yaw) = (p, yaw);
+                return true;
+            }
+        return false;
     }
 
     // A medic went round behind the counter of the donut shop to kneel by the head of somebody who lay in front of it.
@@ -443,18 +560,7 @@ static partial class Sweep
         (d.beatDone, d.intent) = (true, "comply");
         Sim.DriverActions.SetState(w, "cuffed");
         d.wounded = true;
-        // Head to the counter: the spot past it is on the other side.
-        var from = d.pos;
-        var found = false;
-        for (var a = 0; a < 16 && !found; a++)
-            for (var r = 0; r < 12 && !found; r++)
-            {
-                var yaw = a * Math.PI / 8;
-                var p = new Sim.Vec3 { x = from.x + Math.Sin(r * Math.PI / 6) * 0.8, y = 0, z = from.z + Math.Cos(r * Math.PI / 6) * 0.8 };
-                var past = Sim.EmsCrew.Ahead(p, yaw, 1.38);
-                if (!Sim.EmsCrew.Standable(w, p) || !Sim.EmsCrew.Standable(w, past) || Sim.Nav.Walkable(w.level, p, past)) continue;
-                (found, d.pos, d.yaw) = (true, p, yaw);
-            }
+        var found = HeadToCounter(w);
         k.Want(found, "he lies with his head to the counter");
         w.officer.pos = new Sim.Vec3 { x = d.pos.x + 4, y = 0, z = d.pos.z };
         Sim.Ems.RequestEms(w, true);
