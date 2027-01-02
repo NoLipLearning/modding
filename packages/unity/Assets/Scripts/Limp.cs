@@ -47,7 +47,7 @@ namespace PaidLeave
         readonly PhysicsScene physics;
         readonly List<Prop> things = new();
         readonly Dictionary<int, Man> bodies = new();
-        GameObject room;
+        GameObject room, doors;
         Rigidbody gun;
         Vector3 gunTo;
         Quaternion gunLies;
@@ -116,6 +116,7 @@ namespace PaidLeave
             foreach (var x in things) UnityEngine.Object.DestroyImmediate(x.body.gameObject);
             things.Clear();
             if (room) UnityEngine.Object.DestroyImmediate(room);
+            if (doors) UnityEngine.Object.DestroyImmediate(doors);
             Clear();
             room = New("Room");
             walls.Clear();
@@ -128,6 +129,24 @@ namespace PaidLeave
             }
             floor = room.AddComponent<BoxCollider>();
             (floor.center, floor.size, floor.sharedMaterial) = (new(0, (float)ground - 2, 0), new(2000, 4, 2000), cloth);
+        }
+
+        /// The doors that are shut: solid until they are opened.
+        public void Shut(object boxes)
+        {
+            if (!doors) doors = New("Doors");
+            foreach (var b in doors.GetComponents<BoxCollider>())
+            {
+                walls.Remove(b);
+                UnityEngine.Object.DestroyImmediate(b);
+            }
+            var f = Read(boxes);
+            for (var i = 0; i + 5 < f.Length; i += 6)
+            {
+                var b = doors.AddComponent<BoxCollider>();
+                (b.center, b.size, b.sharedMaterial) = (V(f, i), new Vector3(f[i + 3], f[i + 4], f[i + 5]) * 2, slick);
+                walls.Add(b);
+            }
         }
 
         public void Thing(int id, object about, bool stays)

@@ -4,7 +4,7 @@ using PaidLeave.Sim;
 
 namespace PaidLeave.Core
 {
-    /// Crashes put in place for a short film: `--csharp --film=<folder> --call=chaos:skittles`, with and without `--chaos`
+    /// Crashes put in place for a short film: `--csharp --film=<folder> --call=chaos:skittles`, with and without `--old-falls`
     /// (Rules/Sim/Mayhem.cs). Everything that moves does so by the rules; only who stands where and who drives is arranged here.
     /// Two seconds in it starts, and it is over by the ninth.
     public static class Staged
@@ -21,7 +21,8 @@ namespace PaidLeave.Core
             if (front) name = "chairs";
             var seats = name.StartsWith("seats:", StringComparison.Ordinal);
             var panes = name.StartsWith("panes:", StringComparison.Ordinal);
-            var tumbles = seats || panes || name.StartsWith("tumbles:", StringComparison.Ordinal);
+            var doors = name.StartsWith("doors:", StringComparison.Ordinal);
+            var tumbles = seats || panes || doors || name.StartsWith("tumbles:", StringComparison.Ordinal);
             if (Array.IndexOf(Names, name) < 0 && !tumbles) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
             Vehicle car = null;
             var pins = new List<(Walker who, double x, double z, double yaw)>();
@@ -71,7 +72,7 @@ namespace PaidLeave.Core
                     Person(-0.85, 21.6, 2.4);
                     break;
                 default:
-                    Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, panes, Person, ways);
+                    Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, panes ? LimpCars.Panes(w.level) : doors ? LimpCars.ShutDoors(w) : null, Person, ways);
                     break;
             }
 
@@ -213,15 +214,15 @@ namespace PaidLeave.Core
 
         /// For the check, not for a film (`tumbles:1`, `tumbles:2`...): people all over town, each thrown at something that stands near him.
         /// `seats:1`, `seats:2`...: every one of them at a chair or a table, from close by and from every side.
-        static void Tumbles(World w, int seed, bool seats, bool panes, Action<double, double, double> person, List<(double x, double z, double v)> ways)
+        static void Tumbles(World w, int seed, bool seats, List<Box> flat, Action<double, double, double> person, List<(double x, double z, double v)> ways)
         {
             var random = new Random(seed);
             var g = SharedInterior.LevelGeometry(w.level);
             var all = g.colliders.FindAll(c => c.half.y > 0.2 && c.center.y - c.half.y < 0.5 && Math.Abs(SharedTerrain.HeightAt(w.level, c.center.x, c.center.z)) < 0.05);
             var light = all.FindAll(c => Mayhem.Light(w.level, c) && (!seats || c.tag.StartsWith("furniture:", StringComparison.Ordinal)));
             if (seats) all = light;
-            // Thrown at windows, from outside and from in the room.
-            if (panes) all = light = LimpCars.Panes(w.level);
+            // Thrown at windows or shut doors, from outside and from in the room.
+            if (flat != null) all = light = flat;
             bool Open(double x, double z, double room) => !g.solids.Exists(s => x > s.minX - room && x < s.maxX + room && z > s.minZ - room && z < s.maxZ + room)
                 && Math.Abs(SharedTerrain.HeightAt(w.level, x, z)) < 0.05;
             // The officer stands where nobody flies.
@@ -230,9 +231,9 @@ namespace PaidLeave.Core
                 var from = random.Next(4) > 0 ? light : all;
                 var c = from[random.Next(from.Count)];
                 double turn = random.NextDouble() * Math.PI * 2, far = seats ? 0.75 + random.NextDouble() * 1.5 : 1.2 + random.NextDouble() * 2.5;
-                // Straight at a pane, or nearly: from the side he hits the wall beside it.
-                if (panes) turn = (c.half.x > c.half.z ? 0 : Math.PI / 2) + random.Next(2) * Math.PI + (random.NextDouble() - 0.5) * 0.7;
-                double x = c.center.x + Math.Sin(turn) * (far + (panes ? 0 : Math.Min(c.half.x, 3))), z = c.center.z + Math.Cos(turn) * (far + (panes ? 0 : Math.Min(c.half.z, 3)));
+                // Straight at it, or nearly: from the side he hits the wall beside it.
+                if (flat != null) turn = (c.half.x > c.half.z ? 0 : Math.PI / 2) + random.Next(2) * Math.PI + (random.NextDouble() - 0.5) * 0.7;
+                double x = c.center.x + Math.Sin(turn) * (far + (flat != null ? 0 : Math.Min(c.half.x, 3))), z = c.center.z + Math.Cos(turn) * (far + (flat != null ? 0 : Math.Min(c.half.z, 3)));
                 if (!Open(x, z, 0.4) || !Open(x - Math.Sin(turn) * 0.6, z - Math.Cos(turn) * 0.6, 0.2)) continue;
                 if (V8.Hypot(x - w.officer.pos.x, z - w.officer.pos.z) < 12) continue;
                 // In pairs close to each other: the second lands on the first.

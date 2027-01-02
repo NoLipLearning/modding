@@ -123,8 +123,8 @@ namespace PaidLeave.Core
             sound = SoundUnity.On(eye.gameObject, folder != null);
             if (alone) AudioListener.volume = 0;
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
-            // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
-            Sim.Mayhem.On = args.Contains("--chaos");
+            // Wilder falls and crashes (Rules/Sim/Mayhem.cs); --old-falls: as they were. Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
+            Sim.Mayhem.On = !args.Contains("--old-falls");
             // Somebody may fight the handcuffs (Rules/Sim/Scuffle.cs); --old-cuffs: nobody does. To film it: --call=chaos:cuffs.
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.

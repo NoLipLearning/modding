@@ -32,7 +32,7 @@ namespace PaidLeave.Sim
     }
 
     /// <summary>
-    /// Wilder falls and crashes, written in C# only, and off unless the game is started with `--chaos`: Eric sees a clip first.
+    /// Wilder falls and crashes, written in C# only, and on unless the game is started with `--old-falls` (Eric said yes to the clip, Jan 2).
     ///
     ///  - a body that flies takes along whoever it flies into, and that one the next;
     ///  - a car throws more people clear, and higher;
@@ -89,14 +89,25 @@ namespace PaidLeave.Sim
         /// Out of a wall on the side his hips are on. A wall is 10 cm thick and a head 50: by the nearest way out a head came through it
         /// on the other side and stayed there (Eric, Jan 1: nobody goes through things). `out`: how far it is to each side, -x +x -y +y -z +z.
         /// </summary>
-        internal static void OneSide(Box b, double[] pos, double x, double z, double[] @out)
+        internal static void OneSide(List<Box> boxes, Box b, double[] pos, double x, double z, double[] @out)
         {
             if (pos == null || b.half.y < 0.8) return;
             var along = b.half.x > b.half.z;
             if (Math.Min(b.half.x, b.half.z) > 0.3) return;
             int h = (int)RagdollBody.P.pelvis * 3;
             // Round the end of it he can be on both sides.
-            double End(double at, double mid, double half) => half - Math.Abs(at - mid);
+            double End(double at, double mid, double half)
+            {
+                var left = half - Math.Abs(at - mid);
+                if (left > 0.4) return left;
+                // A shut door and the wall it is in are one: no end where they meet.
+                if (b.tag == "door") return 1;
+                var end = mid + (at > mid ? half : -half);
+                foreach (var d in boxes)
+                    if (d.tag == "door" && Math.Abs(along ? d.center.z - b.center.z : d.center.x - b.center.x) < 0.1
+                        && Math.Abs(Math.Abs(end - (along ? d.center.x : d.center.z)) - (along ? d.half.x : d.half.z)) < 0.12) return 1;
+                return left;
+            }
             if (along ? End(x, b.center.x, b.half.x) < 0.4 || End(pos[h], b.center.x, b.half.x) < 0.1 : End(z, b.center.z, b.half.z) < 0.4 || End(pos[h + 2], b.center.z, b.half.z) < 0.1) return;
             var above = along ? pos[h + 2] > b.center.z : pos[h] > b.center.x;
             @out[(along ? 4 : 0) + (above ? 0 : 1)] = double.PositiveInfinity;

@@ -108,6 +108,34 @@ namespace PaidLeave.Sim
             return @out;
         }
 
+        /// <summary>
+        /// The doors that are shut, as thick as the wall they are in. Nothing but feet and shots ever asked about doors, and somebody
+        /// thrown against a shut one lay half way through it (Jan 2). One that is open or swinging gives way, as it always did.
+        /// </summary>
+        public static List<Box> ShutDoors(World world, double x = 0, double z = 0, double reach = double.PositiveInfinity)
+        {
+            var @out = new List<Box>();
+            var defs = world.level.doors;
+            if (defs == null) return @out;
+            const double thick = SharedInterior.WALL_THICK / 2;
+            for (var i = 0; i < defs.Count; i++)
+            {
+                var d = defs[i];
+                if (d.kind == "gate" || Math.Abs(d.hinge.x - x) > reach + d.width || Math.Abs(d.hinge.z - z) > reach + d.width) continue;
+                var now = world.doors.At(i);
+                if (now == null || now.open || now.off != null || Math.Abs(now.angle) > 0.02) continue;
+                double wx = V8.Cos(d.rotY) * d.width / 2, wz = -V8.Sin(d.rotY) * d.width / 2;
+                // (The solver knows only boxes that stand straight, and so do nearly all walls.)
+                if (Math.Min(Math.Abs(wx), Math.Abs(wz)) > 0.02) continue;
+                @out.Add(new Box {
+                    center = new Vec3 { x = d.hinge.x + wx, y = d.hinge.y + Raycast.DOOR_HEIGHT / 2, z = d.hinge.z + wz },
+                    half = new Vec3 { x = Math.Max(thick, Math.Abs(wx)), y = Raycast.DOOR_HEIGHT / 2, z = Math.Max(thick, Math.Abs(wz)) },
+                    tag = "door",
+                });
+            }
+            return @out;
+        }
+
         /// <summary>The boxes near enough to touch, sofas in their own shape.</summary>
         internal static List<Box> BoxesBy(World world, Ragdoll rd)
         {
@@ -127,6 +155,7 @@ namespace PaidLeave.Sim
             if (Mayhem.Apart)
                 foreach (var b in Panes(world.level))
                     if (Math.Abs(b.center.x - x) < b.half.x + REACH && Math.Abs(b.center.z - z) < b.half.z + REACH) near.Add(b);
+            if (Mayhem.Apart) near.AddRange(ShutDoors(world, x, z, REACH));
             return near;
         }
 

@@ -14,6 +14,7 @@ namespace PaidLeave.People
         public void Room(float[] boxes, double ground) => limp.Room(boxes, ground);
         public void Thing(int id, float[] about, bool stays) => limp.Thing(id, about, stays);
         public void Again() => limp.Again();
+        public void Shut(float[] boxes) => limp.Shut(boxes);
         public void Fall(int who, float[] now, float[] was, double dt, int part, double x, double z) => limp.Fall(who, now, was, dt, part, x, z);
         public void Throw(int who, float[] now, float[] was, double dt) => limp.Throw(who, now, was, dt);
         public void Shape(int id, float[] line, double low, double high) => limp.Shape(id, line, low, high);
