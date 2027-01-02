@@ -41,6 +41,9 @@ static partial class Sweep
         public Func<string> Display, Browsed;
         /// A picture of the page, in the folder SHOTS names.
         public Action<string> Shot;
+        /// How far down the display's last words in this font are, and whether these words were last drawn with an edge round them.
+        public Func<string, double> Lowest;
+        public Func<string, bool> Edged;
     }
 
     static double Seed => double.Parse(Environment.GetEnvironmentVariable("SEED") ?? "12");

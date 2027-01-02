@@ -224,6 +224,7 @@ namespace PaidLeave.Replay
             ei = 0;
             impactSteps = 0;
             delayImpact = DelayedShot(hold, t);
+            passed = 0;
             ApplyUpTo(t, false);
             delayImpact = null;
             fi = plan.freezes.FindIndex(f => f.t > t + 1e-6);
@@ -239,6 +240,7 @@ namespace PaidLeave.Replay
         void JumpCut(double to)
         {
             jumped = (to - t, to);
+            passed = t;
             ApplyUpTo(to, false);
             t = to;
             while (vi < plan.voiceovers.Count && plan.voiceovers[vi].t <= t) vi++;
@@ -297,6 +299,7 @@ namespace PaidLeave.Replay
             call = rules.Open(r);
             tools.SetLevel(call);
             secShots.Clear();
+            outs.Clear();
             fallen = null;
             var car = r.officers != null ? null : call.props.Find(p => p.id == "patrol");
             dash = car != null ? (car.pos, car.rotY ?? 0) : ((V3, double)?)null;
@@ -435,6 +438,7 @@ namespace PaidLeave.Replay
             }
             var skip = FromRules.SkipAt(plan, t);
             if (skip != null) { JumpCut(skip[1]); return; }
+            if (fi >= plan.freezes.Count && t < plan.duration - 0.5 && NothingToSee) { JumpCut(plan.duration - 0.01); return; }
             var t1 = Math.Min(plan.duration, t + dt * FromRules.SpeedAt(plan, t));
             var nf = fi < plan.freezes.Count ? plan.freezes[fi] : null;
             if (nf != null && t1 >= nf.t) t1 = nf.t;

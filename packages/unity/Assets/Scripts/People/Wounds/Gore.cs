@@ -582,6 +582,10 @@ namespace PaidLeave.People
             }
         }
 
+        public void Skip(double dt) => pools.Update(dt);
+        /// How wide each pool of blood is, for checks.
+        public IEnumerable<double> Pools => pools.Widths;
+
         public int Count() => splats.Count() + wall.Count(m => m.visible) + pools.Count + trail.Count + holes.Count + carves + lumps.Count + aid.Count + impacts.Count;
     }
 }

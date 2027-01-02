@@ -14,6 +14,8 @@ namespace PaidLeave.Core
         /// What one event of the rules leaves behind, on `h` or round them. `particles` false: only what stays (the video jumps ahead).
         void ApplyEvent(SimEvent e, IPerson h, bool particles = true);
         void Update(double dt);
+        /// The video jumped over `dt` seconds: the pools of blood are as wide as if they had been watched.
+        void Skip(double dt);
         /// The marks there are to see.
         int Count();
         /// True while first aid plays: the officer's hands are busy.

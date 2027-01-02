@@ -244,7 +244,23 @@ static partial class Program
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
         if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still")
         {
-            var kit = new Sweep.Kit { Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Films = () => film, Missing = missing, Display = () => words, Browsed = () => browsed };
+            double Lowest(string font)
+            {
+                var (book, now, low) = (words.Split('\u0001'), "", 0.0);
+                for (var k = 0; k < last.Length; k += 2 + (int)last[k + 1])
+                {
+                    if (last[k] == (int)Order.font) now = book[(int)last[k + 2]];
+                    if (last[k] == (int)Order.fillText && now.StartsWith(font)) low = Math.Max(low, last[k + 4]);
+                }
+                return low;
+            }
+            bool Edged(string text)
+            {
+                var book = words.Split('\u0001');
+                for (var k = 0; k < last.Length; k += 2 + (int)last[k + 1]) if (last[k] == (int)Order.strokeText && book[(int)last[k + 2]] == text) return true;
+                return false;
+            }
+            var kit = new Sweep.Kit { Lowest = Lowest, Edged = Edged, Shot = Shot, App = app, Made = made, Site = site, Content = content, Want = Want, Turn = Turn, Faults = () => faults, Films = () => film, Missing = missing, Display = () => words, Browsed = () => browsed };
             Sweep.Listen(kit);
             if (alone == "buttons") Sweep.Buttons(kit);
             else if (alone.StartsWith("modes")) Sweep.Modes(kit, alone.Length > 6 ? alone[6..] : "");
