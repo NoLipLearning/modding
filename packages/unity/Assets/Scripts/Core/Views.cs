@@ -837,7 +837,7 @@ namespace PaidLeave.Core
             var by = e.type == "officerUp" ? e.by is double d ? (int)d : 0 : (int)(e.oi ?? 0);
             posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
                 : e.type == "beat" ? PaidLeave.People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
-                : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet"));
+                : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet", e.kind as string));
         }
 
         /// A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed.
@@ -1089,7 +1089,9 @@ namespace PaidLeave.Core
             var flies = f.fpv != null && FpvRules.FpvPilot(f.fpv, i);
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
-            h.Dressed.carry.Wear(o.seated == true ? RiotGear.InCar(o.wear) : o.wear);
+            var wear = o.seated == true ? RiotGear.InCar(o.wear) : o.wear;
+            if (wear != null && posing.NotYet(i, f.t) is { } inHand) wear = wear.FindAll(p => p != inHand);
+            h.Dressed.carry.Wear(wear);
             h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
             if (o.seated == true)
             {

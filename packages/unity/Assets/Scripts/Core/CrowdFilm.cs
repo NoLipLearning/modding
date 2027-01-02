@@ -96,6 +96,16 @@ namespace PaidLeave.Core
             var call = play.Shift.call;
             // A call that never comes in a shift (a traffic stop doesn't, by itself).
             if (call == null) return;
+            if (Protest.On(call))
+            {
+                play.TestInput = i =>
+                {
+                    if (play.World != call) return;
+                    var b = MarchBot.Input(call);
+                    (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.weapon, i.interact) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.weapon, b.interact);
+                };
+                return;
+            }
             MobPlan most = null;
             foreach (var p in Who(call)) if (most == null || p.n > most.n) most = p;
             if (most == null) return;
