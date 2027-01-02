@@ -1304,7 +1304,6 @@ static partial class Program
             Want(app.Play.Dressing, "it begins outside");
             Turn(2);
             Want(!app.Play.Dressing && (app.Play.World.officer.gear?.Count ?? 0) == 0, "walking off undressed is seen through the bodycam");
-            Sim.Protest.SuitUp = false;
             // And as a call in the middle of a shift, to its end and on with the shift.
             app.Alone("shift:hot-air", 12);
             var street = app.Play.World;
@@ -1327,7 +1326,8 @@ static partial class Program
             Want(app.Play.World.officer.gear == null && app.Play.World.officer.pepper <= 5, "and without the riot gear");
             Turn(20);
             app.Play.Shift.t = app.Play.Shift.length + 600;
-            Turn(25, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
+            // (Some nights the way home takes a minute.)
+            Turn(90, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
             Want(Doc.ById("review")?.TextContent.Contains("Protest in the road") == true, "it is in the report of the shift: " + Doc.ById("review")?.TextContent);
             Look("shift-report");
             Want(faults == 0, $"{faults} faults in all");

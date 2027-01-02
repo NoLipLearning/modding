@@ -38,7 +38,7 @@ namespace PaidLeave.Core
             };
         }
 
-        /// `--call=hot-air:suit --seconds=11`: getting dressed as a player does it who takes one piece a second, and the first ones come (with `--suit-up`: seen from outside).
+        /// `--call=hot-air:suit --seconds=11`: getting dressed as a player does it who takes one piece a second, and the first ones come (seen from outside).
         public static void Suit(Play play)
         {
             Protest.SuitUp = true;

@@ -52,6 +52,9 @@ export const ARMS = [
   'thumbsBelt',
   'wring',
   'signing',
+  // One hand shown and the other still at the belt; then both, palms out.
+  'oneUp',
+  'bothUp',
 ] as const;
 /** Things done once (about a second), after which the person goes back to what they were doing. */
 export const GESTURES = [

@@ -102,6 +102,9 @@ namespace PaidLeave.Sim
             lastFire = o.lastFire;
             lastShove = o.lastShove;
             reel = o.reel;
+            combo = o.combo;
+            comboAt = o.comboAt;
+            blow = o.blow;
         }
         public object Copy() => new OfficerFists(this);
     }

@@ -25,12 +25,12 @@ namespace PaidLeave.Replay
             switch (e.type)
             {
                 case "shot": case "down": case "fall": case "settled": case "aid": case "drip":
-                case "critterHit": case "carThump": case "carGlass": case "k9Hit": scene.Wound(e, live); break;
+                case "critterHit": case "carThump": case "carGlass": case "k9Hit": case "beanbag": scene.Wound(e, live); break;
                 case "taser": if (!scene.HasWires) scene.Wound(e, live); break;
                 case "spray": if (!scene.HasMist) scene.Wound(e, live); break;
             }
             foreach (var p in FromRules.PelletShots(e)) scene.Wound(p, live);
-            if (e.type == "shot" || e.type == "brawlHit" || e.type == "punch") scene.Jolt(e);
+            if (e.type == "shot" || e.type == "brawlHit" || e.type == "punch" || e.type == "beanbag") scene.Jolt(e);
             scene.AnimalHit(e);
         }
 
@@ -180,6 +180,8 @@ namespace PaidLeave.Replay
                     var at = OfficerAt(e);
                     scene.Flash(at ?? scene.ChestMuzzle(), 0, null);
                     sound.Shot(at);
+                    sound.Boom(at);
+                    if (e.id != null) sound.Thud(PersonAt(e.id, e.t));
                     return;
                 }
                 case "taser": sound.Taser(); return;

@@ -48,7 +48,7 @@ namespace PaidLeave
         public void Clear() => men.Clear();
 
         /// One picture. `f`: 0 how hard he fights (0 to 1), 1 is he free to be moved (0: his body is somebody else's, only the hands follow),
-        /// 2 did it end with the cuffs on, 3 upper arm, 4 forearm, 5 the officer's reach,
+        /// 2 did it end with the cuffs on (2: they came off, and he is let go of), 3 upper arm, 4 forearm, 5 the officer's reach,
         /// 6 and 9 his shoulders, 12 elbow and 15 wrist as posed (left), 18 and 21 (right), 24 and 27 the officer's shoulders, 30 his head's
         /// height, 31 its half width. `o`: 0 elbow 3 wrist (left), 6 and 9 (right), 12 how the trunk is wrung (a turn vector), 15 and 18
         /// the officer's hands, 21 and 22 how closed they are, 23 and 24 which bracelets are on, 25 how much of this to show, 26 how hard it shakes,
@@ -123,7 +123,7 @@ namespace PaidLeave
             var click = m.behind ? ClickBehind : Click;
             // The cuffs are on, but the pose he goes over to still has his arms out in front, or wider apart than the chain is long: they stay
             // where they are until it has them together behind him.
-            var keep = m.over && f[2] > 0.5f && free && m.late < 3f && (f[17] > -0.12f || f[23] > -0.12f || Vector3.Distance(V(f, 15), V(f, 21)) > 0.27f);
+            var keep = m.over && f[2] > 0.5f && f[2] < 1.5f && free && m.late < 3f && (f[17] > -0.12f || f[23] > -0.12f || Vector3.Distance(V(f, 15), V(f, 21)) > 0.27f);
             if (keep) m.late += dt;
             else if (m.over) m.k = Math.Max(0, m.k - dt / 0.32f);
             Vector3 goal = default;

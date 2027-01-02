@@ -82,6 +82,9 @@ namespace PaidLeave.Front
             return new WaypointSpot(side < 0 ? m : W - m, H * 0.66, true);
         }
 
+        /// With something to shoot in hand, a marker in the middle of the picture lies over whoever is aimed at: then it stays away.
+        public static bool InTheWay(WaypointSpot spot, int weapon) => weapon != 0 && !spot.Edge && HudRead.Hypot(spot.X - W / 2, spot.Y - H / 2) < 130;
+
         static readonly Regex Half = new Regex(@"\s+\S*\z");
         /// A place name short enough for a marker: the street goes first, then whole words, never half of one.
         public static string ShortPlace(string label, int max = 30)

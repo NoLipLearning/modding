@@ -133,6 +133,7 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> teammates => mates;
         /// The two medics, for the checks.
         public IReadOnlyList<IPerson> Medics => medics;
+        public IReadOnlyList<IPerson> Walkers => walkers;
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
@@ -835,7 +836,7 @@ namespace PaidLeave.Core
             if (e.type == "pulled" && Holds.haul != null) return;
             if (e.type == "punch" && e.by as string != "officer") return;
             var by = e.type == "officerUp" ? e.by is double d ? (int)d : 0 : (int)(e.oi ?? 0);
-            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
+            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t, e.kind as string)
                 : e.type == "beat" ? PaidLeave.People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
                 : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet", e.kind as string));
         }
@@ -854,7 +855,16 @@ namespace PaidLeave.Core
 
         public void Jolt(SimEvent e)
         {
-            if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
+            // A beanbag shoves harder than a round does, and it takes the hat along.
+            if (e.type == "beanbag")
+            {
+                var h = e.id == "driver" ? Suspect((int)(e.si ?? 0)) : e.id == null ? null : BodyHit(e.id);
+                if (h == null || e.dir == null) return;
+                var at = h.Bones.root.position;
+                h.Jolt(e.t, 1.8, e.dir.x, e.dir.z, SharedMath.Clamp((e.b.y - at.y - 0.5) / 0.36, 0, 1.6));
+                if (e.zone == "head") h.Dressed.KnockOff(e.t, e.dir.x, e.dir.z, "all");
+            }
+            else if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
             {
                 var h = BodyHit(hit);
                 if (h == null) return;
@@ -879,7 +889,7 @@ namespace PaidLeave.Core
                 if (h == null) return;
                 var oi = (int)(e.oi ?? 0);
                 var mate = oi < mates.Count ? mates[oi] : null;
-                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3, e.hand == "L" ? -0.1 : 0.1);
+                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3 * Combo.Weight(e.kind as string), e.hand == "L" ? -0.1 : 0.1);
             }
         }
 

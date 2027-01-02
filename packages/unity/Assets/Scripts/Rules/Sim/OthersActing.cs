@@ -389,9 +389,9 @@ namespace PaidLeave.Sim
                 return new Cue {
                     key = $"stop:{w.stop.phase}",
                     faces = STOPPED[w.stop.phase],
-                    hands = Js.Truthy(StreetStop.StopPose(w)) ? "none" : "both",
+                    hands = Js.Truthy(StreetStop.StopPose(w, world)) ? "none" : "both",
                 };
-            var pose = (Crowd.CrowdPose(w) ?? RoadworkRules.WorkPose(w)) ?? BrainLife.LifePose(w);
+            var pose = (Crowd.CrowdPose(w, world) ?? RoadworkRules.WorkPose(w)) ?? BrainLife.LifePose(w);
             // The phone is in the right hand; kneeling or hands up, both are taken.
             var hands = pose == "holdPhone" ? "left" : Js.Truthy(pose) && pose != "converse" ? "none" : "both";
             var r = w.react;

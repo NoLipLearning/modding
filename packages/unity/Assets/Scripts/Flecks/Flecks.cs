@@ -456,8 +456,8 @@ namespace PaidLeave
             Moving++;
         }
 
-        /// Dust off a surface: a few quick puffs straight out, and a cloud that hangs there and thins away (not when `brief`).
-        public void Dust(uint seed, Vector3 at, Vector3 n, int many, Vector3 color, bool brief = false)
+        /// Dust off a surface: a few quick puffs straight out, and a cloud that hangs there and thins away (not when `brief`). `big`: times as wide.
+        public void Dust(uint seed, Vector3 at, Vector3 n, int many, Vector3 color, bool brief = false, float big = 1)
         {
             var d = new Dice(seed);
             // Ground to powder it is paler than the thing itself.
@@ -472,6 +472,7 @@ namespace PaidLeave
                     life = quick ? 0.45f + d.Roll() * 0.5f : 1.1f + d.Roll() * 1.3f, thick = quick ? 0.95f : 0.7f,
                     turn = d.Roll() * 6.28f, spin = d.Both() * 0.7f, seed = d.Roll(), color = pale * (0.9f + d.Roll() * 0.2f),
                 };
+                (p.r0, p.r1) = (p.r0 * big, p.r1 * big);
                 p.at = at + n * 0.05f + d.Ball() * 0.03f;
                 p.v = n * (quick ? 1.8f + d.Roll() * 2.6f : 0.5f + d.Roll() * 0.6f) + d.Ball() * (quick ? 0.7f : 0.35f) + Vector3.UnitY * (0.1f + d.Roll() * 0.3f);
                 puffs[puff++ % Puffs] = p;

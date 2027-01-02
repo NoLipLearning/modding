@@ -254,8 +254,8 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>The use key puts on the next piece, one at a time. True: the key was for that.</summary>
-        /// (Seen from outside each piece takes its time: Core/SuitUp.cs, `--suit-up`.)
-        public static bool SuitUp = false;
+        /// (Seen from outside each piece takes its time: Core/SuitUp.cs. Eric said yes to the clip, Jan 2; `--old-suit-up` turns it off.)
+        public static bool SuitUp = true;
         public static bool PutOn(World world, bool pressed)
         {
             if (!On(world)) return false;

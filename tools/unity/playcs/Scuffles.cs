@@ -69,7 +69,8 @@ static partial class Program
                     var keys = Keys(w, rate, slam);
                     WorldRules.Step(w, keys);
                     if (twin != null) { WorldRules.Step(twin, keys); if (TELL && !told && Where(w) != Where(twin)) { told = true; Console.WriteLine($"{seed} at {w.t - began:0.00}: {Where(w)}\n   {Where(twin)}"); } }
-                    if (w.scuffle != null)
+                    // The first one only: whoever holds the key on goes straight for him again.
+                    if (w.scuffle != null && over < 0)
                     {
                         if (began < 0) { began = w.t; from = new Vec3(w.driver.pos); fought++; }
                         if (twin == null && w.t - began > 0.5) twin = SnapshotRules.Restore(book.Level(call.level), call, SnapshotRules.Snapshot(w));

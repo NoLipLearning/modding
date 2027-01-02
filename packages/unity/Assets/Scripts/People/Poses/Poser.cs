@@ -190,6 +190,9 @@ namespace PaidLeave.People
                 f.x += sway[Sway.X];
                 f.z += sway[Sway.Z];
             }
+            // Half way from one of those poses to the next is none of them.
+            if (Sim.Scuffle.On && Swinging(a)) struckAt = f.t;
+            life.Striking = f.t >= struckAt && f.t - struckAt < 0.2;
             var pose = life.Apply(a, f, sway != null);
             if (Limp) Crossover(f.t, RISE_S, root.position.x, root.position.y, root.position.z);
             Lay(pose);
@@ -330,13 +333,14 @@ namespace PaidLeave.People
             MakeRoom(a, f, ref folded);
             fold.Apply(bones.arms, folded, !string.IsNullOrEmpty(Finger(f, 0)), !string.IsNullOrEmpty(Finger(f, 1)), f.t);
             var corners = Apart(f.t) ? noCorners : body.PropCorners();
-            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere(f.t), close.Count > nearby.Count);
+            ArmClear.ClearArms(bones, body.Shape, corners, around, f.t, WallsHere(f.t), close.Count > nearby.Count || life.Striking);
             // Only then: a turned hand must not push an arm somewhere else.
             Hold(a, f, folded);
             OffTheFloor(false);
             var u = Math.Max(0, Math.Min(1, (-(PoseKey.ElR < a.Count ? a[PoseKey.ElR] : 0) - 0.7) / (1 - 0.7)));
             var hung = ClearHung(f.t, u * u * (3 - 2 * u));
-            noPop.Apply(f.t);
+            if (life.Striking) noPop.Follow(f.t);
+            else noPop.Apply(f.t);
             if (hung) bones.held.quaternion.Identity();
             else TipHeld(f.t);
             if (girth == null || !ReferenceEquals(girthOf, body.Shape) && f.t > girthAt + 1) (girth, girthOf, girthAt) = (OffWalls.Girth(body), body.Shape, f.t);
@@ -382,9 +386,10 @@ namespace PaidLeave.People
         /// What the fingers do with no gesture to make: a pose of `HandPoses`, or null.
         public string Loose { get; private set; }
 
-        static readonly string[] BLOWS = { "punch", "hookWindR", "hookR", "hookWindL", "hookL" };
+        static readonly string[] BLOWS = { "punch", "guard", "jab", "cross", "hookWindR", "hookR", "hookWindL", "hookL" };
         static readonly int[] BLOW = { PoseKey.SpineY, PoseKey.ShLx, PoseKey.ShLz, PoseKey.ElL, PoseKey.ShRx, PoseKey.ShRz, PoseKey.ElR };
 
+        double struckAt = -9;
         /// He is hitting somebody, or winding up for it: his arms and back are close to one of those poses.
         static bool Swinging(IReadOnlyList<double> a)
         {

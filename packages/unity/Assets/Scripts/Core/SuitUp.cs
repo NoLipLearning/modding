@@ -9,7 +9,7 @@ namespace PaidLeave.Core
 {
     /// Getting dressed for the riot, seen from outside (Eric, Jan 2: "make the suiting up in 3rd person"): every piece has its own close picture of the officer
     /// putting it on, like the suit-up scene of an action film, and after the last one the camera flies into the bodycam.
-    /// What the body does meanwhile: `OfficerAct` "wear:..." in People/Poses/SuitUpMoves.cs. `--suit-up` turns it on (`Protest.SuitUp`), until Eric has seen it.
+    /// What the body does meanwhile: `OfficerAct` "wear:..." in People/Poses/SuitUpMoves.cs. On unless the game is started with `--old-suit-up` (`Protest.SuitUp`).
     public sealed class SuitUp
     {
         /// Round them from their front (radians), how far off, how high the camera is, how high it looks (m), and the lens.

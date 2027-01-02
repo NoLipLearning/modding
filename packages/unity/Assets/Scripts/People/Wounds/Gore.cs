@@ -26,6 +26,10 @@ namespace PaidLeave.People
         const double PistolIn = 0.018, PistolOut = 0.032, PistolGrow = 0.45;
         /// The eye line in the neck's space, for the head as sculpted.
         const double HeadEyeY = 1.82 + 0.013 - 1.65 - 0.003 * 1.22;
+        /// Chunks out of one body: by one shot, and ever.
+        const int ChunksShot = 6, ChunksBody = 24;
+        /// The widest a shotgun or a rifle opens a body (m, from the middle). It was 0.13: that took out too much.
+        const double Widest = 0.1;
         const int WallMarks = 160;
         static readonly double B = SkeletonRules.BODY_SCALE;
 
@@ -41,6 +45,9 @@ namespace PaidLeave.People
             /// The pool that waits until it lies still.
             public (double size, double bleed)? pending;
             public bool carved;
+            /// Chunks blown out of it, all in all and by the shot fired at `at` (a shotgun's pellets are one shot).
+            public int chunks, now;
+            public double at = -1;
         }
         /// A wound that keeps squirting for a couple of seconds.
         sealed class Spurt { public IPerson owner; public Joint joint; public Vector3 local, dir; public double left, next; public uint seed; public int pulses; }
@@ -360,7 +367,7 @@ namespace PaidLeave.People
             // A handgun: a small dark hole in, a somewhat bigger one out, about three times life size so a bodycam can see it.
             var pistol = string.IsNullOrEmpty(e.gun);
             var more = stage - 1;
-            var rout = pistol ? Math.Min(PistolOut * (1 + PistolGrow * more), @base * 1.75) : Math.Min(0.13, @base * (big ? 1.15 + 0.12 * Math.Min(6, more) : 0.6) * gunOut);
+            var rout = pistol ? Math.Min(PistolOut * (1 + PistolGrow * more), @base * 1.75) : Math.Min(Widest, @base * (big ? 1.15 + 0.12 * Math.Min(6, more) : 0.6) * gunOut);
             var rin = pistol ? Math.Min(Math.Max(PistolIn * (1 + PistolGrow * more), hand ? 0.03 : 0), @base) : Math.Max(0.03, @base * (0.45 + 0.1 * Math.Min(7, more)));
             if (hand) h.ShotHand(name == Joint.HandL ? 'L' : 'R', entry, dir);
             h.Dressed.Pierce(flesh.p.At(), V(e.dir), rin * 1.15, rout);
@@ -410,6 +417,13 @@ namespace PaidLeave.People
             var area = h.ColorAt(name, first)
                 ?? (on == "hips" || on.StartsWith("hip") || on.StartsWith("knee") ? look.bottom : spec.zone == "torso" || on.StartsWith("shoulder") ? look.top : look.skin);
             lumps.Throw(pivot.LocalToWorld(exit.Clone()), V(e.dir), (int)Js.Round((head ? 28 : 20) * Math.Min(1, amount() + 0.25)), Liquid.Hash32(seed, 5), area, particles);
+            // A first round of a handgun is neat. A shotgun, a rifle, and round after round in one place blow pieces out.
+            if (body.at != e.t) (body.at, body.now) = (e.t, 0);
+            var pieces = pistol ? more == 0 ? 0 : Math.Min(3, more + (head ? 1 : 0)) : (rifle ? 4 : 2) + (head ? 1 : 0);
+            pieces = Math.Min(pieces, Math.Min(ChunksShot - body.now, ChunksBody - body.chunks));
+            if (pieces <= 0) return;
+            (body.now, body.chunks) = (body.now + pieces, body.chunks + pieces);
+            lumps.Throw(pivot.LocalToWorld(exit.Clone()), V(e.dir), pieces, Liquid.Hash32(seed, 6), area, particles, true);
         }
 
         void ShotBody(SimEvent e, Hit flesh, IPerson h, bool particles)
@@ -429,6 +443,26 @@ namespace PaidLeave.People
             var k = 0.6 + Js.Random() * 1.0;
             Splat(p.x + dir.x * k, p.z + dir.z * k, (0.05 + Js.Random() * 0.07) * amount());
             Splat(p.x + dir.x * k * 1.7, p.z + dir.z * k * 1.7, (0.03 + Js.Random() * 0.05) * amount());
+        }
+
+        /// A beanbag: it is seen going there, dust comes off whatever it hits, and the bag falls down in front of it.
+        void Bag(SimEvent e, bool particles)
+        {
+            if (e.dir == null || e.b == null) return;
+            Vector3 at = e.b.At(), dir = V(e.dir);
+            if (particles)
+            {
+                var from = ((Vec3)e.a).At();
+                trails.Shot(new ShotPoint(from.x, from.y - 0.12, from.z), new Pellet(new ShotPoint(dir.x, dir.y, dir.z), e.dist == null ? (ShotPoint?)null : new ShotPoint(at.x, at.y, at.z), false, 0), Array.Empty<Pellet>());
+                ShowPellets();
+            }
+            // Into the sky.
+            if (e.dist == null) return;
+            var dice = Liquid.Hash32(e.t, 41);
+            // Across a street a puff as large as life is a dot: it grows with how far off it is, so you see whether you got him.
+            var big = e.id != null ? Math.Max(1, Math.Min(3.2, (eye()?.DistanceTo(at) ?? 0) / 6)) : 1;
+            if (particles) flecks.Dust(dice, new((float)at.x, (float)at.y, (float)at.z), new((float)-dir.x, (float)-dir.y, (float)-dir.z), e.id != null ? 5 : 3, new(0.72f, 0.68f, 0.6f), true, (float)big);
+            lumps.Bag(at, dir, dice, particles);
         }
 
         /// Somebody thrown onto a car: a smack, and what it leaves on the road.
@@ -500,6 +534,7 @@ namespace PaidLeave.People
                     else if (hit.kind == "world" && !(hit.tag != null && (hit.tag.StartsWith("critter:") || hit.tag.StartsWith("drone:") || hit.tag == "k9")))
                         impacts.Hit(e, particles);
                     break;
+                case "beanbag": Bag(e, particles); break;
                 case "carThump": Thump(e, particles); break;
                 // Only with `Mayhem.On`: the dust out of their clothes, and off the road where they land.
                 case "carHit":

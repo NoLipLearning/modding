@@ -28,7 +28,13 @@ static partial class Program
         var incident = book.Incident("park-streaker");
         return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
     }
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false, bool suit = false, bool thief = false, bool squash = false, bool hydrant = false, bool dance = false, bool loose = false)
+    // "guns shots shotgun <folder> 7 3": one weapon and what it does (Core/GunsFilm.cs), through the bodycam and from the side.
+    static World Armed(PaidLeave.Replay.CallBook book, double seed, string gun)
+    {
+        var incident = book.Incident(PaidLeave.Core.GunsFilm.Call);
+        return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = PaidLeave.Core.GunsFilm.Mode(gun.Split(':')[0]), twists = "none", handsOn = true, time = "day" });
+    }
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false, bool suit = false, bool thief = false, bool squash = false, bool hydrant = false, bool dance = false, bool loose = false, string gun = null)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -47,7 +53,7 @@ static partial class Program
         var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
         effects.Install();
         PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
-        var w = pepper ? Ordinary(book, seed) : March(book, seed);
+        var w = gun != null ? Armed(book, seed, gun) : pepper ? Ordinary(book, seed) : March(book, seed);
         var views = new PaidLeave.Core.Views(w.level, 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
         var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()), () => effects.Solids, flecks);
         PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
@@ -59,7 +65,8 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (suit) PaidLeave.Core.MarchFilm.Suit(play);
+        if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
+        else if (suit) PaidLeave.Core.MarchFilm.Suit(play);
         else if (loose) PaidLeave.Core.MarchFilm.Loose(play);
         else if (dance) PaidLeave.Core.MarchFilm.Dance(play);
         else if (hydrant) PaidLeave.Core.MarchFilm.Hydrant(play);
@@ -265,6 +272,12 @@ static partial class Program
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
             if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (gun != null && n % every == 0)
+            {
+                double a = w.officer.yaw, x = w.officer.pos.x - Math.Sin(a) * 3.4, z = w.officer.pos.z - Math.Cos(a) * 3.4, y = w.officer.pos.y;
+                if (gun.EndsWith(":far")) (x, z) = (w.driver.pos.x, w.driver.pos.z);
+                Take($"side-{w.t:00.00}", new Vector3(x + Math.Cos(a) * 2.6 - Math.Sin(a) * 0.4, y + 1.3, z - Math.Sin(a) * 2.6 - Math.Cos(a) * 0.4), new Vector3(x, y + 0.6, z), 14);
+            }
             if (!clip && n % 900 == 600)
             {
                 var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
