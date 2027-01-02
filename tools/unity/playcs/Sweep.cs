@@ -43,7 +43,11 @@ static partial class Sweep
         public Action<string> Shot;
         /// How far down the display's last words in this font are, and whether these words were last drawn with an edge round them.
         public Func<string, double> Lowest;
+        /// How far down the words that begin like this are.
+        public Func<string, double> Row;
         public Func<string, bool> Edged;
+        /// What the lens was told for the last picture.
+        public Func<PaidLeave.Replay.PostParams> Lens;
     }
 
     static double Seed => double.Parse(Environment.GetEnvironmentVariable("SEED") ?? "12");
