@@ -43,7 +43,9 @@ namespace PaidLeave.Sim
                 var free = all.FindAll(c => Idle(world, c) && V8.Hypot(c.pos.x - CENTER.x, c.pos.z - CENTER.z) < 12);
                 if (free.Count < 5) return;
                 free.Sort((a, b) => V8.Hypot(a.pos.x - CENTER.x, a.pos.z - CENTER.z).CompareTo(V8.Hypot(b.pos.x - CENTER.x, b.pos.z - CENTER.z)));
-                var dj = free[0];
+                // (Not under an officer's boots.)
+                var dj = free.Find(c => SharedMath.Dist2d(Horde.NearestOfficer(world, c.pos).pos, c.pos) > 4.5);
+                if (dj == null) return;
                 var o = Horde.NearestOfficer(world, dj.pos);
                 // In the open road: a bit towards the middle of the crossing from where the box stands.
                 double x = CENTER.x - dj.pos.x, z = CENTER.z - dj.pos.z, l = Math.Max(0.5, V8.Hypot(x, z));

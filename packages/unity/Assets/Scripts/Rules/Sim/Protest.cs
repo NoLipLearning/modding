@@ -298,7 +298,7 @@ namespace PaidLeave.Sim
         }
 
         static bool Up(Civilian c) => c.state != "down" && c.state != "gone";
-        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act is not ("fly" or "tight" or "ball" or "out" or "shed") && !c.suit.bare;
+        static bool Sprayable(Civilian c) => c.suit != null && c.state != "gone" && c.suit.act != "fill" && c.suit.act is not ("fly" or "tight" or "ball" or "loose" or "out" or "shed") && !c.suit.bare;
 
         /// <summary>One puff of the can. True: this mode dealt with it.</summary>
         public static bool Spray(World world, Vec3 eye, Vec3 fwd)
@@ -403,7 +403,7 @@ namespace PaidLeave.Sim
             if (rng.Next() < 0.17) Queasy(world, c, rng.Range(0.9, 1.6));
             // The first one always flies: that is how you find out.
             var r = rng.Next();
-            s.end = world.horde.downed == 0 || s.size > 1 || r < 0.38 ? "fly" : r < 0.58 ? "burst" : r < 0.76 ? "ball" : r < 0.93 ? "tight" : "sag";
+            s.end = s.size > 1 ? "loose" : world.horde.downed == 0 || r < 0.38 ? "fly" : r < 0.58 ? "burst" : r < 0.76 ? "ball" : r < 0.93 ? "tight" : "sag";
             s.veer = rng.Range(-1, 1);
             s.v = new Vec3();
             s.spoke = -9;
@@ -476,6 +476,7 @@ namespace PaidLeave.Sim
             Squeezes(world, mine, rng);
             Hydrants(world, mine, rng);
             Dancers(world, mine, rng);
+            Snaps(world, mine);
             foreach (var c in mine)
             {
                 c.t += Types.DT;
@@ -523,7 +524,7 @@ namespace PaidLeave.Sim
             {
                 if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
                 here++;
-                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "squeeze" or "press" or "gush" or "dance" or "fill" or "fly" or "tight" or "ball") left++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "squeeze" or "press" or "gush" or "dance" or "fill" or "fly" or "tight" or "ball" or "loose") left++;
             }
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
@@ -774,6 +775,11 @@ namespace PaidLeave.Sim
                 Tight(world, c, since, rng);
                 return;
             }
+            if (s.act == "loose")
+            {
+                Loose(world, c, since, rng);
+                return;
+            }
             if (s.act == "ball")
             {
                 Ball(world, c, since, rng);
@@ -818,7 +824,7 @@ namespace PaidLeave.Sim
                 return;
             }
             var broke = world.horde.protest.broke;
-            if (broke >= 0 && s.act == "walk" && world.t > broke + 0.6 && rng.Next() < Types.DT * (s.size > 1 ? 0.1 : 0.35))
+            if (broke >= 0 && s.size <= 1 && s.act == "walk" && world.t > broke + 0.6 && rng.Next() < Types.DT * 0.35)
             {
                 Leave(world, c, rng);
                 return;
@@ -1034,7 +1040,7 @@ namespace PaidLeave.Sim
         static void Solid(World world, Civilian c)
         {
             // (Whoever hangs on something pulls their belly in.)
-            var r = c.suit.hung > world.t ? 0.3 : c.suit.coming || c.suit.act == "leave" ? 0.4 : Math.Min(0.6, 0.4 * c.suit.size);
+            var r = c.suit.act == "loose" ? 1.3 : c.suit.hung > world.t ? 0.3 : c.suit.coming || c.suit.act == "leave" ? 0.4 : Math.Min(0.6, 0.4 * c.suit.size);
             Player.Collide(c.pos, r, StopCar.GeometryNow(world).solids, world.level.bounds);
             VehicleRules.CollideCars(world, c.pos, r);
             double x = c.pos.x - CENTER.x, z = c.pos.z - CENTER.z, l = V8.Hypot(x, z);
@@ -1420,6 +1426,12 @@ namespace PaidLeave.Sim
                 (s.act, s.at) = ("tight", world.t);
                 return;
             }
+            if (s.end == "loose")
+            {
+                (s.act, s.at, s.v, s.spin) = ("loose", world.t, new Vec3(), 0);
+                (c.state, c.t, c.stride) = ("down", 0, null);
+                return;
+            }
             if (s.end == "ball")
             {
                 var lane = Lane(world, c);
@@ -1449,6 +1461,7 @@ namespace PaidLeave.Sim
             var s = c.suit;
             var left = SharedMath.Clamp(1 - since / FLOAT, 0, 1);
             s.air = 0.2 + left * 1.25;
+            if (s.size > 2) s.size = Math.Max(2, s.size - Types.DT * 0.35);
             s.haze = Math.Max(0.2, s.haze - Types.DT * 0.2);
             if (world.tick % 9 == 0) s.veer = SharedMath.Clamp(s.veer + rng.Range(-3, 3), -6, 6);
             var ground = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);

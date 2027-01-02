@@ -239,7 +239,7 @@ static partial class Program
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
                 looks++;
-                var by = up.Find(c => c.suit.act != "fly" && w.rising?[c.id] == null && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)));
+                var by = up.Find(c => c.suit.act is not ("fly" or "press") && w.rising?[c.id] == null && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)));
                 if (by != null) { close++; var k = by.suit.act + (by.suit.fit >= 0 ? " coughing" : "") + (by.suit.bare ? " bare" : "") + (CarHit.Reeling(w, by.id) ? " reeling" : ""); who[k] = who.GetValueOrDefault(k) + 1; }
                 // (Flying counts as down.)
                 foreach (var c in w.civilians) if (c.suit?.act == "fly") high = Math.Max(high, c.pos.y);
@@ -262,6 +262,7 @@ static partial class Program
             Check(ways.GetValueOrDefault("squash") is >= 1 and < 12, $"belly sandwiches ({ways.GetValueOrDefault("squash")})");
             Check(ways.GetValueOrDefault("gush") == 1 && ways.GetValueOrDefault("glide") is >= 3 and < 60, $"the hydrant goes off once and they slide ({ways.GetValueOrDefault("glide")} slides, {ways.GetValueOrDefault("wash")} windows washed), {slid.DefaultIfEmpty(0).Average():0.0} m each, {slid.DefaultIfEmpty(0).Max():0.0} at most");
             Check(ways.GetValueOrDefault("boxdown") is >= 1 and < 8 && ways.GetValueOrDefault("beat0") >= 1, $"they line up and dance ({ways.GetValueOrDefault("boxdown")} times)");
+            Check(ways.GetValueOrDefault("loose") == 1 && ways.GetValueOrDefault("thud") >= 6, $"the parade balloon breaks loose ({ways.GetValueOrDefault("thud")} bounces, {ways.GetValueOrDefault("flung")} sent flying)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
             Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");

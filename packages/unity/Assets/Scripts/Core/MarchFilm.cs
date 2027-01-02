@@ -198,6 +198,38 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:loose --seconds=20`: the parade balloon has had its pepper, breaks loose and goes through everybody, seen from the corner.
+        public static void Loose(Play play)
+        {
+            Hydrant(play, 12);
+            var input = play.TestInput;
+            Vec3 at = null;
+            play.Outside = f =>
+            {
+                var c = play.World.civilians.Find(c => c.suit?.role == "parade" && c.state != "gone");
+                if (c != null) at = at == null ? new Vec3(c.pos) : new Vec3 { x = at.x + (c.pos.x - at.x) * 0.04, y = 0, z = at.z + (c.pos.z - at.z) * 0.04 };
+                return (new Vec3 { x = at.x - 7.5, y = 4.4, z = at.z - 9.5 }, new Vec3 { x = at.x, y = 2, z = at.z }, 62);
+            };
+            var tick = -1.0;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick == tick) return;
+                if (tick < 0)
+                {
+                    input(i);
+                    var big = w.civilians.Find(c => c.suit != null && c.state != "gone");
+                    (big.suit.size, big.suit.role, big.suit.sign, big.suit.kind, big.suit.look) = (2, "parade", null, "donut", 0);
+                    (big.suit.act, big.suit.at, big.suit.end, big.suit.dose) = ("fill", w.t, "loose", 1);
+                    big.pos = new Vec3 { x = 1, y = big.pos.y, z = -79 };
+                }
+                tick = w.tick;
+                w.officer.gear ??= new List<string>(Protest.GEAR);
+                (p.stealAt, p.squashAt, p.gushAt, p.danceAt, p.broke) = (999, 999, 999, 999, -1);
+            };
+        }
+
         /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
         public static void Full(Play play)
         {
