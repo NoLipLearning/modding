@@ -48,12 +48,24 @@ namespace PaidLeave.Items
         {
             var t = new Table<Func<Group>>();
             for (var i = 0; i < SAYS.Length; i++) { var n = i; t["placard" + i] = () => Make(n); }
+            t["boombox"] = Boombox;
             return t;
+        }
+        /// What they line up for in the road. Stands on its own feet.
+        static Group Boombox()
+        {
+            const double w = 0.62, h = 0.3, d = 0.17;
+            var k = new PartKit().Box(0x2b2d33, (w, h, d), (0, h / 2 + 0.02, 0)).Box(0xb9bcc4, (w * 0.96, 0.07, d + 0.012), (0, h - 0.03, 0)).Box(0x17181c, (0.17, 0.11, d + 0.016), (0, 0.13, 0))
+                .Box(0xff7a3c, (0.12, 0.018, d + 0.022), (0, 0.165, 0)).Box(0x6ad0e8, (0.2, 0.022, d + 0.02), (0, h - 0.03, 0))
+                .Box(0x8f939c, (0.022, 0.12, 0.022), (-0.24, h + 0.06, 0)).Box(0x8f939c, (0.022, 0.12, 0.022), (0.24, h + 0.06, 0)).Box(0x8f939c, (0.502, 0.026, 0.026), (0, h + 0.12, 0));
+            foreach (var x in new[] { -0.2, 0.2 }) k.Tube(0xb9bcc4, (0.108, 0.108, d + 0.014), (x, 0.13, 0), (Math.PI / 2, 0, 0)).Tube(0x17181c, (0.09, 0.09, d + 0.024), (x, 0.13, 0), (Math.PI / 2, 0, 0)).Tube(0x6a6e78, (0.035, 0.045, d + 0.034), (x, 0.13, 0), (Math.PI / 2, 0, 0));
+            return k.Build("hold:boombox");
         }
         public static Table<Grips.HandHold> Holds()
         {
             var t = new Table<Grips.HandHold>();
             for (var i = 0; i < SAYS.Length; i++) t["placard" + i] = new Grips.HandHold { @as = "bar", r = 0.016, mid = (0, 0.0, -0.008), thumb = (Math.Sin(LEAN), Math.Cos(LEAN), 0), size = 1.5 };
+            t["boombox"] = new Grips.HandHold { @as = "bar", r = 0.016, mid = (0, 0.42, 0), thumb = (1, 0, 0), fingers = (0, -1, 0), size = 1, hangs = true };
             return t;
         }
     }

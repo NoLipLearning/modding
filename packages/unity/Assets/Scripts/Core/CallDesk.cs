@@ -342,7 +342,9 @@ namespace PaidLeave.Core
                 if (d < best && x * fx + z * fz > d * 0.75) (best, near) = (d, c);
             }
             string hint = null;
-            if (o.gear?.Count == Sim.Protest.GEAR.Length && o.weapon != 3) hint = "holster";
+            if (Sim.Protest.ThiefOf(w, o) != null) hint = "stolen";
+            else if (Sim.Protest.Flanked(w, o)) hint = "flanked";
+            else if (o.gear?.Count == Sim.Protest.GEAR.Length && o.weapon != 3) hint = "holster";
             else if (near != null)
             {
                 double x = o.pos.x - near.pos.x, z = o.pos.z - near.pos.z;

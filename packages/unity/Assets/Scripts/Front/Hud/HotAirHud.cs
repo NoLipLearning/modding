@@ -66,6 +66,8 @@ namespace PaidLeave.Front
             "front" => "Nothing gets in from the front. The fan's on the butt",
             "fogged" => "They can't see a thing. Get behind them",
             "leaving" => "That one's going home. Let them go, or don't",
+            "flanked" => "Belly sandwich! Get out of the middle",
+            "stolen" => "They've got your spray can! Run into them",
             "holster" => "3 gets the pepper spray out",
             _ => null,
         };

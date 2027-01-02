@@ -29,7 +29,7 @@ namespace PaidLeave.Items
 
         /// Things in a hand, standing on their base at the origin.
         /// (Its papers lie in the hand another way than the desk's.)
-        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(Placards.PLACARDS).Merge(new Table<Func<Group>>
+        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(Placards.PLACARDS).Merge(new Table<Func<Group>> { ["fogger"] = RiotGear.Fogger }).Merge(new Table<Func<Group>>
         {
             /// A turned table leg, held by the thin end; the top is where it broke off.
             ["tableLeg"] = () =>

@@ -198,9 +198,12 @@ static partial class Program
             var w = March(book, seed, n);
             var times = new List<double>();
             var told = 0;
-            double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0;
+            double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0, inside = 0, lined = 0;
+            var stood = new Dictionary<string, int>();
             var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
+            var (slideFrom, slid) = (new Dictionary<string, Vec3>(), new List<double>());
             var there = new Dictionary<string, Vec3>();
+            var (mixed, longest, gone) = (0, 0, 0);
             var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
             while (!w.mission.ended && w.t < 480)
             {
@@ -217,6 +220,10 @@ static partial class Program
                     if (now) there[c.id] = new Vec3(c.pos); else there.Remove(c.id);
                     if (now && since >= 0 && !c.suit.coming) { wait = Math.Max(wait, w.t - since); since = -1; }
                 }
+                // Somebody took the can: it never lasts, and nobody else has it then.
+                var robbed = w.officers.Count(o => Protest.ThiefOf(w, o) != null);
+                if (robbed > 1 || w.officers.Exists(o => Protest.ThiefOf(w, o) != null && o.weapon == 3)) mixed++;
+                longest = Math.Max(longest, gone = robbed > 0 ? gone + 1 : 0);
                 for (; told < w.events.Count; told++)
                 {
                     var e = w.events[told];
@@ -224,12 +231,37 @@ static partial class Program
                     if (only == "tell" && e.type is "suit" or "radio" or "hordeWave" or "riotGear" or "officerDown" or "end" or "civSay" or "speak" && e.phase is not ("fan" or "drip" or "boing"))
                         if (only == "tell") Console.WriteLine($"{e.t,6:0.0} {e.type} {e.id} {e.kind} {e.phase} {e.text} {(e.type == "hordeWave" ? e.wave + (e.cleared == true ? " cleared" : " comes") : "")}");
                 }
+                foreach (var c in w.civilians)
+                {
+                    if (c.suit?.glide != null && !slideFrom.ContainsKey(c.id)) slideFrom[c.id] = new Vec3(c.pos);
+                    else if (c.suit?.glide == null && slideFrom.Remove(c.id, out var at)) slid.Add(Math.Sqrt(Math.Pow(c.pos.x - at.x, 2) + Math.Pow(c.pos.z - at.z, 2)));
+                }
                 foreach (var c in w.civilians) row = Math.Max(row, c.suit?.tips ?? 0);
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
                 looks++;
-                var by = up.Find(c => c.suit.act != "fly" && w.rising?[c.id] == null && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)));
+                var by = up.Find(c => c.suit.act is not ("fly" or "press") && w.rising?[c.id] == null && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)));
                 if (by != null) { close++; var k = by.suit.act + (by.suit.fit >= 0 ? " coughing" : "") + (by.suit.bare ? " bare" : "") + (CarHit.Reeling(w, by.id) ? " reeling" : ""); who[k] = who.GetValueOrDefault(k) + 1; }
+                if (up.Exists(c => c.suit.act == "squeeze")) lined++;
+                // Standing in the middle of somebody who lies there.
+                foreach (var l in w.civilians)
+                {
+                    if (l.suit == null || l.state != "down" || !(w.bodies?[l.id]?.rd is { } rd)) continue;
+                    int hd = (int)RagdollBody.P.head * 3, fl = (int)RagdollBody.P.footL * 3, fr = (int)RagdollBody.P.footR * 3;
+                    double hx = rd.pos[hd], hz = rd.pos[hd + 2], fx = (rd.pos[fl] + rd.pos[fr]) / 2 - hx, fz = (rd.pos[fl + 2] + rd.pos[fr + 2]) / 2 - hz;
+                    foreach (var c in up)
+                    {
+                        if (c.suit.act is "fly" or "loose" || w.rising?[c.id] != null) continue;
+                        var k = Math.Clamp(((c.pos.x - hx) * fx + (c.pos.z - hz) * fz) / Math.Max(1e-4, fx * fx + fz * fz), 0, 1);
+
+                        if (Math.Sqrt(Math.Pow(c.pos.x - hx - fx * k, 2) + Math.Pow(c.pos.z - hz - fz * k, 2)) < (l.suit.size + c.suit.size) * 0.18)
+                        {
+                            inside++;
+                            var k2 = $"{c.suit.act} in {l.suit.act}{(CarHit.Reeling(w, c.id) ? " reeling" : "")}";
+                            stood[k2] = stood.GetValueOrDefault(k2) + 1;
+                        }
+                    }
+                }
                 // (Flying counts as down.)
                 foreach (var c in w.civilians) if (c.suit?.act == "fly") high = Math.Max(high, c.pos.y);
                 if (w.tick % 15 == 0) foreach (var c in up)
@@ -247,10 +279,17 @@ static partial class Program
             Check(ways.GetValueOrDefault("sick") is > 8 and < 80, $"some throw up ({ways.GetValueOrDefault("sick")})");
             Check(popped == 0 && vanished == 0, $"nobody appears or vanishes in plain view ({came} came, {popped} appeared, {vanished} vanished)");
             Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
+            Check(ways.GetValueOrDefault("snatch") is >= 1 and < 9 && ways.GetValueOrDefault("giveback") == ways.GetValueOrDefault("snatch") && mixed == 0 && longest < 16 * 30, $"somebody runs off with the can, and it comes back every time ({ways.GetValueOrDefault("snatch")} times, {longest / 30.0:0.0} s at most)");
+            // (Two bots who spray everybody who lines up get none: that is playing well.)
+            Check(ways.GetValueOrDefault("squash") is var squashed && squashed < 12 && (squashed > 0 || lined > 60), $"belly sandwiches ({ways.GetValueOrDefault("squash")}, lining up for {lined / 30:0} s)");
+            Check(ways.GetValueOrDefault("gush") == 1 && ways.GetValueOrDefault("glide") is >= 3 and < 60, $"the hydrant goes off once and they slide ({ways.GetValueOrDefault("glide")} slides, {ways.GetValueOrDefault("wash")} windows washed), {slid.DefaultIfEmpty(0).Average():0.0} m each, {slid.DefaultIfEmpty(0).Max():0.0} at most");
+            Check(ways.GetValueOrDefault("boxdown") is >= 1 and < 8 && ways.GetValueOrDefault("beat0") >= 1, $"they line up and dance ({ways.GetValueOrDefault("boxdown")} times)");
+            Check(ways.GetValueOrDefault("loose") == 1 && ways.GetValueOrDefault("thud") >= 6, $"the parade balloon breaks loose ({ways.GetValueOrDefault("thud")} bounces, {ways.GetValueOrDefault("flung")} sent flying)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
             Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");
             Check(!double.IsNaN(deep), "nobody is nowhere");
+            Check(inside / Math.Max(1, looks) < 0.05, $"nobody stands in somebody who lies there ({inside / Math.Max(1, looks) * 100:0.0}% of the time{string.Concat(stood.Select(k => $", {k.Key} {k.Value}"))})");
             Check(close / looks < 0.01, $"no suit stands in the bodycam ({close / looks * 100:0.0}% of the time{string.Concat(who.Select(k => $", {k.Key} {k.Value}"))})");
         }
         if (only != "saved") return bad;

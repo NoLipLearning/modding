@@ -227,6 +227,8 @@ namespace PaidLeave.Items
             ["sheet"] = new HandHold { @as = "card", thick = 0.036, mid = (-0.03, -0.015, 0), fingers = (0, 0, 1), size = 0.75, both = true },
             ["medicBoard"] = new HandHold { @as = "card", thick = 0.018, mid = (0.05, 0.006, 0.008), thumb = (0, 0.955, -0.296), fingers = (0, 0.296, 0.955) },
             ["drip"] = new HandHold { @as = "bar", r = 0.02, mid = (-0.08, 0.11, 0), thumb = (1, 0, 0), fingers = (0, 1, 0), hangs = true },
+            // The riot police's big can, by its pistol grip, in the hand of somebody who took it.
+            ["fogger"] = new HandHold { @as = "bar", r = 0.022, mid = (0, WeaponModels.GRIP.y, WeaponModels.GRIP.z), fingers = (0, 0, -1), size = 1.8 },
             ["jumpBag"] = new HandHold { @as = "bar", r = 0.026, mid = (0, -0.024, 0), thumb = (1, 0, 0), fingers = (0, -1, 0), size = 0.9, hangs = true } }.Merge(Placards.Holds());
     }
 }

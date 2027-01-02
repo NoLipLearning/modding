@@ -150,14 +150,14 @@ namespace PaidLeave.Sim
                 (o.suit.tipAt, o.suit.tip, o.suit.tips) = (world.t + 0.2, new XZ { x = (dir.x + x / Math.Max(d, 0.05)) / 2, z = (dir.z + z / Math.Max(d, 0.05)) / 2 }, nth + 1);
             }
         }
-        static bool Topples(Civilian c) => c.suit != null && Up(c) && c.suit.size <= 1 && c.suit.tipAt < 0 && c.suit.act is "walk" or "charge" or "spent" or "leave";
+        static bool Topples(Civilian c) => c.suit != null && Up(c) && c.suit.size <= 1 && c.suit.tipAt < 0 && c.suit.act is "walk" or "charge" or "spent" or "leave" or "thief";
 
         /// <summary>Somebody fell against them. True: down they go.</summary>
         static bool Tipped(World world, Civilian c)
         {
             var s = c.suit;
             if (s.tipAt < 0 || world.t < s.tipAt) return false;
-            var ok = s.act is "walk" or "charge" or "spent" or "leave";
+            var ok = s.act is "walk" or "charge" or "spent" or "leave" or "thief";
             var tip = s.tip;
             s.tipAt = -1;
             if (!ok) return false;
@@ -194,7 +194,7 @@ namespace PaidLeave.Sim
             var s = c.suit;
             var slicks = world.horde.protest.slicks;
             if (slicks == null || world.t < s.slid + 5 || s.size > 1) return false;
-            var runs = s.act == "charge" && world.t > s.at + 0.75 || s.act == "leave" && (s.bare || s.way == "waddle");
+            var runs = s.act == "thief" || s.act == "charge" && world.t > s.at + 0.75 || s.act == "leave" && (s.bare || s.way == "waddle");
             if (!runs && !(s.act == "walk" && s.blind > world.t)) return false;
             foreach (var q in slicks)
             {

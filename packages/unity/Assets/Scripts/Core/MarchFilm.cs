@@ -38,7 +38,7 @@ namespace PaidLeave.Core
             };
         }
 
-        /// `--call=hot-air:suit --seconds=11`: getting dressed as a player does it who takes one piece a second, and the first ones come (with `--suit-up`: seen from outside).
+        /// `--call=hot-air:suit --seconds=11`: getting dressed as a player does it who takes one piece a second, and the first ones come (seen from outside).
         public static void Suit(Play play)
         {
             Protest.SuitUp = true;
@@ -53,6 +53,180 @@ namespace PaidLeave.Core
                     var b = MarchBot.Input(w, 0);
                     (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
                 }
+            };
+        }
+
+        /// `--call=hot-air:thief --seconds=16`: somebody takes the can out of the player's hand and runs. Seen from outside until the chase, then through the bodycam.
+        public static void Thief(Play play)
+        {
+            double tick = -1;
+            play.NoRadio = true;
+            play.OutsideMe = true;
+            play.Outside = f =>
+            {
+                var o = play.World.officer.pos;
+                return (new Vec3 { x = o.x + 1.2, y = o.y + 1.6, z = o.z + 5 }, new Vec3 { x = o.x + 0.9, y = o.y + 0.75, z = o.z }, 58);
+            };
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var h = w.horde;
+                if (tick < 0)
+                {
+                    // All of them before the officer but one.
+                    Protest.AtOnce(w, 11);
+                    (h.wave, h.toSpawn) = (3, 0);
+                    var all = w.civilians.FindAll(c => c.suit != null && c.state != "gone");
+                    double fx = -Math.Sin(w.officer.yaw), fz = -Math.Cos(w.officer.yaw);
+                    for (var n = 0; n < all.Count; n++)
+                    {
+                        var (c, s) = (all[n], all[n].suit);
+                        double far = n == 0 ? -5.5 : 4.5 + n % 3 * 1.9, side = n == 0 ? 0.6 : (n - 5.5) * 1.05;
+                        c.pos = new Vec3 { x = w.officer.pos.x + fx * far - fz * side, y = c.pos.y, z = w.officer.pos.z + fz * far + fx * side };
+                        (s.coming, s.to, s.until, s.behind, s.role) = (false, null, w.t + 6 + n % 4, null, "march");
+                        c.yaw = Math.Atan2(w.officer.pos.x - c.pos.x, w.officer.pos.z - c.pos.z);
+                        c.path = new List<Vec3>();
+                    }
+                }
+                if (Protest.ThiefOf(w, w.officer) is { } who && w.t > who.suit.at + 1.5) play.Outside = null;
+                if (w.tick != tick)
+                {
+                    tick = w.tick;
+                    w.officer.gear ??= new List<string>(Protest.GEAR);
+                    if (w.officer.weapon != 3 && Protest.ThiefOf(w, w.officer) == null) w.officer.weapon = 3;
+                    h.protest.broke = -1;
+                    // (One is enough here.)
+                    h.protest.stealAt = w.t is > 2 and < 4 ? w.t : 999;
+                }
+                // They stand there with their back to the one who comes.
+                if (Protest.ThiefOf(w, w.officer) == null && w.t < 9) return;
+                var b = MarchBot.Input(w, 0);
+                (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
+            };
+        }
+
+        /// `--call=hot-air:squash --seconds=14`: two belly sandwiches seen from outside. The player stands still for the first and steps away from the second.
+        public static void Squash(Play play)
+        {
+            Thief(play);
+            var (input, tick, second) = (play.TestInput, -1.0, -1.0);
+            Vec3 stood = null;
+            play.Outside = f =>
+            {
+                var me = play.World.officer.pos;
+                stood = stood == null ? new Vec3(me) : new Vec3 { x = stood.x + (me.x - stood.x) * 0.03, y = me.y, z = stood.z + (me.z - stood.z) * 0.03 };
+                return (new Vec3 { x = stood.x + 1, y = stood.y + 1.7, z = stood.z + 6.4 }, new Vec3 { x = stood.x, y = stood.y + 0.75, z = stood.z }, 60);
+            };
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick != tick)
+                {
+                    if (tick < 0) input(i);
+                    tick = w.tick;
+                    (p.stealAt, p.broke) = (999, -1);
+                    if (w.t < 1.5) p.squashAt = 1.5;
+                    else if (p.squashAt > w.t + 10 && w.t < 9) p.squashAt = w.t + 4.5;
+                }
+                if (w.t > 7 && Protest.Flanked(w, w.officer) && second < 0) second = w.t;
+                i.move = new XZ();
+                // Two steps back, just in time.
+                if (second >= 0 && w.t > second + 0.3 && w.t < second + 1.2) (i.move, i.sprint) = (new XZ { x = 0, z = -1 }, false);
+            };
+        }
+
+        /// `--call=hot-air:hydrant --seconds=16`: one of them runs into the hydrant on the corner, seen from across the road, and the others slide down it.
+        public static void Hydrant(Play play, int many = 12)
+        {
+            double tick = -1;
+            play.NoRadio = true;
+            play.Outside = f => (new Vec3 { x = -5.5, y = 5.2, z = -85 }, new Vec3 { x = 3, y = 0.4, z = -75 }, 58);
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var h = w.horde;
+                if (w.tick == tick) return;
+                var first = tick < 0;
+                tick = w.tick;
+                if (first)
+                {
+                    Protest.AtOnce(w, many);
+                    (h.wave, h.toSpawn) = (3, 0);
+                    w.officer.pos = new Vec3 { x = 1.5, y = w.officer.pos.y, z = -79 };
+                    var all = w.civilians.FindAll(c => c.suit != null && c.state != "gone");
+                    for (var n = 0; n < all.Count; n++)
+                    {
+                        var (c, s) = (all[n], all[n].suit);
+                        c.pos = new Vec3 { x = -2.5 + n % 4 * 2, y = c.pos.y, z = -75 + n / 4 * 2.3 };
+                        (s.coming, s.to, s.until, s.behind, s.role) = (false, null, w.t + 1, null, "march");
+                        c.path = new List<Vec3>();
+                    }
+                }
+                w.officer.gear ??= new List<string>(Protest.GEAR);
+                var p = h.protest;
+                (p.stealAt, p.squashAt, p.broke) = (999, 999, -1);
+                if (w.t < 1) p.gushAt = 1;
+            };
+        }
+
+        /// `--call=hot-air:dance --seconds=20`: somebody puts a boombox down and they line up. The player waits for the turn and sprays along the row, then walks into the box.
+        public static void Dance(Play play)
+        {
+            Hydrant(play, 8);
+            var input = play.TestInput;
+            play.Outside = f =>
+            {
+                var m = play.World.horde.protest;
+                if (m.dance < 0 && m.box == null) return (new Vec3 { x = -3.5, y = 3.4, z = -85.5 }, new Vec3 { x = 3.2, y = 0.9, z = -77 }, 56);
+                double sin = Math.Sin(m.danceYaw), cos = Math.Cos(m.danceYaw);
+                return (new Vec3 { x = m.danceMid.x + sin * 6.4 + cos * 2, y = 2.7, z = m.danceMid.z + cos * 6.4 - sin * 2 }, new Vec3 { x = m.danceMid.x, y = 0.75, z = m.danceMid.z }, 56);
+            };
+            var tick = -1.0;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick != tick)
+                {
+                    if (tick < 0) input(i);
+                    tick = w.tick;
+                    w.officer.gear ??= new List<string>(Protest.GEAR);
+                    (p.stealAt, p.squashAt, p.gushAt, p.broke) = (999, 999, 999, -1);
+                    if (w.t < 1) p.danceAt = 1;
+                }
+            };
+        }
+
+        /// `--call=hot-air:loose --seconds=20`: the parade balloon has had its pepper, breaks loose and goes through everybody, seen from the corner.
+        public static void Loose(Play play)
+        {
+            Hydrant(play, 12);
+            var input = play.TestInput;
+            Vec3 at = null;
+            play.Outside = f =>
+            {
+                var c = play.World.civilians.Find(c => c.suit?.role == "parade" && c.state != "gone");
+                if (c != null) at = at == null ? new Vec3(c.pos) : new Vec3 { x = at.x + (c.pos.x - at.x) * 0.04, y = 0, z = at.z + (c.pos.z - at.z) * 0.04 };
+                return (new Vec3 { x = at.x - 7.5, y = 4.4, z = at.z - 9.5 }, new Vec3 { x = at.x, y = 2, z = at.z }, 62);
+            };
+            var tick = -1.0;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick == tick) return;
+                if (tick < 0)
+                {
+                    input(i);
+                    var big = w.civilians.Find(c => c.suit != null && c.state != "gone");
+                    (big.suit.size, big.suit.role, big.suit.sign, big.suit.kind, big.suit.look) = (2, "parade", null, "donut", 0);
+                    (big.suit.act, big.suit.at, big.suit.end, big.suit.dose) = ("fill", w.t, "loose", 1);
+                    big.pos = new Vec3 { x = 1, y = big.pos.y, z = -79 };
+                }
+                tick = w.tick;
+                w.officer.gear ??= new List<string>(Protest.GEAR);
+                (p.stealAt, p.squashAt, p.gushAt, p.danceAt, p.broke) = (999, 999, 999, 999, -1);
             };
         }
 

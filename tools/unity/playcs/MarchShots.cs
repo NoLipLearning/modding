@@ -34,7 +34,7 @@ static partial class Program
         var incident = book.Incident(PaidLeave.Core.GunsFilm.Call);
         return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = PaidLeave.Core.GunsFilm.Mode(gun.Split(':')[0]), twists = "none", handsOn = true, time = "day" });
     }
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false, bool suit = false, string gun = null)
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false, bool suit = false, bool thief = false, bool squash = false, bool hydrant = false, bool dance = false, bool loose = false, string gun = null)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -67,6 +67,11 @@ static partial class Program
         };
         if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
         else if (suit) PaidLeave.Core.MarchFilm.Suit(play);
+        else if (loose) PaidLeave.Core.MarchFilm.Loose(play);
+        else if (dance) PaidLeave.Core.MarchFilm.Dance(play);
+        else if (hydrant) PaidLeave.Core.MarchFilm.Hydrant(play);
+        else if (squash) PaidLeave.Core.MarchFilm.Squash(play);
+        else if (thief) PaidLeave.Core.MarchFilm.Thief(play);
         else if (above) PaidLeave.Core.MarchFilm.Above(play);
         else if (full) PaidLeave.Core.MarchFilm.Full(play);
         else if (pepper) PaidLeave.Core.MessFilm.Ordinary(play);

@@ -35,6 +35,8 @@ namespace PaidLeave.Items
         bool glasses, shown = true;
         string wearing;
 
+        /// What their back is doing.
+        public Object3D Spine => bones.spine;
         public readonly Carry carry;
         /// The weapon in `bones.gun`.
         public readonly MateTools tools;

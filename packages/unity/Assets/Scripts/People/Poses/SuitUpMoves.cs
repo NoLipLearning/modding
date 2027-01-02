@@ -23,8 +23,8 @@ namespace PaidLeave.People
         /// The one arm out, the other hand on it.
         static List<double> Strap(bool left) => P((SpineX, 0.08), (SpineY, left ? 0.2 : -0.2), (HeadX, 0.25), (HeadY, left ? 0.35 : -0.35),
             (left ? ShLx : ShRx, -1.2), (left ? ShLz : ShRz, left ? 0.1 : -0.1), (left ? ElL : ElR, -0.35), (left ? ShRx : ShLx, -1.0), (left ? ShRz : ShLz, left ? 0.55 : -0.55), (left ? ElR : ElL, -0.75));
-        static List<double> Face(double nod, double up = 0) => P((SpineX, nod * 0.4), (HeadX, nod), (ShLx, -1.45 - up), (ShLz, -0.24), (ElL, -1.75), (ShRx, -1.45 - up), (ShRz, 0.24), (ElR, -1.75));
-        static readonly List<double> CROWN = P((SpineX, -0.05), (HeadX, -0.05), (ShLx, -2.5), (ShLz, 0.0), (ElL, -1.0), (ShRx, -2.5), (ShRz, 0.0), (ElR, -1.0));
+        static List<double> Face(double nod, double up = 0) => P((SpineX, nod * 0.4), (HeadX, nod), (ShLx, -1.45 - up), (ShLz, 0.1), (ElL, -1.75), (ShRx, -1.45 - up), (ShRz, -0.1), (ElR, -1.75));
+        static readonly List<double> CROWN = P((SpineX, -0.05), (HeadX, -0.05), (ShLx, -2.5), (ShLz, 0.28), (ElL, -1.0), (ShRx, -2.5), (ShRz, -0.28), (ElR, -1.0));
         static List<double> Shake(double turn) => P((HeadX, 0.12), (HeadY, turn), (ShLx, 0.1), (ShLz, 0.3), (ElL, -0.3), (ShRx, 0.1), (ShRz, -0.3), (ElR, -0.3));
         /// The shield up, and the other fist on it.
         static List<double> Knock(bool hit) => P((SpineX, 0.06), (SpineY, hit ? 0.18 : -0.12), (HeadX, -0.05), (ShLx, -0.3), (ShLz, 0.05), (ElL, -1.25), (ShRx, hit ? -0.55 : 0.15), (ShRz, hit ? 0.4 : -0.25), (ElR, hit ? -0.95 : -1.1),
@@ -35,7 +35,7 @@ namespace PaidLeave.People
             ["riotLegs"] = new[] { (0.16, Shin(true)), (0.46, Shin(true)), (0.62, Shin(false)), (0.92, Shin(false)) },
             ["riotArmor"] = new[] { (0.18, OVER), (0.3, OVER), (0.46, Tug(0.28)), (0.6, Tug(-0.28)), (0.74, Tug(0.2)), (0.92, Tug(0)) },
             ["riotArms"] = new[] { (0.16, Strap(true)), (0.42, Strap(true)), (0.58, Strap(false)), (0.9, Strap(false)) },
-            ["riotMask"] = new[] { (0.16, Face(-0.1)), (0.3, Face(0.38)), (0.5, Face(-0.28, 0.1)), (0.66, Face(0.1)), (0.92, Face(0)) },
+            ["riotMask"] = new[] { (0.16, Face(-0.1)), (0.3, Face(0.38)), (0.5, Face(-0.12, 0.1)), (0.66, Face(0.1)), (0.92, Face(0)) },
             ["riotHelmet"] = new[] { (0.16, CROWN), (0.28, CROWN), (0.4, Face(0.32, 0.9)), (0.56, Shake(0.55)), (0.7, Shake(-0.55)), (0.84, Shake(0.4)), (0.98, Shake(0)) },
             ["riotShield"] = new[] { (0.22, Knock(false)), (0.4, Knock(true)), (0.56, Knock(false)), (0.72, Knock(true)), (0.88, Knock(false)), (1.5, Knock(false)) },
         };

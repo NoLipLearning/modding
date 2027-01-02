@@ -807,6 +807,8 @@ namespace PaidLeave
                 Vector3 Square(Vector3 way, Vector3 at, float wide)
                 {
                     var side = Vector3.Cross(way, at - eye);
+                    // Never a wall of it: whoever runs or turns into their own stream has it right before their eyes.
+                    wide = MathF.Min(wide, MathF.Max(0, (at - eye).Length() - 0.2f) * 0.22f);
                     return side.LengthSquared() < 1e-12f ? right * wide : Vector3.Normalize(side) * wide;
                 }
                 Vector3 Runs(in Bead a)

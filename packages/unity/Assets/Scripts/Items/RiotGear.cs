@@ -27,6 +27,7 @@ namespace PaidLeave.Items
         /// Stickers on hire equipment stay on.
         public const string OWNER = "PARTY RENTAL\nDUE SUNDAY";
 
+        /// (Unity mixes light, not paint: a pale pane of 0.3 over dark cloth comes out as thick fog there. Hence these low numbers.)
         static MeshToonMaterial Clear(double opacity) => Toon(0xbfe0f2, new ToonOpts { transparent = true, opacity = opacity, side = Side.Double, depthWrite = false, raw = true, smooth = true });
         static MeshToonMaterial Shiny(int hex) => Toon(hex, new ToonOpts { emissive = hex, emissiveIntensity = 0.16, smooth = true });
 
@@ -75,7 +76,7 @@ namespace PaidLeave.Items
             k.Box(0xc9ced6, (0.11, 0.008, 0.03), (0.07, 0.389, 0.03), (0, 0, -0.35));
             var g = k.Build("wear:riotHelmet");
             // Far enough out and down for a gas mask: its nose and its filter stay behind it.
-            var visor = new Mesh(new CylinderGeometry(0.188, 0.212, 0.208, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.31), Clear(0.13)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
+            var visor = new Mesh(new CylinderGeometry(0.188, 0.212, 0.208, 28, 3, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.31), Clear(0.045)) { castShadow = false, receiveShadow = false, renderOrder = 3 };
             At(g, visor, 0, 0.151, -0.002);
             var lip = new Mesh(new CylinderGeometry(0.213, 0.214, 0.013, 28, 1, true, -H * 0.9, H * 1.8).Scale(1, 1, 1.31), Toon(EDGE, new ToonOpts { side = Side.Double }));
             At(g, lip, 0, 0.049, -0.002);
@@ -142,18 +143,18 @@ namespace PaidLeave.Items
             }
             (double way, double y) Lens(double t)
             {
-                var (way, y) = Egg(t, 0.86, 0.204, 0.056, 0.052, 3.4);
+                var (way, y) = Egg(t, 0.86, 0.204, 0.056, 0.068, 3.4);
                 // Room for the nose under it.
-                return (way, y < 0.204 ? y + 0.02 * Math.Exp(-way * way / 0.05) : y);
+                return (way, y < 0.204 ? y + 0.024 * Math.Exp(-way * way / 0.03) : y);
             }
             // (Narrower at the chin than at the brow.)
             (double way, double y) Edge(double t) => Egg(t, Math.Sin(t) < 0 ? 1.3 + 0.25 * Math.Sin(t) : 1.3, 0.16, 0.128, 0.142, 2.5);
             // The lens: one even bend, far enough out for the brow, the nose and the lashes.
             double wide = 0, ahead = 0;
             for (var i = -8; i <= 8; i++)
-                for (var j = 0; j <= 6; j++)
+                for (var j = 0; j <= 7; j++)
                 {
-                    double way = i * 0.86 / 8, y = 0.152 + j * 0.018 + (Math.Abs(i) < 3 && j == 0 ? 0.02 : 0), r = Reach(fit, way, y, 0.005) + 0.008;
+                    double way = i * 0.86 / 8, y = 0.136 + j * 0.0175 + (Math.Abs(i) < 3 && j == 0 ? 0.024 : 0), r = Reach(fit, way, y, 0.005) + 0.008;
                     if (Math.Abs(i) > 4) wide = Math.Max(wide, r); else ahead = Math.Max(ahead, r);
                 }
             (wide, ahead) = (Math.Min(wide, 0.18), Math.Min(Math.Max(ahead, wide), 0.205));
@@ -233,7 +234,24 @@ namespace PaidLeave.Items
             k2.Add(Paint(FILTER, 0.25), Tin(new CylinderGeometry(0.038, 0.038, 0.026, 24).RotateX(H), 0.022), (0, 0, 0));
             k2.Add(Paint(0x44474c, 0.15), Tin(new TorusGeometry(0.0365, 0.0035, 6, 24), 0.035), (0, 0, 0));
             k2.Add(Paint(0x0e0f13, 0.2), Tin(new CylinderGeometry(0.021, 0.021, 0.004, 18).RotateX(H), 0.036), (0, 0, 0));
+            // A black hood down into the collar: no bare neck between the chin and the vest.
+            k2.Add(Toon(PAD, new ToonOpts { side = Side.Double }), new CylinderGeometry(0.118, 0.13, 0.13, 24, 1, true).Scale(1, 1, 1.02), (0, -0.005, -0.012));
+            // And up over the jaw and the ears, as far as the edge of the mask: from the side there was skin between the straps.
+            (at, index) = (new List<double>(), new List<double>());
+            const int BACK = 30, UP = 8;
+            for (var i = 0; i <= BACK; i++)
+                for (var j = 0; j <= UP; j++)
+                {
+                    double way = 1.0 + i * (Math.PI * 2 - 2.0) / BACK, y = -0.01 + j * 0.021;
+                    var p = At3(way, y, Math.Max(0.112, Math.Max(Reach(fit, way, y, 0.002), Math.Max(Reach(fit, way, y - 0.01, 0.002), Reach(fit, way, y + 0.01, 0.002)))) + 0.002);
+                    at.AddRange(new[] { p.x, p.y, p.z });
+                    if (i == BACK || j == UP) continue;
+                    int a = i * (UP + 1) + j, c = a + UP + 1;
+                    index.AddRange(new double[] { a, c, a + 1, a + 1, c, c + 1 });
+                }
+            var hood = new Mesh(Shape(at, index), Toon(PAD, new ToonOpts { side = Side.Double }));
             var g = k2.Build("wear:riotMask");
+            g.Add(hood);
             g.Add(skin);
             // The glass: from the middle of the lens out to its frame.
             (at, index) = (new List<double>(), new List<double>());
@@ -250,7 +268,7 @@ namespace PaidLeave.Items
                     int a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N;
                     index.AddRange(new double[] { a, c, b, b, c, d });
                 }
-            g.Add(new Mesh(Shape(at, index), Clear(0.16)) { castShadow = false, receiveShadow = false, renderOrder = 2 });
+            g.Add(new Mesh(Shape(at, index), Clear(0.05)) { castShadow = false, receiveShadow = false, renderOrder = 2 });
             // A shine on one side, so it reads as glass.
             foreach (var (way, size) in new[] { (-0.56, 0.03), (-0.47, 0.017) })
             {
@@ -484,8 +502,11 @@ namespace PaidLeave.Items
             }
             var g = new Group { name = "wear:riotShield" };
             var turned = k.Build("shield");
-            var pane = new Mesh(new CylinderGeometry(0.8, 0.8, h * 2, 16, 1, true, -0.425, 0.85), Clear(0.3)) { castShadow = false, receiveShadow = false, renderOrder = 2 };
+            var pane = new Mesh(new CylinderGeometry(0.8, 0.8, h * 2, 16, 1, true, -0.425, 0.85), Clear(0.07)) { castShadow = false, receiveShadow = false, renderOrder = 2 };
             At(turned, pane, 0, 0, -0.795);
+            // Two bands of light down it: with so clear a pane they say that there is one.
+            foreach (var (from, wide) in new[] { (-0.3, 0.085), (-0.19, 0.03) })
+                At(turned, new Mesh(new CylinderGeometry(0.802, 0.802, h * 2 - 0.03, 3, 1, true, from, wide), Clear(0.13)) { castShadow = false, receiveShadow = false, renderOrder = 3 }, 0, 0, -0.795);
             At(turned, Label("PAID LEAVE PD", "#f2efe6", "#232a3a", 0.44, 0.09), 0, 0.33, 0.016);
             At(turned, Label("PLEASE HOLD", "#232a3a", "#f2c500", 0.32, 0.066), 0, 0.22, 0.016);
             At(turned, Label(OWNER, "#c22a20", "#f2efe6", 0.2, 0.07), 0.16, -0.44, -0.002, 0, 0.2, -0.07);
@@ -505,6 +526,7 @@ namespace PaidLeave.Items
         }
         static readonly Quaternion _q = new Quaternion();
         static readonly Euler _e = new Euler(0, 0, 0, "YXZ");
+        const double BESIDE = 0.85;
         /// After the pose: keeps the shield upright and facing ahead, whatever the arm is doing. `yaw`:
         /// which way its owner faces.
         public static void Steady(Dressed on, double yaw)
@@ -515,7 +537,23 @@ namespace PaidLeave.Items
                 g.parent.UpdateWorldMatrix(true, false);
                 g.parent.matrixWorld.Decompose(new Vector3(), _q, new Vector3());
                 _e.Set(0, yaw, 0, "YXZ");
-                g.quaternion.Copy(_q.Invert()).Multiply(new Quaternion().SetFromEuler(_e));
+                g.position.Set(0, Grips.HELD_AT.Item2, Grips.HELD_AT.Item3);
+                // Somebody on the ground has let go of it: it lies on its face on the road beside them, or it would stand in their chest.
+                on.Spine.UpdateWorldMatrix(true, false);
+                var m = on.Spine.matrixWorld.elements;
+                double ax = m[4], az = m[6], flat = Math.Sqrt(ax * ax + az * az), down = flat < 1e-3 ? 0 : 1 - Bits.Smooth(m[5] / Math.Sqrt(flat * flat + m[5] * m[5]), 0.3, 0.65);
+                var turn = new Quaternion().SetFromEuler(_e);
+                if (down > 0)
+                {
+                    (ax, az) = (ax / flat, az / flat);
+                    var hand = g.parent.LocalToWorld(g.position.Clone());
+                    var side = (hand.x - m[12]) * az - (hand.z - m[14]) * ax >= 0 ? 1 : -1;
+                    double x = m[12] + az * side * BESIDE, z = m[14] - ax * side * BESIDE;
+                    hand.Lerp(new Vector3(x, Town.Terrain.GroundY(x, z) + 0.16, z), down);
+                    g.position.Copy(g.parent.WorldToLocal(hand));
+                    turn.Slerp(new Quaternion().SetFromEuler(_e.Set(Math.PI / 2, Math.Atan2(ax, az), 0, "YXZ")), down);
+                }
+                g.quaternion.Copy(_q.Invert()).Multiply(turn);
             }
         }
 

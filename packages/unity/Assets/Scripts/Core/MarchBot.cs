@@ -13,6 +13,15 @@ namespace PaidLeave.Core
             var o = w.officers[who];
             var i = new PlayerInput { move = new XZ(), yaw = o.yaw, pitch = o.pitch };
             if (o.gear == null || o.gear.Count < Protest.GEAR.Length) { i.interact = w.tick % 8 < 4; return i; }
+            if (Protest.ThiefOf(w, o) is { } thief)
+            {
+                // After them! (Once they have noticed.)
+                if (w.t < thief.suit.at + 0.7) return i;
+                double hx = thief.pos.x - o.pos.x, hz = thief.pos.z - o.pos.z;
+                if (!Nav.Walkable(w.level, o.pos, thief.pos) && Nav.FindPath(w.level, o.pos, thief.pos)?.Find(q => SharedMath.Dist2d(q, o.pos) > 0.6) is { } corner) (hx, hz) = (corner.x - o.pos.x, corner.z - o.pos.z);
+                (i.yaw, i.pitch, i.move, i.sprint) = (Math.Atan2(-hx, -hz), -0.08, new XZ { x = 0, z = 1 }, true);
+                return i;
+            }
             if (o.weapon != 3) { i.weapon = 3; return i; }
             Civilian best = null;
             var near = double.PositiveInfinity;

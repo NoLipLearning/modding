@@ -448,11 +448,11 @@ namespace PaidLeave.Core
                         for (var n = 0; n < wet.Count; n++)
                         {
                             var s = wet[n];
-                            // They turn and stagger while it comes, and it comes out of their fan all the same.
-                            if (e.phase == "hurl" && Civ(e.id) is { } ill)
+                            // They turn and stagger while it comes, and it comes out of their fan (or the can they took) all the same.
+                            if (e.phase is "hurl" or "squirt" && Civ(e.id) is { } ill)
                             {
                                 var k = n;
-                                PaidLeave.Replay.Stream Now() => PaidLeave.Views.SuitPuffs.Wet("hurl", new PaidLeave.Replay.V3(ill.pos.x, ill.pos.y, ill.pos.z), ill.yaw, big, SharedTerrain.HeightAt(w.level, ill.pos.x, ill.pos.z))[k];
+                                PaidLeave.Replay.Stream Now() => PaidLeave.Views.SuitPuffs.Wet(e.phase, new PaidLeave.Replay.V3(ill.pos.x, ill.pos.y, ill.pos.z), ill.yaw, big, SharedTerrain.HeightAt(w.level, ill.pos.x, ill.pos.z))[k];
                                 (s.held, s.onto) = (() => Now().nozzle, _ => Now().to);
                             }
                             d.mist.Squirt(s);
