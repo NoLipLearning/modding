@@ -288,6 +288,8 @@ namespace PaidLeave.Core
         // ---- Before a call or shift is there ----
 
         bool loading, drawing;
+        /// The loading card is up.
+        public bool Waiting => loading;
         /// Real time since it began, and since the place was built.
         readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(), built = new System.Diagnostics.Stopwatch();
         double handed;

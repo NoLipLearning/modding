@@ -145,7 +145,7 @@ static partial class Program
         var watch = Stopwatch.StartNew();
         var app = new App(new AppParts
         {
-            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading", Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
+            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading" || Environment.GetEnvironmentVariable("CARD") != null, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
@@ -302,7 +302,10 @@ static partial class Program
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
                 if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
                 // START=1: from the very first picture on.
-                if (Environment.GetEnvironmentVariable("START") == null && Environment.GetEnvironmentVariable("SHOTS") == null) Turn(6);
+                // CARD=1: behind the loading card first, as a player has it, and from the moment it is gone.
+                if (Environment.GetEnvironmentVariable("CARD") != null)
+                    while (app.Waiting) { Turn(1 / 60.0); System.Threading.Thread.Sleep(10); }
+                else if (Environment.GetEnvironmentVariable("START") == null && Environment.GetEnvironmentVariable("SHOTS") == null) Turn(6);
                 (sum, n2, worst) = (0, 0, 0);
                 each.Clear();
                 Sweep.Unpacked.Clear();
