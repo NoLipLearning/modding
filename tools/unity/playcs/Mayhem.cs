@@ -47,6 +47,8 @@ static partial class Program
     /// So many runs of people thrown at chairs and tables. SEATS=<n> for more: each has others, from other sides.
     static readonly int SEATS = int.TryParse(Environment.GetEnvironmentVariable("SEATS"), out var n) ? n : 3;
 
+    static readonly double SLOW = double.TryParse(Environment.GetEnvironmentVariable("SLOW"), out var ms) ? ms : 0;
+
     static int Chaos(PaidLeave.Replay.CallBook book, string content, string only)
     {
         if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
@@ -110,7 +112,10 @@ static partial class Program
             {
                 clock += 1000 / 60.0;
                 if (live != null) live.Begin(clock); else sound.Tick(clock);
+                var began = System.Diagnostics.Stopwatch.GetTimestamp();
                 play.Frame(1 / 60.0);
+                // SLOW=<ms>: every picture that took longer, and what the heap did.
+                if (SLOW > 0 && System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds is var took && took > SLOW) Console.WriteLine($"    SLOW {n / 60.0:0.00} s: {took:0} ms, {GC.CollectionCount(0)} small and {GC.CollectionCount(2)} full clean-ups so far");
                 if (live == null) sound.Settle();
                 else { live.End(); card.Mixer.Fill(part, 2); heard.AddRange(part); }
                 // SHOTS=<folder>, and TIMES=2,2.1,2.2 to choose: what the film's camera sees, for shots.mjs to draw.
