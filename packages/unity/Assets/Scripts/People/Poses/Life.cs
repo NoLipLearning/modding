@@ -15,6 +15,9 @@ namespace PaidLeave.People
         static readonly double[] OMEGA = { 8, 8, 10, 10, 12, 12, 13, 13, 14, 13, 13, 14, 9, 9, 9, 9 };
         /// A body that has locked up snaps to the pose: no easing about.
         const double LOCKED = 38;
+        /// A blow lands when it lands: eased like any other move, the fist got there after his head had already gone back.
+        const double STRIKE = 60;
+        public bool Striking;
         /// A spring alone is always late: aimed a little ahead, along the way the joint is already going, it wins most of that back.
         const double AHEAD = 0.75;
         /// A pose that changes faster than this (radians a second) is a cut or a shock: no aiming ahead.
@@ -168,7 +171,7 @@ namespace PaidLeave.People
             var locked = f.tased is { } shock && shock < TasedRules.TASED.cycle;
             for (var i = 0; i < N; i++)
             {
-                var w = locked ? LOCKED : OMEGA[i];
+                var w = locked ? LOCKED : Striking && i != PoseKey.HipsY && i != PoseKey.HipsX ? STRIKE : OMEGA[i];
                 var now = P(i);
                 if (dt > 0)
                 {

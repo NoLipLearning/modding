@@ -372,6 +372,12 @@ namespace PaidLeave.Sim
                     break;
                 case "hands":
                     d.compliance += 22 * factor;
+                    if (d.compliance >= 40) HandsUp.Told(world, HandsUp.Suspect(world));
+                    else if (st == "standing" || st == "holding")
+                    {
+                        HandsUp.Refuse(world, HandsUp.Suspect(world));
+                        if (HandsUp.On && !StaysDown(world)) DriverActions.DriverSay(world, DriverLines.FreshLine(world, "refuse"), true);
+                    }
                     if (StaysDown(world))
                     {
                         if (d.compliance < 40) break;

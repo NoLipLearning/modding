@@ -44,6 +44,8 @@ namespace PaidLeave.People
             public double t, w, prog;
             /// The officer's right hand has the arm on that side of him, whichever of the man's own it is.
             public bool crossed, over;
+            /// The cuffs are coming off: the same hands and the same way, and the bracelets open one after the other.
+            public bool off;
             /// Are his arms ours to move?
             public bool free;
             public readonly float[] o = new float[Grip.Out];
@@ -85,6 +87,9 @@ namespace PaidLeave.People
             }
             return o.alive && o.cuffProg > 0 ? Math.Max(0.001, o.cuffProg - (w.t - t) * g.rate) : 0;
         }
+
+        /// How far the cuffs are off: a tap of the key (StreetStop.TAP) is not that yet.
+        static double Off(double prog) => Math.Max(0, (prog - StreetStop.TAP) / (1 - StreetStop.TAP));
 
         static Driver Suspect(World w, int id) => id == 0 ? w.driver : id <= w.extras.Count ? w.extras[id - 1] : null;
         static Vec3 Spot(World w, int id) => id < Holds.WALKER_ID ? Suspect(w, id)?.pos : id - Holds.WALKER_ID < w.walkers.Count ? w.walkers[id - Holds.WALKER_ID].pos : null;
@@ -192,17 +197,21 @@ namespace PaidLeave.People
             }
             all.TryGetValue(id, out var g);
             var oi = g != null && !g.over && g.oi < w.officers.Count && w.officers[g.oi].cuffProg != 0 ? g.oi : Holder(w, id);
-            if (g == null && (oi < 0 || cuffed)) return false;
+            // In cuffs already and a key in the lock. A tap of the key is for something else, so not at once.
+            bool Key() => cuffed && id >= Holds.WALKER_ID && oi >= 0 && Off(Progress(w, oi, f.t)) > 0;
+            if (g == null && (oi < 0 || cuffed && !Key())) return false;
             Held again = null;
-            if (g != null && (g.t > f.t || f.t - g.t > 0.4 || g.over && oi >= 0 && !cuffed))
+            if (g != null && (g.t > f.t || f.t - g.t > 0.4 || g.over && oi >= 0 && (!cuffed || Key())))
             {
                 // Hold of him again before the officer had come up: on from where his lens is.
                 if (g.t <= f.t && f.t - g.t <= 0.4 && g.oi == oi) again = g;
                 all.Remove(id);
                 g = null;
-                if (oi < 0 || cuffed) return false;
+                if (oi < 0 || cuffed && !Key()) return false;
             }
-            var prog = g?.over == true || cuffed ? 0 : oi >= 0 ? Progress(w, oi, f.t) : 0;
+            var off = g?.off ?? cuffed;
+            var prog = g?.over == true || cuffed && !off ? 0 : oi >= 0 ? Progress(w, oi, f.t) : 0;
+            if (off) prog = Off(prog);
             var by = OfficerIn(f, g?.oi ?? oi);
             if (by == null || Spot(w, id) == null) return false;
             var h = who.Bones;
@@ -213,7 +222,7 @@ namespace PaidLeave.People
             _qi.Copy(_q).Invert();
             // A loose body flat on its chest: the arms can be had. On its back they are left where they are, and only the hands go there.
             free = free || _a.Set(0, 0, 1).ApplyQuaternion(_q).y < (g?.free == true ? -0.2 : -0.5);
-            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free, w = again?.w ?? 0 };
+            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free, off = off, w = again?.w ?? 0 };
             if (again != null)
             {
                 g.look.Copy(again.look);
@@ -285,7 +294,7 @@ namespace PaidLeave.People
             _in[1] = free ? 1 : 0;
             // The picture runs a little behind the rules: for one or two of them they are on and it does not know yet. That is not torn loose.
             var done = cuffed || g.over && InCuffs(w, id);
-            _in[2] = done ? 1 : 0;
+            _in[2] = off && !done ? 2 : done ? 1 : 0;
             (_in[3], _in[4], _in[5]) = ((float)UPPER, (float)FORE, (float)((UPPER + FORE) * 1.2));
             // Crossed, Grip sees him in a mirror: the arm it calls the left one is his right.
             var flip = g.crossed ? -1 : 1;
@@ -309,7 +318,7 @@ namespace PaidLeave.People
                 Put(24 + i * 3);
             }
             (_in[30], _in[31]) = ((float)((h.neck.position.y + Rig.HeadY) * Rig.Scale), 0.25f);
-            host.Hold(id, f.t, (float)prog, free && id < Holds.WALKER_ID && Suspect(w, id).handsBehind, _in, g.o);
+            host.Hold(id, f.t, (float)prog, off || free && id < Holds.WALKER_ID && Suspect(w, id).handsBehind, _in, g.o);
             var o = g.o;
             if (o[27] == 0)
             {
@@ -338,7 +347,13 @@ namespace PaidLeave.People
                 // Once closed, on the forearm exactly as it is drawn.
                 if (prog > 0) hand.p.Lerp(_v.Copy(_b).Lerp(_a, UP), hand.close);
             }
-            if (!cuffed && who is IPerson person)
+            if (off && !g.over && who is IPerson freed)
+            {
+                // The left one opens first, then the right one; the chain hangs from the one that is still shut.
+                if (o[24] != 0) freed.Dressed.SetCuffs(false);
+                else if (o[23] != 0) freed.Dressed.SetCuffs(true, (g.crossed ? 'L' : 'R', false));
+            }
+            else if (!off && !cuffed && who is IPerson person)
             {
                 bool l = o[23] != 0, r = o[24] != 0;
                 if (done) person.Dressed.SetCuffs(true);
@@ -478,6 +493,13 @@ namespace PaidLeave.People
             cam.UpdateMatrixWorld();
             // Up from below as he bends down to it, not through whatever is in front of the lens.
             var drop = 1.2 * (1 - Ease(Math.Min(1, Math.Max(0, g.prog - 0.05) / 0.17)));
+            if (g.off)
+                // A little key between finger and thumb, and the cuffs in his hand once both are open.
+                return new[]
+                {
+                    HandOn(g.hands[0], 0, cam, g.t, drop),
+                    HandOn(g.hands[1], 1, cam, g.t, drop, g.hands[1].close < 0.5 ? "pinch" : "reach", g.o[24] != 0 ? "cuffs" : null),
+                };
             var cuffs = g.o[24] == 0;
             return new[]
             {

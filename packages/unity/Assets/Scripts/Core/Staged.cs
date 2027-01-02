@@ -16,6 +16,7 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string name)
         {
             var w = play.World;
+            if (name.StartsWith("hands:", StringComparison.Ordinal)) { StagedHands.Begin(play, name.Substring(6)); return; }
             // `chairs:front`: the same scene from straight ahead and a little above, to tell touching from going through.
             var front = name == "chairs:front";
             if (front) name = "chairs";

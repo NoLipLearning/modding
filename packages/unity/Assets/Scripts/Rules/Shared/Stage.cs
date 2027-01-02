@@ -152,6 +152,8 @@ namespace PaidLeave.Sim
             "thumbsBelt",
             "wring",
             "signing",
+            "oneUp",
+            "bothUp",
         };
 
         /// <summary>Things done once (about a second), after which the person goes back to what they were doing.</summary>
