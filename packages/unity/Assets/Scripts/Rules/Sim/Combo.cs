@@ -7,8 +7,8 @@ namespace PaidLeave.Sim
     public sealed partial class OfficerFists
     {
         /// <summary>Which punch of a run this is (1 jab, 2 cross, 3 haymaker), when the last one was over, and what it is called.</summary>
-        public double combo;
-        public double comboAt;
+        public double? combo;
+        public double? comboAt;
         public string blow;
     }
 
@@ -61,6 +61,7 @@ namespace PaidLeave.Sim
 
         internal static void Done(World world, OfficerFists f, bool hit)
         {
+            if (!Scuffle.On) return;
             f.comboAt = world.t;
             if (!hit) f.combo = 0;
         }
