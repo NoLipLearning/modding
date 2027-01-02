@@ -516,8 +516,8 @@ namespace PaidLeave.Items
             ["riotArmor"] = new Worn { on = "spine", make = Armor },
             ["riotArms"] = new Worn
             {
-                on = "foreL", make = _ => Guard("riotArms", 0.118, -0.02, -0.18, false, true),
-                more = new List<Worn> { new Worn { on = "foreR", make = _ => Guard("riotArms", 0.118, -0.02, -0.18, false, true) } },
+                on = "foreL", make = _ => Guard("riotArms", 0.118 * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.02, -0.18, false, true),
+                more = new List<Worn> { new Worn { on = "foreR", make = _ => Guard("riotArms", 0.118 * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.02, -0.18, false, true) } },
             },
             ["riotLegs"] = new Worn
             {

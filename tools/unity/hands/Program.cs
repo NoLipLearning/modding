@@ -58,6 +58,8 @@ public static class Program
 
     public static void Main(string[] args)
     {
+        // The old game's officers have thinner arms.
+        PaidLeave.Sculpting.Anatomy.OfficerArms = 1;
         Sums(); Hands(); Tools(); Held();
         File.WriteAllText(args[0], JsonConvert.SerializeObject(told));
     }

@@ -6,9 +6,15 @@ namespace PaidLeave.Sculpting
     /// Arms and legs, sleeves, trouser legs and shoes (anatomy.ts). x grows outward.
     public sealed partial class Anatomy
     {
+        /// How much thicker an officer's arms are than anybody else's (Eric, Jan 2): theirs from outside, and the player's own. Never longer:
+        /// every grip is made for the length. 1 is the old game, for the tools that compare with it.
+        public static double OfficerArms = 1.18;
+        /// At the wrist only half of that, so the glove still fits.
+        public static double OfficerWrists => 1 + (OfficerArms - 1) / 2;
+
         double Shoulder(double x, double y, double z, Variant v)
         {
-            double arm = Cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.072, 0.064);
+            double k = v.vest ? OfficerArms : 1, arm = Cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.072 * k, 0.064 * k);
             if (v.bare)
             {
                 slot = LimbSkin(cutsUpper, x, y, z);
@@ -18,7 +24,7 @@ namespace PaidLeave.Sculpting
             double sleeve = gown
                 ? Cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.083, 0.081) - 0.003 * Math.Sin(Math.Atan2(x, z) * 8) * Min(1, Max(0, (-0.02 - y) / 0.06))
                 : v.longSleeves
-                    ? Cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
+                    ? Cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08 * k, 0.071 * k)
                     : Cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
             bool none = !v.longSleeves && (v.neckline == Neckline.tank || (v.neckline == Neckline.off && y > -0.075));
             if (!none && sleeve <= arm)
@@ -72,7 +78,8 @@ namespace PaidLeave.Sculpting
 
         double Elbow(double x, double y, double z, Variant v)
         {
-            double fore = Cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063, 0.05);
+            double k = v.vest ? OfficerArms : 1, wrist = v.vest ? OfficerWrists : 1;
+            double fore = Cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063 * k, 0.05 * wrist);
             if (v.bare)
             {
                 slot = LimbSkin(cutsFore, x, y, z);
@@ -88,7 +95,7 @@ namespace PaidLeave.Sculpting
             if (v.longSleeves)
             {
                 double cy = y + Cuff;
-                double sleeve = Cone(x, y, z, 0, 0.0, 0, 0, -0.255 - Cuff, 0.009, 0.069, 0.058);
+                double sleeve = Cone(x, y, z, 0, 0.0, 0, 0, -0.255 - Cuff, 0.009, 0.069 * k, 0.058 * wrist);
                 if (sleeve <= fore)
                 {
                     slot = v.wear == Outfit.turnout && cy < -0.15 && cy > -0.2 ? Slot.Wear : cy < -0.222 ? Slot.TopDark : Slot.Top;

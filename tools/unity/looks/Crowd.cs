@@ -40,6 +40,24 @@ static class Crowd
             }
             Program.Officer(g, 0, 3.1, 0.6, -0.9, RiotGear.ALL.Take(4).ToArray());
         });
+        // The officers' arms next to an ordinary person's (on the right), and the player's own through the bodycam.
+        void Reach(double[] p) { (p[PoseKey.ShLx], p[PoseKey.ElL], p[PoseKey.ShRx], p[PoseKey.ElR]) = (-1.3, -0.5, -1.3, -0.5); }
+        foreach (var (name, yaw) in new[] { ("arms-front", 0.0), ("arms-side", 1.3), ("arms-back", Math.PI - 0.4) }) shot(name, new[] { 0, 1.3, 5.0 }, new[] { 0, 0.85, 0.0 }, 30, 1900, 900, g =>
+        {
+            for (var i = 0; i < 5; i++) Program.Officer(g, i, (i - 2.5) * 0.85, 0, yaw, new string[0], i == 3 ? "run" : "idle", i == 1 ? Reach : null);
+            Program.Somebody(g, 2.15, 0, yaw, 4, new string[0]);
+        });
+        void Own(string name, Action<PaidLeave.Views.ChestRig> play) => shot(name, new[] { 0, 1.5, 4.0 }, new[] { 0, 1.5, 0.0 }, 74, 1600, 900, g =>
+        {
+            Program.Somebody(g, 0.2, 1.6, 0, 4, new string[0]);
+            var cam = new PerspectiveCamera(74, 16 / 9.0, 0.03, 300);
+            cam.position.Set(0, 1.5, 4);
+            g.Add(cam);
+            var chest = new PaidLeave.Views.ChestRig(cam);
+            for (var i = 0; i < 60; i++) play(chest);
+        });
+        foreach (var (name, tool) in new[] { ("own-arms-pistol", 1), ("own-arms-taser", 2), ("own-arms-long", 4) }) Own(name, c => c.Set(tool, 1, 0, 0, 0, false, 0, 1 / 60.0));
+        Own("own-arms-shove", c => { c.Set(0, 0, 0, 0, 0, false, 0, 1 / 60.0); c.Shove(0.15); });
         // How high the hips have to be for each turn so that nothing of them is under the road.
         if (Environment.GetEnvironmentVariable("ROLL") != null)
             for (var i = 0; i < 24; i++)
