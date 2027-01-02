@@ -257,6 +257,7 @@ namespace PaidLeave.Sim
             "crash",
             "cuffed",
             "grab",
+            "scuffle",
             "emsBoom",
         });
 

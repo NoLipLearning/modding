@@ -23,7 +23,7 @@ static partial class Program
         foreach (var t in real.things)
             if (t[7] == 18 && !boxes.Exists(b => Math.Abs(b.center.x - t[0]) < 0.1 && Math.Abs(b.center.z - t[2]) < 0.1)) yield return $"a table nobody can see, at {t[0]:0.0},{t[2]:0.0}";
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
-        if (name != "skittles" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (name != "skittles" && name != "cuffs" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
         var g = SharedInterior.LevelGeometry(w.level);
         bool Blocks(World x, double i)
@@ -58,6 +58,7 @@ static partial class Program
             if (only != null && only != name && only != name.Split(':')[0]) continue;
             if (!on && Environment.GetEnvironmentVariable("ONLY") == "on") continue;
             Mayhem.On = on;
+            Scuffle.On = on && name == "cuffs";
             // CRUMPLE=1: with the harder car crashes, as in the game.
             Smash.On = Environment.GetEnvironmentVariable("CRUMPLE") == "1";
             answers.Clear();
@@ -94,8 +95,9 @@ static partial class Program
             views.SetLevel(fresh.Level(call.level));
             var gore = new Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new PaidLeave.Three.Vector3()), () => effects.Solids, flecks);
             PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
+            HoldsLink.Install(() => play?.World);
             play = new Play(deps);
-            var w = WorldRules.CreateWorld(fresh.Level(call.level), call, new WorldOpts { seed = 12, driverMode = "random", twists = "none", time = "day" });
+            var w = WorldRules.CreateWorld(fresh.Level(call.level), call, new WorldOpts { seed = 12, driverMode = "random", twists = "none", handsOn = true, time = "day" });
             play.Start(w);
             // FRONT=1: the chairs from straight ahead.
             Staged.Begin(play, name == "chairs" && Environment.GetEnvironmentVariable("FRONT") != null ? "chairs:front" : name);
@@ -113,7 +115,7 @@ static partial class Program
                 else { live.End(); card.Mixer.Fill(part, 2); heard.AddRange(part); }
                 // SHOTS=<folder>, and TIMES=2,2.1,2.2 to choose: what the film's camera sees, for shots.mjs to draw.
                 if (on && Environment.GetEnvironmentVariable("SHOTS") is { } shots && Array.Exists((Environment.GetEnvironmentVariable("TIMES") ?? "2,2.5,3,3.5,4,4.5,5,6").Split(','), x => (int)Math.Round(double.Parse(x, System.Globalization.CultureInfo.InvariantCulture) * 60) == n))
-                    Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                    Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 for (; seen < w.events.Count; seen++)
                 {

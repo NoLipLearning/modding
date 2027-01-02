@@ -313,6 +313,7 @@ namespace PaidLeave.Sim
             "beat",
             "hordeProp",
             "grab",
+            "scuffle",
             "heat",
             "intervene",
             "shooter",

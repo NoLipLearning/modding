@@ -10,7 +10,7 @@ namespace PaidLeave.Core
     public static class Staged
     {
         public const string Call = "bar-fight";
-        public static readonly string[] Names = { "skittles", "sidewalk", "chairs" };
+        public static readonly string[] Names = { "skittles", "sidewalk", "chairs", "cuffs" };
 
         /// Before the first picture of a call that has just begun.
         public static void Begin(Play play, string name)
@@ -62,6 +62,11 @@ namespace PaidLeave.Core
                     Person(-22.4, -22.3, 0);
                     // Nobody is to walk into the picture to ask about it.
                     w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
+                    break;
+                case "cuffs":
+                    // On the road outside, two people close enough to be bumped.
+                    Person(1.5, 21.4, -2.4);
+                    Person(-1.5, 21.6, 2.4);
                     break;
                 default:
                     Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, Person, ways);
@@ -117,6 +122,22 @@ namespace PaidLeave.Core
                     }
                     return;
                 }
+                if (name == "cuffs")
+                {
+                    // The suspect has his hands behind him and the officer puts the cuffs on. He fights it, and the officer hangs on.
+                    var (o, d) = (w.officer, w.driver);
+                    if (w.t < 1.5)
+                    {
+                        o.pos = new Vec3 { x = 0, y = SharedTerrain.HeightAt(w.level, 0, 20), z = 20 };
+                        d.pos = new Vec3 { x = 0, y = o.pos.y, z = 20.9 };
+                        (d.yaw, d.intent, d.compliance, d.handsBehind, d.state, d.t) = (0, "fight", 95, true, "hands_up", 0);
+                        w.scuffled = null;
+                        if (!w.twists.Contains("pullAway")) w.twists.Add("pullAway");
+                    }
+                    (i.yaw, i.pitch) = (Math.PI, -0.35);
+                    i.interact = w.t > 2 && (w.scuffle == null || (int)(w.t * 9) % 2 == 0);
+                    return;
+                }
                 if (w.t < 0.5) return;
                 i.yaw = VehicleRules.SeatYaw(car);
                 var fast = 13;
@@ -139,7 +160,8 @@ namespace PaidLeave.Core
                 car.yaw += Math.Max(-0.09, Math.Min(0.09, want - car.yaw));
             };
 
-            play.Outside = f =>
+            // The fight over the handcuffs is seen through the officer's own camera.
+            if (name != "cuffs") play.Outside = f =>
             {
                 var (from, look, fov) = Seen(f);
                 // Whoever holds the camera feels every hit a little.

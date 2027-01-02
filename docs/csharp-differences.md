@@ -65,6 +65,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Nobody holds his arms into whoever stands right in front of him** (Jan 1, C# only): crossed or half raised arms hang until there is room (`Poser.MakeRoom`). To see here what a film in Unity sees: `ALONE=film CALL=bar-fight TIMES=19,19.2 SHOTS=<folder> node tools/unity/playcs/whole.mjs`, then `shots.mjs`.
 - **Everything solid for a falling body is what is drawn** (Jan 1, C# only): what belonged to a place that was taken down is forgotten (`Ragdolls.Forget`), a town that stays for the next call keeps its chairs, and the cars parked for that one call are solid in it. `chaos chairs` checks all three.
 - **A limp arm lies on its own thigh or belly, not in it** (Jan 1, C# only): `People/Poses/OffSelf.cs`, checked by `hands`. Whoever lies on his own cuffed hands may press them 5 cm deeper into his back, where nobody sees them.
+- **Somebody may fight the handcuffs** (Jan 2, C# only, off, `--scuffle`): half way through he twists and drags the officer about. Tap the use key to hold on, shove to put him on the ground once the bar is past 60%, lose it and he is loose. A partner close by makes it easier. `Rules/Sim/Scuffle.cs`, checked by `scuffles`, filmed with `--call=chaos:cuffs`.
 
 ## Bug reports and their films
 

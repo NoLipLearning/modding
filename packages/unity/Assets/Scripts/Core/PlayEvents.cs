@@ -431,6 +431,7 @@ namespace PaidLeave.Core
                     break;
                 }
                 case "grab":
+                case "scuffle":
                     // The fight for the gun (Dec 18): every yank wrenches the view, a shot in the scuffle is deafening, and winning or losing
                     // lands with a thud.
                     if (mine) Grab(w, e);
