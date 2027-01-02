@@ -62,7 +62,7 @@ namespace PaidLeave.Models
             k.Box("dash", .24, .21, .29, 0, .858, .69);
             k.Box("trim", .22, .095, .025, 0, .90, .535);
             for (int i = -2; i <= 2; i++)
-                k.Box(i == 0 ? "buckle" : "chrome", .023, .016, .013, i * .032, .878, .519);
+                k.Box(i == 0 ? "#b42922" : "chrome", .023, .016, .013, i * .032, .878, .519);
             foreach (var x in new[] { -.68, -.25, .704 })
             {
                 k.Box("trim", .137, .068, .03, x, 1.01, .569);
