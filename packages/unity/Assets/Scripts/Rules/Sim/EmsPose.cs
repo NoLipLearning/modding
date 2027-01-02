@@ -535,6 +535,12 @@ namespace PaidLeave.Sim
             }
         );
 
+        /// <summary>
+        /// The same with the cuffs on: the hands stay behind him, as he was lying. (They hung loose at his sides, half the cuffs on each
+        /// wrist, Jan 1. In front of a chest like these the arms are too short for the hands to meet.)
+        /// </summary>
+        public static List<double> Bound(List<double> pose) => StageRules.CuffedArms(pose);
+
         public static List<double> Mix(List<double> a, List<double> b, double k) =>
             a.Map((v, i) => v + ((b.At(i) ?? 0) - v) * k);
 

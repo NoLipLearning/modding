@@ -490,12 +490,12 @@ namespace PaidLeave.Sim
                     g.pos,
                     g.up + g.deck,
                     SharedMath.WrapAngle(g.yaw + Math.PI),
-                    EmsPose.ON_COT
+                    EmsPatient.Lying(world, e.patient, EmsPose.ON_COT)
                 );
                 return;
             }
             // Stood up with it: turned about its foot wheels, belts and all.
-            var pose = EmsPose.ON_COT.Slice();
+            var pose = EmsPatient.Lying(world, e.patient, EmsPose.ON_COT).Slice();
             pose[1] += a;
             var r = g.deck + SkeletonRules.HipHeight(EmsPose.ON_COT[0]) * SkeletonRules.BODY_SCALE;
             var at = EmsCrew.Ahead(g.pos, g.yaw, (0.22 - r) * V8.Sin(a));
@@ -960,7 +960,7 @@ namespace PaidLeave.Sim
                     var dz = (g.pos.z - l.from.z) * over;
                     var h = HELD_AT * up + (g.deck - HELD_AT) * down;
                     var cot = SharedMath.WrapAngle(g.yaw + Math.PI);
-                    var held = EmsPose.Mix(EmsPose.ON_COT, EmsPose.CARRIED, up * (1 - down));
+                    var held = EmsPatient.Lying(world, e.patient, EmsPose.Mix(EmsPose.ON_COT, EmsPose.CARRIED, up * (1 - down)));
                     // Sat up or lying crooked until now: they are straightened out while the two take hold.
                     var set = l.was != null ? EmsPose.Ease(t / HOLD_S) : 1;
                     var yaw = l.was != null
@@ -1501,7 +1501,7 @@ namespace PaidLeave.Sim
                 new Vec3 { x = p.x, y = 0, z = p.z },
                 0,
                 SharedMath.WrapAngle(e.gurney.yaw + Math.PI),
-                EmsPose.ON_COT
+                EmsPatient.Lying(world, e.patient, EmsPose.ON_COT)
             );
             e.lift = null;
             e.held = false;

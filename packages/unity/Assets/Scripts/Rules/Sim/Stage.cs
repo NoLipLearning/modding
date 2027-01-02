@@ -1088,7 +1088,7 @@ namespace PaidLeave.Sim
             },
         };
 
-        internal static void SetArms(List<double> @out, List<double> a) =>
+        public static void SetArms(List<double> @out, List<double> a) =>
             ARM_KEYS.ForAll((k, i) => @out.Put(k, a[(int)i]));
 
         /// <summary>A person's own offset in time, so two people with a drink don't lift it together.</summary>
