@@ -126,8 +126,9 @@ namespace PaidLeave.Core
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
             Sim.Smash.On = !args.Contains("--old-crashes");
-            // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
-            Sim.Gather.On = args.Contains("--crowds");
+            // More people in the streets and round the calls (Rules/Sim/Gather.cs); --small-crowds: as few as there were.
+            // A film has all of them, a game as many as the computer can hold (CrowdRoom.cs). --crowd-room=0.5: always half.
+            Sim.Gather.On = !args.Contains("--small-crowds");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
             // A film of a staged scene says how deep anybody is in anything (Sunk.cs): in the log, and in sunk.txt beside the pictures.
@@ -148,7 +149,7 @@ namespace PaidLeave.Core
             Doc.Browse = Application.OpenURL;
             app = new App(new AppParts
             {
-                Aside = !alone || speed != null && args.Contains("--card"), Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                Aside = !alone || speed != null && args.Contains("--card"), CrowdRoom = double.TryParse(Arg("--crowd-room"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part) ? part : alone ? 1 : (double?)null, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = measured ?? (People.ILimpPhysics)limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException, Say = Debug.Log,

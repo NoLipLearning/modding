@@ -85,7 +85,7 @@ namespace PaidLeave.Core
                 seed = o["seed"].Number, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]), ragdoll = files.Ragdoll(Text(o, "ragdoll")),
                 equipment = files.Equipment, horde = Flag(o, "horde"), bigJump = Flag(o, "bigJump"), site = Text(o, "site"), k9 = Flag(o, "k9"), boom = Number(o, "boom"), handsOn = true,
                 temper = Text(o, "temper"), personality = Text(o, "personality"), record = Text(o, "record"),
-                crowds = Sim.Gather.On ? true : (bool?)null, mobs = o["mobs"].Yes() ? Sim.Json.Read<List<Sim.MobPlan>>(o["mobs"].ToString()) : null,
+                crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, mobs = o["mobs"].Yes() ? Sim.Json.Read<List<Sim.MobPlan>>(o["mobs"].ToString()) : null,
                 storyVars = Text(o, "reason") is { } reason ? new Sim.Table<string> { ["reason"] = reason } : null,
             }));
             // The call's site may add its own cars and lamps to the map.
@@ -155,7 +155,7 @@ namespace PaidLeave.Core
                 seed = o["seed"].Number, incidents = files.ShiftCalls, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]),
                 ragdoll = files.Ragdoll(Text(o, "ragdoll")), equipment = files.Equipment, tutorial = Text(o, "tutorial") is { } ride ? book.IncidentOf(ride) : null,
                 length = Number(o, "length"), spike = Text(o, "spike"), pursuitRun = Flag(o, "pursuitRun"), freeRoam = Flag(o, "freeRoam"),
-                firstShift = Flag(o, "firstShift"), early = Flag(o, "early"), mods = mods, crowds = Sim.Gather.On ? true : (bool?)null, daily = Text(o, "daily"), time = Text(o, "time"),
+                firstShift = Flag(o, "firstShift"), early = Flag(o, "early"), mods = mods, crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, daily = Text(o, "daily"), time = Text(o, "time"),
             });
             // The calls of the shift take it from there.
             shift.patrol.opts.handsOn = true;

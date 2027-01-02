@@ -214,7 +214,7 @@ namespace PaidLeave.Online
                     seed = seed, incidents = files.ShiftCalls, names = Players.Select(p => p.Name).ToList(), length = s.Field("length")?.Number,
                     pursuitRun = s.Field("pursuitRun").Yes() ? true : (bool?)null, freeRoam = s.Field("freeRoam").Yes() ? true : (bool?)null,
                     mods = s.Field("mods") is { } mods && mods.Items.Count > 0 ? mods.Items.Select(m => m.Text).ToList() : null,
-                    crowds = Sim.Gather.On ? true : (bool?)null, driverMode = Said("driverMode") ?? "random", twists = "random", ragdoll = ragdoll, equipment = files.Equipment,
+                    crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, driverMode = Said("driverMode") ?? "random", twists = "random", ragdoll = ragdoll, equipment = files.Equipment,
                 });
                 made.patrol.opts.handsOn = true;
                 (shift, world) = (made, Sim.ShiftRules.ShiftWorld(made));
@@ -231,7 +231,7 @@ namespace PaidLeave.Online
             var call = Sim.WorldRules.CreateWorld(Level(act != null ? CallDesk.PatrolMap : horde ? incident.level : Said("levelId") ?? incident.level), incident, As(new Sim.WorldOpts
             {
                 seed = seed, driverMode = mode, twists = mode == "asHappened" ? "asHappened" : "random", ragdoll = ragdoll, equipment = files.Equipment,
-                crowds = Sim.Gather.On ? true : (bool?)null, horde = horde ? true : (bool?)null, handsOn = true, patrol = act != null ? true : (bool?)null,
+                crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, horde = horde ? true : (bool?)null, handsOn = true, patrol = act != null ? true : (bool?)null,
                 act = act == null ? null : Sim.ActScene.CleanAct(new Sim.ActPick { spot = act["spot"].Text, role = act["role"].Text }),
             }));
             call.officers[0].name = Players[0].Name;
