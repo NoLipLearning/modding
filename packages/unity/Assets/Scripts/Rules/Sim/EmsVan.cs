@@ -652,6 +652,9 @@ namespace PaidLeave.Sim
             return d;
         }
 
+        /// <summary>He keeps to one spot beside it for at least this long (s).</summary>
+        internal const double SAME_SPOT = 0.8;
+
         /// <summary>Beside the stretcher as it goes, a hand on it: a spot that moves, so no planned path. True when there.</summary>
         public static void Alongside(World world, EmsCall e, Medic m, Medic b)
         {
@@ -662,21 +665,26 @@ namespace PaidLeave.Sim
             Vec3 At(double x, double z) => new Vec3 { x = g.pos.x + x * c + z * s, y = 0, z = g.pos.z - x * s + z * c };
             // Level with their chest; with no room there, further back on the same side (never across, through whoever
             // is on it); through a door, or along a wall, behind whoever is pushing.
-            var to = new List<double> { 0.25, -0.7, -1.5 }.ConvertAll(
-                z => At(side * 0.8, z)
-            ).Find(
-                p => EmsCrew.Standable(world, p)
-                && world.cars.TrueForAll(q => EmsCrew.Clearance(q, p) > 0.3)
-            ) ?? At(side * 0.3, -EmsCrew.GURNEY_REACH - 0.8);
+            // (And only where he can walk straight to it: behind a fence he held up the stretcher for five seconds.)
+            bool Fits(Vec3 p) => Nav.Walkable(world.level, m.pos, p) && world.cars.TrueForAll(q => EmsCrew.Clearance(q, p) > 0.3);
+            // (Level with the front of it before further back: as it swings in along the ambulance, the back is where it pinches.)
+            var spots = new List<double> { 0.25, 0.9, 1.4, -0.7, -1.5 };
+            // (The last one is behind them. Where he was a moment ago, if that will still do: between two he ran back and forth.)
+            double pick = spots.FindIndex(z => Fits(At(side * 0.8, z)));
+            if (pick < 0) pick = spots.Count;
+            if (m.beside != null && pick != m.beside && world.t - m.besideAt < SAME_SPOT) pick = m.beside.Value;
+            if (pick != m.beside) (m.beside, m.besideAt) = (pick, world.t);
+            var to = pick < spots.Count ? At(side * 0.8, spots[(int)pick]) : At(side * 0.3, -EmsCrew.GURNEY_REACH - 0.8);
             var d = SharedMath.Dist2d(m.pos, to);
-            if (d > 3)
+            if (d > 3 || pick == spots.Count && !Nav.Walkable(world.level, m.pos, to))
             {
                 EmsCrew.GoTo(world, m, to, b.yaw);
                 return;
             }
             m.path = new List<Vec3>();
             m.goal = null;
-            var step = Math.Min(d, 3.2 * Types.DT);
+            // Up to speed and down again, as anybody walks.
+            var step = Math.Min(d, Math.Min(3.2, Math.Min(m.going + 0.4, Math.Max(0.6, d * 6))) * Types.DT);
             if (d > 0.05)
             {
                 var p = new Vec3 {

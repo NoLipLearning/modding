@@ -85,6 +85,7 @@ namespace PaidLeave.Sim
         {
             if (!IsAsk(id)) return CommandEnabled(w, id);
             var a = id.Slice(4);
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Offers(w).Contains(id);
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a) != null;
             if (SceneRules.SceneHolds(w)) return false;
             if (a == "check:story") return DialogueCheckin.CheckinLines(w).Contains("ask:check:open");
@@ -103,6 +104,7 @@ namespace PaidLeave.Sim
         {
             if (!IsAsk(id)) return Commands.COMMANDS[id].label;
             var a = id.Slice(4);
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Of(a)?.label ?? "";
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a)?.label ?? "";
             if (a.Starts("check:")) return DialogueCheckin.Prompt(w, a.Slice(6), false);
             if (a == "accuse") return DialogueStory.COMMON.accuse.label;
@@ -130,6 +132,7 @@ namespace PaidLeave.Sim
             if (!IsAsk(id)) return Commands.COMMANDS[id].text;
             var a = id.Slice(4);
             var story = w.driver.story;
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Of(a)?.text ?? "";
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a)?.say ?? "";
             if (a.Starts("check:")) return DialogueCheckin.Prompt(w, a.Slice(6), true);
             if (a == "accuse") return DialogueStory.COMMON.accuse.text;
@@ -494,6 +497,8 @@ namespace PaidLeave.Sim
                 if (Js.Truthy(id) && @out.Count < 4 && !@out.Contains(id) && (IsAsk(id) || CommandEnabled(w, id)))
                     @out.Add(id);
             }
+            // Between calls: whoever has been stopped on the street.
+            if (w.officer.alive && w.opts.patrol == true) foreach (var id in StreetWork.Offers(w)) Add(id);
             if (!w.officer.alive || w.opts.patrol == true) return @out;
             // Somebody is on the ground hurt and nobody is coming for them: that goes on top, under a witness's (Eric,
             // Dec 26: "need EMS option quicker").

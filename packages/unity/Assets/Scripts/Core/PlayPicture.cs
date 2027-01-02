@@ -15,6 +15,7 @@ namespace PaidLeave.Core
     // itself and the display on top.
     public sealed partial class Play
     {
+        DrivingHands steering;
         readonly F.Project project;
         readonly R.Officer ownSeen = new R.Officer();
         readonly R.TumbleCam tumble = new R.TumbleCam(Town.Terrain.GroundY);
@@ -148,6 +149,7 @@ namespace PaidLeave.Core
         }
         /// How the last picture was treated.
         R.PostParams lastPost;
+        readonly DoorKickView doorKickView = new DoorKickView();
         void Picture(World w, TypesFrame f, double t, double dt, bool held)
         {
             var (views, cam, camFx, still) = (d.views, d.views.Camera, d.settings.CamFx, Input.Paused ? 0 : dt);
@@ -170,6 +172,8 @@ namespace PaidLeave.Core
                 views.SetTeammates(w.officers.Select((o, i) => Recorder.OfficerName(o, i)).ToList(), watching >= 0 ? watching : Me,
                     w.opts.act != null ? w.officers.Select((_, i) => Costume(w, i)).ToList() : null);
                 views.ApplyTeammates(f);
+                for (int kicker = 0; kicker < views.Teammates.Count && kicker < w.officers.Count; kicker++)
+                    DoorKickView.Pose(w, kicker, views.Teammates[kicker], PlayCams.FrameOf(f, kicker));
             }
             var r = rig.Update(PlayCams.Seen(own, ownSeen), still, camFx, PlayCams.RideOf(f, own));
             // The first wave is a long way off: the picture closes in on it, and turns that way by itself.
@@ -260,6 +264,7 @@ namespace PaidLeave.Core
                     // (All of it: a fall leaves the whole body tilted.)
                     me.Root.rotation.Set(0, own.yaw + Math.PI, 0);
                     using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
+                    DoorKickView.Pose(w, Me, me, own);
                 }
             }
             if (f.fpv != null || fpvWas) views.ApplyFpv(f, flown);
@@ -271,6 +276,9 @@ namespace PaidLeave.Core
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
             using (Timed.Of("sound")) Around(w, f, cam, held, flown);
             using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
+            doorKickView.Show(w, meIdx, cam, mate == null && drone == null && outside == null &&
+                flyIn == null && camOff == null && !(zoom is { } scope && scope.k > .12) &&
+                PaidLeave.People.OfficerPosing.Up(own));
             using (Timed.Of("mist")) d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
@@ -359,7 +367,13 @@ namespace PaidLeave.Core
             var rd = o.reloadUntil - w.t;
             var rt = own.weapon == 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
             var reload = rd > 0 ? 1 - rd / rt : 0;
-            var weapon = own.alive ? (int)own.weapon : 0;
+            bool seated = own.seated == true;
+            var weapon = PaidLeave.Models.SteeringGrip.Tool(own.alive, seated, (int)own.weapon);
+            var ride = seated && own.alive && there && !away ? VehicleRules.SeatOf(w, meIdx) : null;
+            var driving = ride != null && ride.seat == 0 && ride.car.police ? ride.car : null;
+            var cabin = driving == null ? null : (d.views as ViewsLink)?.PatrolAt(driving.pos.x, driving.pos.z);
+            if (cabin != null) steering ??= new DrivingHands();
+            steering?.Show(cabin, driving?.steer ?? 0);
             chest?.PistolState(o.ammo == 0);
             var left = tasers.Before(w);
             if (chest != null)
@@ -396,8 +410,8 @@ namespace PaidLeave.Core
             ShowBulge(w);
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
-            if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
-            if (Outside != null || dressing) chest?.NoHands();
+            if (seated || d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
+            if (seated || Outside != null || dressing) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {

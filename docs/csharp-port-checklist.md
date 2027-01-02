@@ -526,7 +526,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `events.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 | `generator.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 | `index.ts` | B1 | not needed | TS re-exports only |
-| `interior.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
+| `interior.ts` | B1 | matches | Original conversion compared. [Quik Fuel exception](csharp-differences.md) adds native fixtures. Layout test only, needs Unity check |
 | `level.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 | `math.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
 | `openUp.ts` | B1 | matches | Converted. Whole calls compared, see the note at the top |
@@ -867,8 +867,8 @@ Join each directory heading and filename for the repository path. A blank note m
 | `impactArt.ts` | A2 | partly done | `People/Wounds/ImpactArt.cs`, compared with the browser over 354 pictures (`tools/unity/wounds`), the same; not switched on. Needs Unity check |
 | `impactBounds.ts` | A2 | partly done | HitHost.cs boxes, connected. The exact hit remains. Needs Unity check |
 | `impacts.ts` | A2 | partly done | Flecks.cs handles debris. Hold shared host |
-| `interiorClutter.ts` | A7 | partly done | Town/InteriorClutter.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `interiorView.ts` | A7 | partly done | Town/InteriorViews.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `interiorClutter.ts` | A7 | partly done | Town/InteriorClutter.cs. Quik Fuel differs intentionally (#716). Needs Unity check |
+| `interiorView.ts` | A7 | partly done | Town/InteriorViews.cs. Quik Fuel differs intentionally (#716). Needs Unity check |
 | `itemModels.ts` | A6 | not started |  |
 | `jailKit.ts` | A7 | partly done | Town/JailKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `k9Motion.ts` | A12 | partly done | AnimalMotion.cs |
@@ -955,7 +955,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `swarmView.ts` | A14 | partly done | Job 1 · Drones.cs |
 | `swell.ts` | A6 | not started |  |
 | `taserModel.ts` | A6 | not started |  |
-| `taserWires.ts` | A6 | partly done | Tasers.cs |
+| `taserWires.ts` | A6 | partly done | Tasers.cs and Views/TaserWires.cs. Live C# wall clipping needs Unity check. See [differences](csharp-differences.md). |
 | `terrain.ts` | A7 | partly done | Town/Terrain.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `thirdTimeKit.ts` | A7 | partly done | Town/ThirdTimeKit.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `ticketPlace.ts` | A7 | partly done | Town/TicketPlace.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
@@ -976,7 +976,7 @@ Join each directory heading and filename for the repository path. A blank note m
 | `weaponModels.ts` | A6 | not started |  |
 | `wheels.ts` | A7 | Claude Code owns it | Wheel work |
 | `workTrucks.ts` | A7 | partly done | Town/WorkTrucks.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
-| `worldDetail.ts` | A7 | partly done | Town/WorldDetails.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
+| `worldDetail.ts` | A7 | partly done | Town/WorldDetails.cs. Quik Fuel differs intentionally (#716). Needs Unity check |
 | `worldLongGuns.ts` | A6 | not started |  |
 | `worldTex.ts` | A7 | partly done | Town/WorldTex.cs. Draws the same as the old code; needs Unity check (`--native-town`) |
 | `worldTools.ts` | A6 | not started |  |

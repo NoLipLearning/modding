@@ -34,6 +34,11 @@ namespace PaidLeave.Sim
             jam = o.jam;
             slow = o.slow;
             over = o.over;
+            before = o.before;
+            beforeAt = o.beforeAt;
+            going = o.going;
+            beside = o.beside;
+            besideAt = o.besideAt;
             gone = o.gone;
             down = o.down;
         }

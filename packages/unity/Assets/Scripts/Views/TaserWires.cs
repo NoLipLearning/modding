@@ -26,7 +26,9 @@ namespace PaidLeave.Views
     /// are left on the ground afterwards.
     public sealed class TaserWires : ITaserWires
     {
-        const int N = 14;
+        const int N = WirePath.Count;
+        readonly WirePath path = new WirePath();
+        internal Action<WirePath> Clip;
         const double FLY_TIME = 0.07;
         const double LIE_FOR = 30;
         const int MAX_LYING = 4;
@@ -40,6 +42,8 @@ namespace PaidLeave.Views
             public double fly;
             public bool hit, air, held, attached, live;
             public double groundA, groundB, seed;
+            /// How far it has come down from the wall or door it ends on, 0 to 1.
+            public double down;
             /// Seconds left lying on the ground, once joined to nothing.
             public double lie;
             public Line[] strands;
@@ -54,7 +58,7 @@ namespace PaidLeave.Views
         readonly List<Wire> step = new List<Wire>();
         readonly Vector3 side = new Vector3(), tmp = new Vector3();
         readonly Random random = new Random();
-        double clock;
+        double clock, passed;
 
         public TaserWires(Object3D scene) => this.scene = scene;
 
@@ -102,6 +106,25 @@ namespace PaidLeave.Views
 
         static void Fall(Vector3 p, double ground, double dt) => p.y = Math.Max(ground + 0.008, p.y - dt * 4);
 
+        /// An end that a wall or a shut door cut off hangs from the taser and trails on the floor, once the current is out of it.
+        void Hang(Wire wr, int k)
+        {
+            const double past = 0.4;
+            var p = path.points;
+            int end = 3 * (N - 1);
+            double fx = p[end] - p[0], fz = p[end + 2] - p[2], far = Math.Sqrt(fx * fx + fz * fz);
+            if (far > 1e-4) (fx, fz) = (fx / far, fz / far);
+            double top = p[1], floor = wr.groundA + 0.008, drop = Math.Max(0, top - floor), reach = Math.Min(0.16, far * 0.6), sgn = k == 0 ? -1 : 1;
+            double x0 = p[0], z0 = p[2], t = wr.down * wr.down * (3 - 2 * wr.down);
+            for (var i = 1; i < N; i++)
+            {
+                double l = (drop + past) * i / (N - 1), lies = Math.Max(0, l - drop);
+                double ahead = reach * (1 - Math.Exp(-l / 0.14)), aside = sgn * (0.02 * Math.Min(1, l) + lies * 0.7) + Math.Sin(l * 9 + wr.seed + k) * 0.012;
+                double x = x0 + fx * ahead + side.x * aside, y = Math.Max(floor, top - l * l / (l + 0.1)), z = z0 + fz * ahead + side.z * aside;
+                path.Set(i, p[3 * i] + (x - p[3 * i]) * t, p[3 * i + 1] + (y - p[3 * i + 1]) * t, p[3 * i + 2] + (z - p[3 * i + 2]) * t);
+            }
+        }
+
         void Draw(Wire wr)
         {
             side.Set(wr.b.z - wr.a.z, 0, wr.a.x - wr.b.x);
@@ -111,6 +134,7 @@ namespace PaidLeave.Views
             var flying = wr.fly < 1;
             // Taut while it flies and while the current runs; otherwise it hangs, more the closer you stand.
             var slack = flying || wr.live ? 0.02 : 0.1 + Math.Max(0, WIRE_LENGTH - dist) * 0.03;
+            bool blocked = false;
             var onGround = !wr.held && !wr.attached && !flying;
             for (var k = 0; k < 2; k++)
             {
@@ -140,13 +164,24 @@ namespace PaidLeave.Views
                         }
                         if (i > 0 && i < N - 1) tmp.y = Math.Max(ground, tmp.y);
                     }
-                    pos.SetXYZ(i, tmp.x, tmp.y, tmp.z);
+                    path.Set(i, tmp.x, tmp.y, tmp.z);
                 }
+                Clip?.Invoke(path);
+                blocked |= path.blocked;
+                if (k == 0) wr.down = path.blocked && wr.held && !wr.live && !flying ? Math.Min(1, wr.down + passed / 0.35) : 0;
+                if (path.blocked && wr.down > 0)
+                {
+                    Hang(wr, k);
+                    Clip?.Invoke(path);
+                }
+                for (int i = 0; i < N; i++)
+                    pos.SetXYZ(i, path.points[3 * i], path.points[3 * i + 1], path.points[3 * i + 2]);
                 pos.needsUpdate = true;
             }
             // A small blue spark jumps between the two probes while the current runs.
             var on = wr.live && wr.attached && Math.Floor(clock * 38) % 2 == 0;
-            wr.spark.visible = on;
+            // Keep consuming the usual spark jitter even when hidden.
+            wr.spark.visible = on && !blocked;
             if (on)
             {
                 var pos = wr.spark.geometry.attributes.position;
@@ -186,6 +221,7 @@ namespace PaidLeave.Views
         public void Update(double dt, Func<int, WireEnds> ends)
         {
             clock += dt;
+            passed = dt;
             step.Clear();
             step.AddRange(wires);
             foreach (var wr in step)

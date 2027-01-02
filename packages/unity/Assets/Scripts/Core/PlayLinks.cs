@@ -83,6 +83,7 @@ namespace PaidLeave.Core
         }
 
         public Scene Scene => views.scene;
+        internal Group PatrolAt(double x, double z) => (views as Views)?.PatrolAt(x, z);
         public PerspectiveCamera Camera => views.camera;
         public IPlayPerson Driver => PersonLink.Of(views.driver);
         public IPlayPerson Officer => PersonLink.Of(views.officer);
@@ -251,6 +252,7 @@ namespace PaidLeave.Core
     public sealed class WiresLink : IPlayWires
     {
         readonly R.ITaserWires wires;
+        internal TaserWires Renderer => wires as TaserWires;
         readonly Func<int, R.WireEnds> ends;
         Func<int, PlayWireEnds> asked;
         public WiresLink(R.ITaserWires wires)

@@ -542,6 +542,11 @@ namespace PaidLeave.Sim
                     }
                 }
             );
+            if (BankCrew.Active(world))
+            {
+                var contact = BankCrew.Contact(world, out _);
+                if (contact >= 0) return contact;
+            }
             return best;
         }
 
@@ -658,6 +663,7 @@ namespace PaidLeave.Sim
                                     world,
                                     seated ? new PlayerInput(input) { fire = false, shove = false } : input
                                 );
+                            if (world.opts.patrol == true && StreetWork.Press(world, input.ask)) input = new PlayerInput(input) { ask = null };
                             // A talk key pressed while he is still mid-line is kept and said when he finishes.
                             var pressed = world.opts.patrol == true
                                 ? (ITalkKeysPressed)new Tag()

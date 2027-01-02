@@ -3,6 +3,10 @@
 The old TypeScript is the reference: C# copies what it does, faults included. What is different anyway is listed here, one part
 of the game at a time, with the reason.
 
+## Taser wires in live C# calls (January 2)
+
+Each strand stops 3 mm before the first solid box along its drawn curve, including shut doors supplied by the existing door check. Either obstruction hides the probe spark. Moving back into the clear restores the lead if it is still attached. This only affects the picture. The rules still decide hits, shock duration and release. The old renderer and recorded playback retain their original behavior. Needs Unity check.
+
 ## Sound (A3 and A4, `packages/unity/Assets/Scripts/Audio`)
 
 | Different                                                                                                                             | Why                                                                                                      | Can you hear it? |
@@ -73,6 +77,27 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **"Get off my neck" only with somebody kneeling on him** (Jan 2, C# only): lines about a knee, a neck or a back are left out while no officer pins him, and in the handcuff fight also those about the ground (`DriverYelps.Fitting`).
 - **Window panes stop falling people** (Jan 2, C# only, on with the harder car crashes or the wilder falls): in the browser game they fall through the glass and stay hanging over the sill. Shots and eyes go through as before, and the glass does not break.
 - **Shut doors stop falling people** (Jan 2, C# only, with the harder car crashes or the wilder falls, `LimpCars.ShutDoors`): before, nothing but feet and shots asked about doors, and somebody thrown against a shut one lay half way through it. Open and swinging doors, and gates, give way as before. Check: `chaos doors:1` and `doors:2` in `tools/unity/playcs`.
+
+## Quik Fuel shop (January 2, report #716)
+
+In native C# the two store aisles extend away from the drinks cases. Four more shelves line the back wall and two more coolers stand beside the first. The new fixtures block movement, sight and shots using the existing furniture rules. The original site markers stay put. Use the same build on both co-op seats.
+
+Stock rests on the boards, the checkout faces the clerk and the outdoor litter pass skips the store footprint. Exterior placements still consume the original sequence of random draws. The original report clip was unavailable, so the particular orange object still needs a visual check in Unity.
+## Patrol handling (#715)
+
+Live player-driven patrol cars take a slower steering set, limit hard cornering at speed and slide on the handbrake. Steer into the slide for a quicker recovery. AI, crew vehicles, non-police cars and impact logic retain their own handling. Updated native rules require matching builds in co-op. Needs Unity check.
+## Drone pursuit and nets
+
+The live first flight uses navigation and bounded footsteps instead of assigning runner positions along a line. Both runners check car clearance. A direct net catch trips its target and can knock down the other runner in reach with a clear path. Only a direct catch scores or counts toward both netted. Check tour camera timing, rescue and co-op on the same build.
+## Coordinated bank robbery
+
+In bank-heist only, two active armed robbers share visible contacts. The lead holds cover and prioritizes the front when officers split up. The second prioritizes the rear and can approach a reported entrance when blocked. Coordination ends when either stops fighting. No changes to the bag carrier, negotiation, damage or weapon timing. Needs Unity check.
+## Driving the patrol car (#715)
+
+Seated bodycams hide held tools while keeping the selection. In the live driver view, gloved hands follow the rim on the cruiser and SUV. Raised instrument bezels, vents and radio controls give the dash depth. Needs Unity check.
+## Door kick on a live call
+
+A successful door kick shows a right boot on the bodycam and drives the officer’s right hip and knee in outside and teammate views. Uses the existing cooldown without delaying the door. The boot is camera-relative and uses standard uniform colors. Recorded playback is unchanged. Needs Unity check.
 
 ## Bug reports and their films
 
@@ -145,6 +170,8 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Big crowds** (`Rules/Sim/Mobs.cs`): up to 100 more people at a call that asks for them with `WorldOpts.mobs`. Eric said yes to them on Jan 1. The native build has them (`--small-crowds` turns them off); the ordinary build is too slow for them and only has them with `--crowds`. People gather round 34 calls and friends walk the streets in groups (`Rules/Sim/Gather.cs`), and the horde has twice as many rioters, with as few as before swinging at once. Real Calls stay as they are. People further away have a simpler body and are posed less often (`Core/Glances.cs`, `People/Bodies/Rough.cs`), which changes nothing in the rules. See it: `--csharp --call=look:park-streaker`, `look:street`, `horde`, or `crowd:60`. Check: `dotnet run -c Release -- crowd` (also `crowd calls 0/4` and `crowd film`) in `tools/unity/playcs`. How many come is settled before a call or shift begins, by how earlier ones ran on the host's computer: half at first, then a quarter to all of them (`Core/CrowdRoom.cs`, `--crowd-room=0.5` for always half).
 - **After a shot the crowd doesn't come back to its old spots** (big crowds only): about half of those who ran stay well away, the others stand further off, behind a car or a corner if there is one. Nobody in a group wears somebody else's clothes. In a shift, friends out walking who are far away and out of sight turn up round a corner near an officer, so a street on foot isn't empty; there are never more people than before, and both co-op screens show the same ones.
 - **Dispatch answers a call for backup or an ambulance in the middle of a talk** (Jan 2, C# only): in the browser game the answer waits for the end of the talk, and is dropped if the help has come by then. The sound plays it after the line being said then (`Answer` in Audio/SpeechQueue.cs), and talk doesn't cut it off. It names the time that is left as it is heard (`Backup.TimeLeft`: "about 10 seconds out", where the browser game always says twenty), and the call's own "E.T.A. four minutes" line is dropped once the officer has called. Checked by `ONLY=daytime`.
+- **More to do at a street stop** (Jan 2, C# only): in the browser game somebody stopped on the street could only be let go. Now they can be asked, checked for ID, patted down, made to walk a line and given a ticket (`Rules/Sim/StreetWork.cs`). Its 40 new lines have no recordings yet.
+- **Medics move like people** (Jan 2, C# only): see `Sim/EmsCrew.cs` in `tools/unity/rules-check/README.md`. Check: `ONLY=medics ALONE=reported node tools/unity/playcs/whole.mjs`.
 - **A takedown is a struggle** (Jan 2, C# only; `--old-cuffs` turns this and the next four off): the use key grabs him, tapping it hangs on, shove throws him once the bar is past three quarters. Too slow and he slips out and runs or swings. From behind it is easier, and somebody who has given up goes down at once. `Rules/Sim/Scuffle.cs` (`Tackle`), drawn in `People/Poses/Clinch.cs`.
 - **Cuffs off** looks like cuffs on: his back turned, both hands at work, the bracelets open one after the other, and he rubs his wrists.
 - **A kneeling man's hands** go behind him while the cuffs go on. They were on his knees.

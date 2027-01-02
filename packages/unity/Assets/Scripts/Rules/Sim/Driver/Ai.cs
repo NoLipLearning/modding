@@ -724,7 +724,9 @@ namespace PaidLeave.Sim
                     var hideAt = d.hide?.phase == "run" ? d.hide.at : null;
                     var goal = ((hideAt ?? d.dashTo) ?? DriverHeadedOff.WayOut(
                         world
-                    )) ?? (Js.Truthy(fleeTo) ? Points.PointAt(world, fleeTo) : DriverRunOff.RunOffTo(world));
+                    )) ?? (Js.Truthy(fleeTo) && !(d.extra != null && d.runTo != null)
+                        ? Points.PointAt(world, fleeTo)
+                        : DriverRunOff.RunOffTo(world));
                     // Dec 19: a runner blinded by spray is slow and veers, and may trip; a healthy one gets going over a second.
                     var blindRunner = DriverFight.BlindRun(world);
                     if (blindRunner.quit)
@@ -773,7 +775,11 @@ namespace PaidLeave.Sim
                             && !d.escaped
                             && d.dashTo == null
                             && hideAt == null)
-                            Escape(world);
+                        {
+                            // One of several: his place is often just outside the back door, and the call goes on. He only
+                            // got away once he is a street off, not while he stands there facing the wall.
+                            if (d.extra == null || d.runTo != null || DriverRunOff.RunOffTo(world) == null) Escape(world);
+                        }
                         break;
                     }
                     var ax = d.pos.x - o.pos.x;

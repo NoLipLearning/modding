@@ -49,7 +49,7 @@ static partial class Sweep
     public static void Reported(Kit k)
     {
         var only = Environment.GetEnvironmentVariable("ONLY") ?? "";
-        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked), ("round", RoundTheDoor), ("crew", OwnPlaces), ("counter", RightSide), ("calm", NotCalm), ("replays", Replays), ("asleep", Asleep), ("daytime", Daytime), ("woken", Woken) })
+        foreach (var (name, check) in new (string, Action<Kit>)[] { ("partner", Partner), ("reach", Reaches), ("doors", CarDoorStops), ("talk", TalkFits), ("dog", DogWaits), ("wheels", Wheels), ("seat", SeatedHands), ("voices", RealVoices), ("share", NoFilmUnasked), ("round", RoundTheDoor), ("crew", OwnPlaces), ("counter", RightSide), ("calm", NotCalm), ("replays", Replays), ("asleep", Asleep), ("daytime", Daytime), ("street", Street), ("medics", MedicsRun), ("woken", Woken), ("getaway", GetsAway), ("clean", CleanFalls) })
             if (only == "" || only.Split(',').Contains(name)) check(k);
     }
 

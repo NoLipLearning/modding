@@ -471,6 +471,7 @@ namespace PaidLeave.Sim
                 && car.input != null
                     ? car.input
                     : new VehicleInput { throttle = 0, steer = 0 };
+                bool patrol = driving == true && drv >= 0 && car.ai == null && car.police && car.ambulance != true && car.rail == null;
                 var throttle = part2.throttle;
                 var steer = part2.steer;
                 var v = car.speed;
@@ -495,7 +496,8 @@ namespace PaidLeave.Sim
                 if (pulled)
                 {
                     v = Math.Min(Math.Abs(car.speed), Math.Abs(v)) * Js.Sign(car.speed);
-                    v -= Js.Sign(v) * Math.Min(Math.Abs(v), HAND_BRAKE * Types.DT);
+                    var brake = patrol ? PatrolHandling.LockBrake(car.drift ?? 0) : HAND_BRAKE;
+                    v -= Js.Sign(v) * Math.Min(Math.Abs(v), brake * Types.DT);
                 }
                 if (Js.Truthy(car.drift))
                     v -= Js.Sign(v) * Math.Min(Math.Abs(v), Math.Abs(V8.Sin(car.drift.Value)) * SCRUB * Types.DT);
@@ -506,7 +508,8 @@ namespace PaidLeave.Sim
                 );
                 // Steering: right (+x) turns toward -x when facing +z; less lock at speed.
                 var @lock = MAX_STEER * (1 - 0.55 * Math.Min(1, Math.Abs(car.speed) / MAX_SPEED));
-                car.steer += (-steer * @lock - car.steer) * Math.Min(1, 8 * Types.DT);
+                if (patrol) car.steer = PatrolHandling.Steer(car.steer, -steer, @lock, car.speed, pulled, Types.DT);
+                else car.steer += (-steer * @lock - car.steer) * Math.Min(1, 8 * Types.DT);
                 if (Math.Abs(car.speed) < 1e-3)
                 {
                     car.drift = null;
@@ -516,7 +519,8 @@ namespace PaidLeave.Sim
                 var turn = car.speed / WHEELBASE * V8.Tan(car.steer) * Types.DT;
                 var wet = car.ai == null
                 && MessRules.NoGrip(world, car);
-                if (pulled || Js.Truthy(car.drift) || wet) Swing(car, pulled, turn, car.steer / @lock, wet);
+                if (patrol) turn = PatrolHandling.Corner(turn / Types.DT, car.speed, pulled) * Types.DT;
+                if (pulled || Js.Truthy(car.drift) || wet) Swing(car, pulled, turn, car.steer / @lock, wet, patrol);
                 else car.yaw += turn;
                 var course = car.yaw + (car.drift ?? 0);
                 car.pos.x += V8.Sin(course) * car.speed * Types.DT;
@@ -585,12 +589,12 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>One tick of sliding: `turn` is how far it would have turned on its wheels, `wheel` how far they are over (-1 to 1).</summary>
-        internal static void Swing(Vehicle car, bool pulled, double turn, double wheel, bool wet = false)
+        internal static void Swing(Vehicle car, bool pulled, double turn, double wheel, bool wet = false, bool patrol = false)
         {
             var drift = car.drift ?? 0;
             if (pulled && Math.Abs(car.speed) > HAND_FROM)
             {
-                var round = wheel * SWING * Math.Min(1, Math.Abs(car.speed) / SWING_AT) * Js.Sign(car.speed) * Types.DT;
+                var round = patrol ? PatrolHandling.Slide(wheel, car.speed, drift) * Types.DT : wheel * SWING * Math.Min(1, Math.Abs(car.speed) / SWING_AT) * Js.Sign(car.speed) * Types.DT;
                 car.yaw += round;
                 drift -= round;
             }
@@ -605,7 +609,8 @@ namespace PaidLeave.Sim
                     car.speed = -car.speed;
                     drift -= Js.Sign(drift) * Math.PI;
                 }
-                drift *= V8.Exp(-(wet ? WET_GRIP : GRIP) * Types.DT);
+                double grip = wet ? WET_GRIP : patrol ? PatrolHandling.Bite(drift, wheel * Js.Sign(car.speed)) : GRIP;
+                drift *= V8.Exp(-grip * Types.DT);
             }
             drift = V8.Atan2(V8.Sin(drift), V8.Cos(drift));
             if (Math.Abs(drift) < NO_SLIDE) car.drift = null;

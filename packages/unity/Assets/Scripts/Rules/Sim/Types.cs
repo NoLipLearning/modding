@@ -1390,6 +1390,8 @@ namespace PaidLeave.Sim
         public double wi;
         public string cue;
         public double t;
+        /// <summary>These very words, instead of one of their lines for the cue.</summary>
+        public string text;
     }
 
     public sealed partial class WorldCrashes

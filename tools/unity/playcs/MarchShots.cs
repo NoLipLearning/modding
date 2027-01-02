@@ -29,6 +29,7 @@ static partial class Program
         return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
     }
     // "guns shots shotgun <folder> 7 3": one weapon and what it does (Core/GunsFilm.cs), through the bodycam and from the side.
+    // "guns shots wheel|wires|kick|kick:partner <folder> 16": Core/MovesFilm.cs the same way.
     static World Armed(PaidLeave.Replay.CallBook book, double seed, string gun)
     {
         var incident = book.Incident(PaidLeave.Core.GunsFilm.Call);
@@ -65,7 +66,8 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
+        if (gun is "wheel" or "drive" or "wires" || gun?.StartsWith("kick") == true) PaidLeave.Core.MovesFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":partner"));
+        else if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
         else if (suit) PaidLeave.Core.MarchFilm.Suit(play);
         else if (above) PaidLeave.Core.MarchFilm.Above(play);
         else if (full) PaidLeave.Core.MarchFilm.Full(play);
@@ -267,6 +269,7 @@ static partial class Program
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
             if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (gun is "wheel" or "drive" && n % every == 0 && w.cars.Count > 0) Console.WriteLine($"{w.t,6:0.00} car {w.cars[0].pos.x:0.0} {w.cars[0].pos.z:0.0} yaw {w.cars[0].yaw:0.00} speed {w.cars[0].speed:0.0} seated {w.officer.seated} weapon {w.officer.weapon}");
             if (gun != null && n % every == 0)
             {
                 double a = w.officer.yaw, x = w.officer.pos.x - Math.Sin(a) * 3.4, z = w.officer.pos.z - Math.Cos(a) * 3.4, y = w.officer.pos.y;
@@ -390,6 +393,21 @@ static partial class Program
                     }
                 }
                 else if (o is Points dots) Dots(dots);
+                else if (o is Line line && line.geometry?.GetAttribute("position") is { } thread && line.All()[0] is { } ink)
+                {
+                    // A thread, as wide as half a finger: thinner can't be seen here.
+                    for (var k = 0; k + 1 < thread.count; k++)
+                    {
+                        Vector3 p = new Vector3(thread.GetX(k), thread.GetY(k), thread.GetZ(k)).ApplyMatrix4(line.matrixWorld), q = new Vector3(thread.GetX(k + 1), thread.GetY(k + 1), thread.GetZ(k + 1)).ApplyMatrix4(line.matrixWorld);
+                        if (!Near(p)) continue;
+                        var c = ink.color ?? new Color(0xffffff);
+                        foreach (var (dx, dy) in new[] { (0.003, 0.0), (0.0, 0.003) })
+                        {
+                            Corner(p.x - dx, p.y - dy, p.z - dx, c.r, c.g, c.b); Corner(p.x + dx, p.y + dy, p.z + dx, c.r, c.g, c.b); Corner(q.x + dx, q.y + dy, q.z + dx, c.r, c.g, c.b);
+                            Corner(p.x - dx, p.y - dy, p.z - dx, c.r, c.g, c.b); Corner(q.x + dx, q.y + dy, q.z + dx, c.r, c.g, c.b); Corner(q.x - dx, q.y - dy, q.z - dx, c.r, c.g, c.b);
+                        }
+                    }
+                }
                 else if (o is Mesh mesh && !(o is Line || o is LineSegments)) Shape(mesh, mesh.matrixWorld, white);
                 foreach (var x in o.children) Go(x);
             }

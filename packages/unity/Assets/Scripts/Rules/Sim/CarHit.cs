@@ -538,7 +538,7 @@ namespace PaidLeave.Sim
                         DriverActions.SetState(world, "prone");
                         d.floored = world.t + CAR_HIT.@out;
                     }
-                    world.events.Add(new SimEvent { t = world.t, type = "fall", pos = pos, ragdoll = ragdoll });
+                    world.events.Add(new SimEvent { t = world.t, type = "fall", pos = pos, ragdoll = ragdoll, by = "car" });
                     return false;
                 }
             );
