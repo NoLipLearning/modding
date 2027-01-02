@@ -54,7 +54,7 @@ static partial class Program
         if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         Poser.On = true;
         var bad = 0;
-        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(new[] { "panes:1", "panes:2", "doors:1", "doors:2" }))
+        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(Enumerable.Range(1, SEATS).SelectMany(i => new[] { "shots:" + i, "tases:" + i })).Concat(new[] { "panes:1", "panes:2", "doors:1", "doors:2" }))
         foreach (var on in name.Contains(':') ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
             if (only != null && only != name && only != name.Split(':')[0]) continue;

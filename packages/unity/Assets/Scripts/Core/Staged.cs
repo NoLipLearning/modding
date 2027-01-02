@@ -22,7 +22,10 @@ namespace PaidLeave.Core
             var seats = name.StartsWith("seats:", StringComparison.Ordinal);
             var panes = name.StartsWith("panes:", StringComparison.Ordinal);
             var doors = name.StartsWith("doors:", StringComparison.Ordinal);
-            var tumbles = seats || panes || doors || name.StartsWith("tumbles:", StringComparison.Ordinal);
+            // `shots:1`, `tases:1`: nobody is thrown, they are shot dead, or tased, close to a wall, a table, a counter.
+            var shots = name.StartsWith("shots:", StringComparison.Ordinal);
+            var tases = name.StartsWith("tases:", StringComparison.Ordinal);
+            var tumbles = seats || panes || doors || shots || tases || name.StartsWith("tumbles:", StringComparison.Ordinal);
             if (Array.IndexOf(Names, name) < 0 && !tumbles) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
             Vehicle car = null;
             var pins = new List<(Walker who, double x, double z, double yaw)>();
@@ -73,7 +76,7 @@ namespace PaidLeave.Core
                     Person(-0.85, 21.6, 2.4);
                     break;
                 default:
-                    Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, panes ? LimpCars.Panes(w.level) : doors ? LimpCars.ShutDoors(w) : null, Person, ways);
+                    Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, shots || tases, panes ? LimpCars.Panes(w.level) : doors ? LimpCars.ShutDoors(w) : null, Person, ways);
                     break;
             }
 
@@ -117,8 +120,25 @@ namespace PaidLeave.Core
                         awake.Add(who);
                         var (x, z, v) = ways[flung++];
                         var him = CarHit.OnFoot(w).Find(p => p.id == Raycast.WalkerId(w.walkers.IndexOf(who)));
-                        if (him != null) CarHit.BowlOver(w, him, new XZ { x = x, z = z }, v, "blast");
+                        if (him == null) continue;
+                        if (shots)
+                        {
+                            // The head, the chest, the belly and a thigh in turn (`HIT_PARTS`), by a pistol and now and then something heavier.
+                            var (part, zone) = new[] { (2, "torso"), (0, "head"), (1, "torso"), (8, "leg") }[flung % 4];
+                            Combat.HitCivilian(w, him.id, zone, 200, "officer", "pistol", new Blow { part = part, dir = new Vec3 { x = x, y = 0, z = z }, weapon = flung % 3 == 0 ? "shotgun" : "pistol", dead = true });
+                        }
+                        else if (tases) Combat.HitCivilian(w, him.id, "torso", 0, "officer", "taser");
+                        else CarHit.BowlOver(w, him, new XZ { x = x, z = z }, v, "blast");
                     }
+                    // And shot again where they lie, always towards the wall.
+                    if (shots && w.t > 3 && w.t < 7 && (int)Math.Round(w.t * 30) % 12 is var turn && turn < 1)
+                        for (var n = 0; n < flung; n++)
+                        {
+                            var id = Raycast.WalkerId(w.walkers.IndexOf(pins[n].who));
+                            if (pins[n].who.down != true || w.t < 2 + n * 0.25) continue;
+                            var (part, zone) = new[] { (2, "torso"), (0, "head"), (1, "torso"), (8, "leg") }[(n + (int)(w.t * 2.5)) % 4];
+                            Combat.HitCivilian(w, id, zone, 50, "officer", n % 3 == 0 ? "shotgun" : "pistol", new Blow { part = part, dir = new Vec3 { x = ways[n].x, y = 0, z = ways[n].z }, weapon = n % 3 == 0 ? "shotgun" : "pistol", dead = true });
+                        }
                     return;
                 }
                 if (name == "chairs")
@@ -250,7 +270,8 @@ namespace PaidLeave.Core
 
         /// For the check, not for a film (`tumbles:1`, `tumbles:2`...): people all over town, each thrown at something that stands near him.
         /// `seats:1`, `seats:2`...: every one of them at a chair or a table, from close by and from every side.
-        static void Tumbles(World w, int seed, bool seats, List<Box> flat, Action<double, double, double> person, List<(double x, double z, double v)> ways)
+        /// `close` (`shots:1`, `tases:1`): they stand right beside it, and go down where they stand.
+        static void Tumbles(World w, int seed, bool seats, bool close, List<Box> flat, Action<double, double, double> person, List<(double x, double z, double v)> ways)
         {
             var random = new Random(seed);
             var g = SharedInterior.LevelGeometry(w.level);
@@ -266,16 +287,23 @@ namespace PaidLeave.Core
             {
                 var from = random.Next(4) > 0 ? light : all;
                 var c = from[random.Next(from.Count)];
-                double turn = random.NextDouble() * Math.PI * 2, far = seats ? 0.75 + random.NextDouble() * 1.5 : 1.2 + random.NextDouble() * 2.5;
+                double turn = random.NextDouble() * Math.PI * 2, far = seats ? 0.75 + random.NextDouble() * 1.5 : close ? 0.35 + random.NextDouble() * 0.6 : 1.2 + random.NextDouble() * 2.5;
                 // Straight at it, or nearly: from the side he hits the wall beside it.
                 if (flat != null) turn = (c.half.x > c.half.z ? 0 : Math.PI / 2) + random.Next(2) * Math.PI + (random.NextDouble() - 0.5) * 0.7;
                 double x = c.center.x + Math.Sin(turn) * (far + (flat != null ? 0 : Math.Min(c.half.x, 3))), z = c.center.z + Math.Cos(turn) * (far + (flat != null ? 0 : Math.Min(c.half.z, 3)));
-                if (!Open(x, z, 0.4) || !Open(x - Math.Sin(turn) * 0.6, z - Math.Cos(turn) * 0.6, 0.2)) continue;
+                // Any spot along a long wall, as close as somebody can stand.
+                if (close)
+                {
+                    var (wide, side, out_) = (random.Next(2) == 0, random.Next(2) * 2 - 1, random.NextDouble() * 2 - 1);
+                    (x, z) = wide ? (c.center.x + out_ * c.half.x, c.center.z + side * (c.half.z + far)) : (c.center.x + side * (c.half.x + far), c.center.z + out_ * c.half.z);
+                    turn = (wide ? side > 0 ? 0 : Math.PI : side > 0 ? Math.PI / 2 : -Math.PI / 2) + (random.NextDouble() - 0.5) * 1.6;
+                }
+                if (!Open(x, z, close ? 0.3 : 0.4) || !Open(x - Math.Sin(turn) * 0.6, z - Math.Cos(turn) * 0.6, 0.2)) continue;
                 if (V8.Hypot(x - w.officer.pos.x, z - w.officer.pos.z) < 12) continue;
                 // In pairs close to each other: the second lands on the first.
                 person(x, z, turn + Math.PI);
                 ways.Add((-Math.Sin(turn), -Math.Cos(turn), 5 + random.NextDouble() * 6));
-                if (ways.Count % 2 == 1 || !Open(x + Math.Sin(turn) * 0.9, z + Math.Cos(turn) * 0.9, 0.3)) continue;
+                if (close || ways.Count % 2 == 1 || !Open(x + Math.Sin(turn) * 0.9, z + Math.Cos(turn) * 0.9, 0.3)) continue;
                 person(x + Math.Sin(turn) * 0.9, z + Math.Cos(turn) * 0.9, turn + Math.PI);
                 ways.Add((-Math.Sin(turn), -Math.Cos(turn), 5 + random.NextDouble() * 6));
             }

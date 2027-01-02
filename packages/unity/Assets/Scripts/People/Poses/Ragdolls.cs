@@ -151,7 +151,7 @@ namespace PaidLeave.People
             /// With `Mayhem.On`: when he began to be led to where the rules have him, and from where.
             public double led = -1;
             public float[] from;
-            public double over;
+            public double over, lift;
         }
 
         readonly Func<World> world;
@@ -799,6 +799,9 @@ namespace PaidLeave.People
                     return;
                 }
                 (b.led, b.from, b.over) = (at - 1 / TICKS, (float[])b.@out.Clone(), BACK + Math.Min(0.6, off * 0.6));
+                // The rules have him on the other side of a low wall or a counter: he scrambles over it, not through it.
+                b.lift = Mayhem.Over(w, b.from, r);
+                if (b.lift > 0) b.over += 0.3;
                 host.Follow(i);
             }
             double Soft(double x) => x * x * (3 - 2 * x);
@@ -810,7 +813,8 @@ namespace PaidLeave.People
                 var end = b.end[k] + (r[k] - b.end[k]) * exact;
                 to[k] = (float)(b.from[k] + (end - b.from[k]) * lean);
             }
-            if (lean < 1) Mayhem.Round(w, to);
+            if (b.lift > 0) for (var k = 1; k < 45; k += 3) to[k] += (float)(b.lift * Soft(Math.Min(1, 5 * Math.Min(lean, 1 - lean))));
+            if (lean < 1) Mayhem.Round(w, to, r);
             host.Want(i, to, 1);
             // From the last tick on it is the rules' own, to the millimetre.
             b.lean = lean >= 1 ? 1 : 0;
@@ -1354,7 +1358,8 @@ namespace PaidLeave.People
             var n = Find(i);
             if (n < 0) return null;
             var b = bodies_[n].b;
-            var k = b.back < 0 ? 0 : Math.Max(0, Math.Min(1, (f.t - b.back) / BACK));
+            // (While he is led there, Unity has him: halfway between the two he would be in the wall he is led round.)
+            var k = b.back < 0 || Mayhem.Apart && b.thrown != null && b.lean < 1 ? 0 : Math.Max(0, Math.Min(1, (f.t - b.back) / BACK));
             double Soft(double x) => x * x * (3 - 2 * x);
             var lean = 1 - (1 - Soft(b.lean)) * (1 - Soft(k));
             var u = at > before ? Math.Max(0, Math.Min(1, (f.t - before) / (at - before))) : 1;
