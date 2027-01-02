@@ -27,7 +27,7 @@ namespace PaidLeave.People
         static readonly List<double> CROWN = P((SpineX, -0.05), (HeadX, -0.05), (ShLx, -2.5), (ShLz, 0.0), (ElL, -1.0), (ShRx, -2.5), (ShRz, 0.0), (ElR, -1.0));
         static List<double> Shake(double turn) => P((HeadX, 0.12), (HeadY, turn), (ShLx, 0.1), (ShLz, 0.3), (ElL, -0.3), (ShRx, 0.1), (ShRz, -0.3), (ElR, -0.3));
         /// The shield up, and the other fist on it.
-        static List<double> Knock(bool hit) => P((SpineX, 0.06), (SpineY, hit ? 0.18 : -0.12), (HeadX, -0.05), (ShLx, -0.85), (ShLz, 0.05), (ElL, -1.15), (ShRx, hit ? -1.15 : -0.7), (ShRz, hit ? 0.35 : -0.2), (ElR, hit ? -0.95 : -1.7),
+        static List<double> Knock(bool hit) => P((SpineX, 0.06), (SpineY, hit ? 0.18 : -0.12), (HeadX, -0.05), (ShLx, -0.3), (ShLz, 0.05), (ElL, -1.25), (ShRx, hit ? -0.55 : 0.15), (ShRz, hit ? 0.4 : -0.25), (ElR, hit ? -0.95 : -1.1),
             (HipLx, -0.2), (HipRx, 0.16));
 
         static readonly Dictionary<string, (double at, List<double> pose)[]> MOVES = new Dictionary<string, (double, List<double>)[]>

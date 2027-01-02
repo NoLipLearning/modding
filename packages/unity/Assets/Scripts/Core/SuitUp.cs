@@ -26,7 +26,7 @@ namespace PaidLeave.Core
             ["riotArms"] = new Shot(-0.55, 1.9, 1.15, 0.95, 42),
             ["riotMask"] = new Shot(0.3, 1.35, 1.3, 1.25, 42),
             ["riotHelmet"] = new Shot(0.5, 1.7, 0.85, 1.25, 46),
-            ["riotShield"] = new Shot(0.12, 2.9, 0.4, 0.85, 46),
+            ["riotShield"] = new Shot(-0.45, 2.8, 0.75, 0.85, 46),
         };
         /// The last piece is looked at this long, and the way into the bodycam takes this long (s).
         const double ADMIRE = 1.35, INTO = 0.5;
