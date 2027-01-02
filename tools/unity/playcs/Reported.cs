@@ -398,6 +398,16 @@ static partial class Sweep
         for (var i = 0; i <= 4; i++) deep = Math.Max(deep, 0.37 - Vec.Far(h, Vec.Mix(Put(him.neck, 0, 0, 0), Put(him.hips, 0, 0, 0), i / 4.0)));
         return deep;
     }
+    /// How deep the medic's nose is in his head, his oxygen mask in the medic's, and the medic's fingers in his (m).
+    static (double nose, double mask, double hand) Close(PaidLeave.People.Bones medic, PaidLeave.People.Bones him)
+    {
+        var y = PaidLeave.People.Rig.HeadY;
+        var head = Put(him.neck, 0, y, 0);
+        var hand = -9.0;
+        foreach (var a in medic.arms)
+            for (var i = 0; i < 3; i++) hand = Math.Max(hand, 0.22 - Vec.Far(Put(a.hand, 0, -0.07 * i, 0), head));
+        return (0.25 - Vec.Far(Put(medic.neck, 0, y, 0.3), head), 0.27 - Vec.Far(Put(him.neck, 0, y - 0.05, 0.26), Put(medic.neck, 0, y, 0)), hand);
+    }
     static readonly int[] headSeen = new int[4];
     static readonly Vec[] headWas = new Vec[4];
     static Vec Put(PaidLeave.Three.Object3D o, double x, double y, double z)
@@ -461,7 +471,7 @@ static partial class Sweep
             var (inside, onCot, squeezed) = (0.0, 0.0, 0.0);
             var (brim, brims, face, faces) = (-9.0, 0.0, -9.0, 0.0);
             var acts = new SortedSet<string>();
-            var jerk = 0.0;
+            var (jerk, tips, masks, hands) = (0.0, 0.0, 0.0, 0.0);
             var (noses, nosed, over) = (-9.0, 0.0, new SortedSet<string>());
             var ran = !late;
             var shot = 0;
@@ -490,8 +500,12 @@ static partial class Sweep
                     {
                         var at2 = Noses(k.App.Views.Medics[i].Bones, k.App.Views.driver.Bones);
                         noses = Math.Max(noses, at2);
+                        var (tip, mask, hand) = Close(k.App.Views.Medics[i].Bones, k.App.Views.driver.Bones);
+                        if (tip > 0) tips += 1.0 / 30;
+                        if (mask > 0) masks += 1.0 / 30;
+                        if (hand > 0) hands += 1.0 / 30;
                         var hd = Put(k.App.Views.Medics[i].Bones.neck, 0, PaidLeave.People.Rig.HeadY, 0);
-                        if (n - headSeen[i] == 1 && m.act == "lift") jerk = Math.Max(jerk, Vec.Far(hd, headWas[i]));
+                        if (n - headSeen[i] == 1 && m.act == "lift" && Environment.GetEnvironmentVariable("SHOTS") == null) jerk = Math.Max(jerk, Vec.Far(hd, headWas[i]));
                         (headSeen[i], headWas[i]) = (n, hd);
                         if (at2 > 0) { nosed += 1.0 / 30; over.Add($"{m.act}{i}:{at2:0.00}"); }
                         if (late && m.act is "strap" or "lift" or "drip" && n % 12 == 0) Picture(k, $"{m.act}{i}-{call}-{seed}-{n:0000}", (d.pos.x + 1.9, 1.7, d.pos.z + (call == "donut-heist" ? -1.9 : 1.9)), (d.pos.x, 0.8, d.pos.z), 5);
@@ -527,6 +541,7 @@ static partial class Sweep
             k.Want(inside < 0.15, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medics as drawn keep out of each other ({worst:0.00} m deep at the worst, at {when:0} s; {inside:0.0} s in each other; cuffed {cuffed}, treated {treated}, side by side {together})");
             k.Want(brims < 0.1, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: the brim of his cap keeps off the medic's head ({brim:0.00} m in it at the worst, {brims:0.0} s)");
             k.Want(faces < 0.1, $"{call} {seed}: the medic's face keeps out of his cuffed hands ({face:0.00} m in them at the worst, {faces:0.0} s; {string.Join(" ", acts)})");
+            k.Want(tips < 0.15 && masks < 0.15 && hands < 0.15, $"{call} {seed}: the medic's nose, the oxygen mask and the medic's fingers are in nobody's face ({tips:0.0} s, {masks:0.0} s, {hands:0.0} s)");
             k.Want(jerk < 0.25, $"{call} {seed}: nor do they jerk out of its way while lifting ({jerk:0.00} m from one picture to the next)");
             k.Want(nosed < 0.1, $"{call} {seed}: no medic has their head in the patient's, on the ground, lifting or at the stretcher ({noses:0.00} m at the worst, {nosed:0.0} s; {string.Join(" ", over.Take(6))})");
             k.Want(squeezed < 0.2, $"{call} {seed}{(late ? $", running in from {(fx == 99 ? "his feet" : $"{fx}")} {fz}" : "")}: Unit 14 and the medic work on him from two sides ({squeezed:0.0} s squeezed in on one)");
