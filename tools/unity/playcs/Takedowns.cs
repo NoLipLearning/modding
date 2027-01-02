@@ -127,10 +127,20 @@ static partial class Program
                 t.play.TestInput = i => (i.yaw, i.pitch, i.interact) = (0, -0.35, t.w.t > 1.5);
                 Scuffle.On = false;
                 t.before = () => { if (t.w.t < 1.5) Put(t.w, state, 0.9, state == "hands_up"); };
-                var k = 0;
+                var (k, seen, ahead, apart) = (0, 0, 0, 0.0);
                 for (var n = 0; n < 60 * 5; n++)
                 {
                     t.Frame();
+                    if (t.w.driver.state != "cuffed" && t.w.officer.cuffProg > 0.35)
+                    {
+                        // While the cuffs go on his hands are behind him, and not on his knees.
+                        seen++;
+                        var b = t.views.driver.Bones;
+                        var back = new Matrix4().Copy(b.hips.matrixWorld).Invert();
+                        var (l, r) = (b.arms[0].hand.GetWorldPosition(new Vector3()).ApplyMatrix4(back), b.arms[1].hand.GetWorldPosition(new Vector3()).ApplyMatrix4(back));
+                        if (l.z > 0 || r.z > 0) ahead++;
+                        apart = Math.Max(apart, l.DistanceTo(r));
+                    }
                     if (t.w.t > 1.5 && n % 15 == 0 && k < 9)
                     {
                         t.Shot($"cuff-{state}-{k}-eye");
@@ -138,6 +148,7 @@ static partial class Program
                         k++;
                     }
                 }
+                Say(seen > 20 && ahead == 0, $"cuffs on, {state}: a hand in front of him in {ahead} of {seen} pictures, {apart * 100:0} cm apart at most");
                 t.play.Stop();
                 Scuffle.On = true;
             }
