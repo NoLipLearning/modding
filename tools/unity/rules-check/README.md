@@ -50,6 +50,9 @@
 - `Sim/Backup.cs`: `TimeLeft`, the seconds dispatch names are the ones really left (Unit 14 and Medic 7; only recorded wordings), and calling for backup drops the call's own "Unit 14 ... minutes" line (`PLANNED`, `ForgetPlanned` in Floor.cs).
 - `Sim/Dialogue/Floor.cs`: a radio line about Unit 14 on its way is dropped once Unit 14 is there.
 - `Sim/CoverStory.cs`, `Director/Spin.cs`: "nothing happened" only when nobody was hurt and nobody fired.
+- `Sim/Combo.cs`, `Sim/HandsUp.cs` (new, C# only, off with `--old-cuffs`; this check leaves them off): punches come as jab, straight right and haymaker (asked in `Fists.cs`, fields in `Plumbing/Sim.Types.cs`); people choose whether and how to put their hands up (asked in `Driver/Ai.cs`, `Commands.cs`, `Civilians/Ai.cs`, `Menu.cs`, `StreetStop.cs`, `Crowd.cs`, `Recorder.cs`, `OthersActing.cs`).
+- `Sim/Scuffle.cs`, `Sim/Interactions.cs`: a takedown is a struggle that can be lost (off with `--old-cuffs`).
+- `Shared/Stage.cs`, `Shared/ContentSchemas.cs`, `Sim/Stage.cs`: the arms `oneUp` and `bothUp` in a scene (the same in TypeScript).
 
 Add a line here with every other change.
 

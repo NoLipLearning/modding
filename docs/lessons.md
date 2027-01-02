@@ -560,3 +560,9 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   that. Nothing new to show? Render the last one again (`lastPost` in Core/PlayPicture.cs).
 - **A call that can now happen at another hour brings its old hour's words along** (Jan 2): "I don't know. Late." at two in the afternoon. Whoever widens `when` or the hours of a
   call reads its lines for the night first; `ONLY=daytime ALONE=reported` lists those a traffic stop can still say by day.
+- **Nobody tells a game that the computer slept** (Jan 2, Eric's report 712): Unity stops every speaker when the sound device changes, and our mixer, which every spoken line
+  waits for, stood still with it. `Speaking.cs` keeps it going, `Slept.cs` notices the sleep by the clock on the wall. Check: `ONLY=woken ALONE=reported`.
+- **A report is on the disk before it goes out** (Jan 2): the server refused Eric's seventh in ten minutes and his words were gone. `Net/Outbox.cs`; check: `tools/unity/doors/check.mjs`.
+  And a low battery looks like lag: reports now carry the battery, the time of a picture and our own share of it, so read those before looking for a slow piece of code.
+- **Something that has to be somewhere on time may not be eased there** (Jan 2): a punch was drawn 0.15 s after it landed, because three things smooth an arm one after the other: the pose's spring (`Life`), keeping
+  arms out of bodies (`ArmClear`), and `NoPop`. Each had to be told that this is a blow. Photograph the picture of the hit, not the pose.

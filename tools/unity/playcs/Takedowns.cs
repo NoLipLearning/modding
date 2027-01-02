@@ -310,6 +310,22 @@ static partial class Program
                 Say(up == all && gun == all && (kind == "calm" ? no == 0 : no == all) && how.Count >= 4, $"bystanders who are \"{kind}\": {no} of {all} refuse at first, {up} give in, {gun} put them up at once with a gun on them ({string.Join(", ", how.Select(x => $"{x.Value} {x.Key}"))})");
             }
         }
+        if (Do("films"))
+            // The scenes for the films from Unity (StagedHands.cs) still show what they are for.
+            foreach (var name in StagedHands.Names)
+            {
+                var t = new Desk3(book, content, Staged.Call, null, new WorldOpts { seed = 12, driverMode = "random", twists = "none", handsOn = true });
+                Staged.Begin(t.play, "hands:" + name);
+                for (var n = 0; n < 60 * 9; n++) { t.Frame(); if (n % 36 == 0 && t.w.t > 1.8) t.Shot($"film-{name}-{n:000}"); }
+                bool Seen(string type, Func<SimEvent, bool> ok) => t.w.events.Exists(e => e.type == type && ok(e));
+                var good = name switch
+                {
+                    "tackle" => Seen("takedown", e => e.ok == true), "slip" => Seen("takedown", e => e.ok != true), "punches" => Seen("punch", e => e.hit is true && e.kind as string == "haymaker"),
+                    "off" => t.w.walkers[t.w.walkers.Count - 1].stop == null, "kneel" => t.w.driver.state == "cuffed", _ => t.w.driver.state == "hands_up",
+                };
+                Say(good, $"film of {name}: he is {t.w.driver.state} at the end");
+                t.play.Stop();
+            }
         if (Do("punches"))
         {
             var (kinds, falls, lands) = (new Dictionary<string, int>(), new Dictionary<string, int>(), new Dictionary<string, int>());
