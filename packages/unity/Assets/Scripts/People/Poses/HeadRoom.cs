@@ -164,7 +164,7 @@ namespace PaidLeave.People
         readonly Dictionary<Bones, Kept> all = new Dictionary<Bones, Kept>();
 
         /// How fast he gives way (rad/s, m/s), and how fast he comes back after it.
-        const double UP_RATE = 7, OFF_RATE = 3.6, DOWN_RATE = 1.2, BACK_RATE = 0.5;
+        const double UP_RATE = 6, OFF_RATE = 3.6, DOWN_RATE = 1.2, BACK_RATE = 0.5;
 
         static double _x, _z;
         static void Put(Bones b, double lean, double x, double z)

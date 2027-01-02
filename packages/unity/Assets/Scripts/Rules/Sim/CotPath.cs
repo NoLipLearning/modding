@@ -487,7 +487,8 @@ namespace PaidLeave.Sim
                         if (di == 0 && dj == 0) continue;
                         var ahead = V8.Cos(V8.Atan2(di, dj) - s.yaw);
                         // Straight on is easy, backwards is slower, and sideways is awkward.
-                        var hard = ahead > 0.9 ? 1 : ahead > 0.6 ? 1.3 : ahead < -0.9 ? 1.8 : 2.6;
+                        // (More than it is worth to turn round first: they pulled him 24 m down an open road, walking backwards.)
+                        var hard = ahead > 0.9 ? 1 : ahead > 0.6 ? 1.4 : ahead < -0.9 ? 2.8 : 3.4;
                         Go(i + di, j + dj, h, V8.Hypot(di, dj) * CELL * hard);
                     }
                 }

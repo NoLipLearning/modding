@@ -161,6 +161,8 @@ namespace PaidLeave.Sim
             var who = m.Groups[1].Value;
             var due = who == BACKUP_NAME ? w.backup?.dueAt : w.ems?.dueAt;
             if (due == null) return text;
+            // (As good as there: "about 5 seconds out", and it was there in one.)
+            if (who == BACKUP_NAME && due.Value - w.t < 2.5) return "Unit 12, Unit 14 is on scene with you.";
             var left = Math.Max(5, Js.Round((due.Value - w.t) / 5) * 5);
             return who == BACKUP_NAME && left >= 20 ? text : $"Copy, Unit 12. {who} is still en route, about {Js.Str(left)} seconds out.";
         }

@@ -482,6 +482,16 @@ namespace PaidLeave.Sim
                     ["elR"] = -0.3,
                 }
             ),
+            // Walking the line: arms out like somebody on a wire.
+            ["balance"] = Pose(
+                new Table<double?> {
+                    ["shLz"] = 1.4,
+                    ["elL"] = -0.12,
+                    ["shRz"] = -1.4,
+                    ["elR"] = -0.12,
+                    ["headX"] = 0.3,
+                }
+            ),
             ["cuffedStand"] = Pose(
                 new Table<double?> {
                     ["shLx"] = 0.85,

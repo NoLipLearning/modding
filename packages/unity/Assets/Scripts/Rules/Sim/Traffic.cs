@@ -865,6 +865,7 @@ namespace PaidLeave.Sim
             var waits = world.level.waits ?? new List<LevelWaits>();
             foreach (var (wi, w) in world.walkers.Entries())
             {
+                if (w.stop != null && !CarHit.Reeling(world, Raycast.WalkerId(wi))) StreetWork.Step(world, w, wi);
                 if (w.down == true)
                 {
                     w.react = null;
