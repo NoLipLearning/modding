@@ -83,6 +83,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 In native C# the two store aisles extend away from the drinks cases. Four more shelves line the back wall and two more coolers stand beside the first. The new fixtures block movement, sight and shots using the existing furniture rules. The original site markers stay put. Use the same build on both co-op seats.
 
 Stock rests on the boards, the checkout faces the clerk and the outdoor litter pass skips the store footprint. Exterior placements still consume the original sequence of random draws. The original report clip was unavailable, so the particular orange object still needs a visual check in Unity.
+## Patrol handling (#715)
+
+Live player-driven patrol cars take a slower steering set, limit hard cornering at speed and slide on the handbrake. Steer into the slide for a quicker recovery. AI, crew vehicles, non-police cars and impact logic retain their own handling. Updated native rules require matching builds in co-op. Needs Unity check.
 
 ## Bug reports and their films
 
