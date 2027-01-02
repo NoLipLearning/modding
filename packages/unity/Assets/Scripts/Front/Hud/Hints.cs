@@ -134,6 +134,8 @@ namespace PaidLeave.Front
         int? world;
         bool wasLight = true, wasNotes, wasCrouch, wasLights;
         public Hints(IHintStore store) => this.store = store;
+        /// Once he knows it, it isn't counted on: the whole save was written anew in every single picture while the player ran.
+        void Used(string id) { if (store.Uses(id) < HintUses) store.Use(id); }
 
         /// Once a picture; `dt` in real seconds. `notesOpen`: the notebook; `busy`: something else owns the screen (a wheel, the pause,
         /// the ride-along, a dark camera). The hint to draw, or null.
@@ -147,17 +149,17 @@ namespace PaidLeave.Front
             }
             // Counts what the player does, even with hints off, so they go away by themselves.
             foreach (var (id, n) in w.Done)
-                for (var i = done[id]; i < n; i++) store.Use(id);
+                for (var i = done[id]; i < n; i++) Used(id);
             done = w.Done;
-            if (w.Light && !wasLight) store.Use("light");
+            if (w.Light && !wasLight) Used("light");
             wasLight = w.Light;
-            if (notesOpen && !wasNotes) store.Use("notes");
+            if (notesOpen && !wasNotes) Used("notes");
             wasNotes = notesOpen;
-            if (w.Crouch && !wasCrouch) store.Use("crouch");
+            if (w.Crouch && !wasCrouch) Used("crouch");
             wasCrouch = w.Crouch;
-            if (w.Lights && !wasLights) store.Use("lights");
+            if (w.Lights && !wasLights) Used("lights");
             wasLights = w.Lights;
-            if (w.Pace > 5) store.Use("sprint");
+            if (w.Pace > 5) Used("sprint");
 
             if (!store.Enabled || busy)
             {
