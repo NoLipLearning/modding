@@ -9,7 +9,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;Desk.cs;Watch.cs;Whole.cs;Painted.cs;Lan.cs;Orbit.cs;Sweep.cs;Flickers.cs;Cuffs.cs;Scuffles.cs;Patients.cs;Memory.cs;Mayhem.cs;Depth.cs;OwnArms.cs;Shots.cs;Wrists.cs;Hands.cs;Crash.cs;Crowds.cs;Marches.cs;MarchShots.cs;Reported.cs;Replays.cs;Daytime.cs;LeftOut.cs;Smooth.cs;Woken.cs;Guns.cs;Spray.cs;Street.cs;Medics.cs;Takedowns.cs" />
+    <Compile Include="Program.cs;Desk.cs;Watch.cs;Whole.cs;Painted.cs;Lan.cs;Orbit.cs;Sweep.cs;Flickers.cs;Cuffs.cs;Scuffles.cs;Patients.cs;Memory.cs;Mayhem.cs;Depth.cs;OwnArms.cs;Shots.cs;Wrists.cs;Hands.cs;Crash.cs;Crowds.cs;Marches.cs;MarchShots.cs;Reported.cs;Replays.cs;Daytime.cs;LeftOut.cs;Smooth.cs;Woken.cs;Guns.cs;Spray.cs;Street.cs;Medics.cs;Films.cs;Takedowns.cs" />
     <!-- The whole game but for what needs Unity, and the rules on their own, as Unity builds them. -->
     <ProjectReference Include="../views/views.csproj" />
     <ProjectReference Include="../rules-check/Rules.csproj" />

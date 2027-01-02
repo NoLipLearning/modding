@@ -47,7 +47,7 @@ namespace PaidLeave.Sim
         {
             ["bar-fight"] = ("Regular", 22),
             ["case-karaoke-night"] = ("Singer", 18),
-            ["drunk-disorderly"] = ("Regular", 14),
+            ["drunk-disorderly"] = ("Drinker", 14),
             ["bank-heist"] = ("Onlooker", 26),
             ["donut-heist"] = ("Customer", 14),
             ["free-refill"] = ("Customer", 12),
