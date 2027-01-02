@@ -9,7 +9,8 @@ namespace PaidLeave.Core
     /// Nobody vanishes or turns up in the middle of a call, and the rules only ever see the number that was settled before it began.
     public sealed class CrowdRoom
     {
-        const string Name = "ci-crowd-room";
+        /// The 2: what the slower builds before Jan 2 had settled on doesn't count any more.
+        const string Name = "ci-crowd-room-2";
         public const double Least = 0.25, First = 0.5;
         /// A picture longer than this (ms) on average is too slow: below some 56 a second. Unless hardly any of it is work: then the screen is slow.
         const double Slow = 17.8, Busy = 8;

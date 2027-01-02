@@ -72,6 +72,9 @@ namespace PaidLeave.Sim
         public double tried;
         /// <summary>Ticks between two people on the ground with no way out.</summary>
         public double wedged;
+        /// <summary>What they run from was a shot: they don't come back to where they stood. And the middle of where they stand since (m: `NOOK` round it).</summary>
+        public bool shot;
+        public XZ nook;
         /// <summary>No second stumble before this.</summary>
         public double sure;
     }
@@ -298,6 +301,7 @@ namespace PaidLeave.Sim
                 m.then = roll < scared ? (kind == "shot" && rng.Next() < 0.18 ? "duck" : "flee") : "flinch";
                 m.at = world.t + d / 16 + rng.Range(0.05, 0.4);
                 m.from = new XZ { x = x, z = z };
+                m.shot = kind == "shot" || m.shot && m.act == "flee";
                 m.speed = rng.Range(2.9, 4.4);
                 m.bend = 0;
                 m.stuck = 0;
@@ -728,9 +732,18 @@ namespace PaidLeave.Sim
                     Act(c, "look", t + rng.Range(3, 8));
                     return;
                 case "look":
+                    if (m.shot && m.mood == "gawk") Elsewhere(world, c, rng);
+                    m.shot = false;
                     Act(c, "home", t + 12);
                     return;
                 case "home":
+                    // Could not get there, and not in the road or before a door: another try.
+                    if (m.nook != null && Blocked(world, Of(world.opts)?.Find(p => p.id == m.plan), c.pos))
+                    {
+                        Elsewhere(world, c, rng);
+                        Act(c, "home", t + 6);
+                        return;
+                    }
                     // Could not get back: this will do.
                     m.home = new XZ { x = c.pos.x, z = c.pos.z };
                     break;
@@ -743,6 +756,65 @@ namespace PaidLeave.Sim
             if (m.mood == "gawk" && Idles(world, c, rng, fallen != null)) return;
             var films = c.behavior == "film" || fallen != null && rng.Next() < 0.25;
             Act(c, films ? "film" : m.mood == "protest" && rng.Next() < 0.7 ? "chant" : "stand", t + rng.Range(2, 6));
+        }
+
+        const double NOOK = 2.2;
+        /// <summary>
+        /// After a shot nobody stands where they stood. Two in five stay about where they ran to; the others come part of the way back, a few steps
+        /// further off than before, and best of all to where a car or the corner of a house is between them and it.
+        /// </summary>
+        static void Elsewhere(World world, Civilian c, Rng rng)
+        {
+            var m = c.mob;
+            var plan = Of(world.opts)?.Find(p => p.id == m.plan);
+            double bx = c.pos.x - m.from.x, bz = c.pos.z - m.from.z, here = Math.Sqrt(bx * bx + bz * bz);
+            var was = V8.Hypot(m.home.x - m.from.x, m.home.z - m.from.z);
+            var stays = rng.Next() < 0.4;
+            var geo = SharedInterior.LevelGeometry(world.level);
+            XZ best = null;
+            var score = -1e9;
+            for (var k = 0; k < 18; k++)
+            {
+                double x, z;
+                if (stays || here < was + 2)
+                {
+                    // Round about here. The first try is right here.
+                    double a = rng.Range(0, Math.PI * 2), r = k == 0 ? 0 : rng.Range(0.5, 4 + k * 0.4);
+                    (x, z) = (c.pos.x + V8.Sin(a) * r, c.pos.z + V8.Cos(a) * r);
+                }
+                else
+                {
+                    double a = V8.Atan2(bx, bz) + rng.Range(-0.6, 0.6), r = rng.Range(was + 2, Math.Max(was + 4, here));
+                    (x, z) = (m.from.x + V8.Sin(a) * r, m.from.z + V8.Cos(a) * r);
+                }
+                var at = new Vec3 { x = x, y = 0, z = z };
+                if (!Nav.Walkable(world.level, c.pos, at) || Blocked(world, plan, at) || Gather.Tight(world.level, at)) continue;
+                // Not on the spot of anybody who stands, lies or is on their way there.
+                var free = Near(m.home, at, 2.5) ? 0 : 1;
+                foreach (var o in floor.all)
+                    if (o != c && (Near(o.pos, at, APART) || o.mob != null && Near(o.mob.home, at, APART))) { free = -1; break; }
+                if (free < 0) continue;
+                var good = free * 3 - 0.08 * V8.Hypot(x - c.pos.x, z - c.pos.z);
+                // Something to hide behind, that they can look past.
+                var corner = 0.0;
+                foreach (var car in world.cars)
+                {
+                    double cx = car.pos.x - m.from.x, cz = car.pos.z - m.from.z, l = Math.Max(0.1, Math.Sqrt(cx * cx + cz * cz));
+                    double on = ((x - car.pos.x) * cx + (z - car.pos.z) * cz) / l, side = Math.Abs((x - car.pos.x) * cz - (z - car.pos.z) * cx) / l;
+                    if (on > 1 && on < 5 && side < 2) { good += 2; break; }
+                }
+                foreach (var s in ColliderGrid.SolidsNearPoint(geo.solids, x, z, 2.2))
+                    if (x > s.minX - 2.2 && x < s.maxX + 2.2 && z > s.minZ - 2.2 && z < s.maxZ + 2.2)
+                    {
+                        // Right up against it whoever falls next falls into it.
+                        if (x > s.minX - 1.2 && x < s.maxX + 1.2 && z > s.minZ - 1.2 && z < s.maxZ + 1.2) { corner = -1.5; break; }
+                        corner = 1.5;
+                    }
+                good += corner;
+                if (good > score) (score, best) = (good, new XZ { x = x, z = z });
+            }
+            if (best == null) return;
+            (m.home, m.nook) = (best, new XZ { x = best.x, z = best.z });
         }
 
         /// <summary>Onlookers don't just stand there: a word with whoever is next to them, or a few steps for a better view.</summary>
@@ -772,7 +844,7 @@ namespace PaidLeave.Sim
             var at = new Vec3 { x = m.home.x + V8.Sin(a) * r, y = 0, z = m.home.z + V8.Cos(a) * r };
             var plan = Of(world.opts)?.Find(p => p.id == m.plan);
             // Never out of their own corner: where nobody may stand at the start, nobody goes later.
-            if (plan == null || !Near(plan.at, at, plan.r) || Blocked(world, plan, at) || Gather.Tight(world.level, at) || !Nav.Walkable(world.level, c.pos, at)) return false;
+            if (plan == null || !Near(m.nook ?? plan.at, at, m.nook != null ? NOOK : plan.r) || Blocked(world, plan, at) || Gather.Tight(world.level, at) || !Nav.Walkable(world.level, c.pos, at)) return false;
             foreach (var o in floor.all) if (o != c && Near(o.pos, at, APART)) return false;
             m.home = new XZ { x = at.x, z = at.z };
             Act(c, "home", world.t + 6);
@@ -1057,9 +1129,9 @@ namespace PaidLeave.Sim
         {
             // They land where nobody lies yet: straight on, or to the side they can. No room at all: they keep their feet.
             // Never toward a wall or a window: to somebody who falls, glass is nothing.
-            bool Wall(double ax, double az)
+            bool Wall(double ax, double az, double off = 0.45)
             {
-                foreach (var b in StopCar.GeometryNow(world).solids) if (ax > b.minX - 0.45 && ax < b.maxX + 0.45 && az > b.minZ - 0.45 && az < b.maxZ + 0.45) return true;
+                foreach (var b in StopCar.GeometryNow(world).solids) if (ax > b.minX - off && ax < b.maxX + off && az > b.minZ - off && az < b.maxZ + off) return true;
                 for (var i = 0; i < (world.level.doors?.Count ?? 0); i++)
                 {
                     var door = world.level.doors[i];
@@ -1071,7 +1143,7 @@ namespace PaidLeave.Sim
                 return false;
             }
             // Right beside one they only stumble: whichever way they go down, their head would go through.
-            if (Wall(c.pos.x, c.pos.z)) return;
+            if (Wall(c.pos.x, c.pos.z, 0.75)) return;
             var found = false;
             // No room to fly: then a shorter fall.
             for (var room = 3.0; !found && room > 1.9; room -= 1) foreach (var turn in LANDS)

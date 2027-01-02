@@ -15,7 +15,7 @@ using Sim = PaidLeave.Sim;
 /// ALONE=calls:0/4    every fourth call and Real Call, from the first: played to its end by the chaos bot, its review read, its video watched to the end
 /// ALONE=calls:bar-fight   that one
 /// ALONE=buttons      every button, list and slider of every screen
-/// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
+/// ALONE=modes        (or one of modes:keys, pause, rideBtn, spikeBtn, swarmBtn, shiftBtn, roam, crowd, horde) shifts of every kind, the horde to its end, pause, restart and quit, every key in a call, saves after a restart
 /// ALONE=pages        a picture of each menu page and of the horde's first wave, in the folder SHOTS names (Whole.cs)
 /// ALONE=room         co-op from the menus: this game hosts, a friend joins, drops out and comes back; a call with its review and video, a shift; leaving, a closed room and a cut line in the middle of a call
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
@@ -637,6 +637,26 @@ static partial class Sweep
             k.Turn(3, null);
             End(what, most);
             Leave();
+        }
+        // Big crowds as a player gets them: from the menu, with the settings as they come (films and timings start their calls another way).
+        if (On("crowd"))
+        {
+            var was = (Sim.Gather.On, Sim.Gather.Share, app.Menus.Settings.Mission);
+            (Sim.Gather.On, Sim.Gather.Share) = (true, 0.5);
+            int Crowd() => app.Play.World?.civilians.Count(c => c.mob != null) ?? 0;
+            k.Want(app.Menus.Settings.Driver == new PaidLeave.Front.Settings().Driver, "the settings are as they come");
+            app.Menus.Settings.Mission = "bar-fight";
+            Press("startBtn");
+            k.Want(Mode() == "play" && app.Play.World.incident.id == "bar-fight" && Crowd() > 5, $"a bar fight from the menu has its onlookers ({Crowd()})");
+            Leave();
+            app.Menus.Settings.Mission = was.Mission;
+            Press("shiftBtn");
+            Bot(true);
+            Until(() => Mode() != "play" || Crowd() > 0, 900);
+            Bot(false);
+            k.Want(Mode() == "play" && Crowd() > 5, $"and so has a call in a shift from the menu ({app.Play.World?.incident.id}, {Crowd()})");
+            Leave();
+            (Sim.Gather.On, Sim.Gather.Share) = (was.On, was.Share);
         }
         if (On("roam"))
         {

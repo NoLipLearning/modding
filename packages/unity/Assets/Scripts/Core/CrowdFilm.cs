@@ -1,3 +1,4 @@
+using System.Linq;
 using PaidLeave.Sim;
 using Vec3 = PaidLeave.Sim.Vec3;
 using Json = PaidLeave.Front.Json;
@@ -39,7 +40,18 @@ namespace PaidLeave.Core
             double x = most.look.x - most.at.x, z = most.look.z - most.at.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
             (x, z) = (x / far, z / far);
             var y = SharedTerrain.HeightAt(w.level, most.at.x, most.at.z);
-            play.Outside = f => (new Vec3 { x = most.at.x + x * 8 + z * 3.5, y = y + 2.7, z = most.at.z + z * 8 - x * 3.5 }, new Vec3 { x = most.at.x, y = y + 0.9, z = most.at.z }, 52);
+            // In the open and with nothing in between: from the other side, nearer, or from wherever there is a clear view.
+            var at = new Vec3 { x = most.at.x, y = y + 0.9, z = most.at.z };
+            Vec3 from = null;
+            for (var k = 0; k < 48 && from == null; k++)
+            {
+                double back = 8 - k % 3 * 1.5, side = (k / 3 % 2 == 0 ? 3.5 : -3.5), turn = k / 6 * System.Math.PI / 4, s = System.Math.Sin(turn), c = System.Math.Cos(turn);
+                double ax = x * back + z * side, az = z * back - x * side;
+                var p = new Vec3 { x = at.x + ax * c + az * s, y = y + 2.7, z = at.z + az * c - ax * s };
+                if (SharedInterior.RoomAt(w.level, p.x, p.z) == null && !Gather.Tight(w.level, p) && !Raycast.WallBetween(w, at, p)) from = p;
+            }
+            from ??= new Vec3 { x = at.x + x * 8 + z * 3.5, y = y + 2.7, z = at.z + z * 8 - x * 3.5 };
+            play.Outside = f => (from, at, 52);
             var yaw = w.officer.yaw;
             play.TestInput = i =>
             {
@@ -82,6 +94,8 @@ namespace PaidLeave.Core
             // With an autopilot nothing happens by itself.
             play.Autopilot = null;
             var call = play.Shift.call;
+            // A call that never comes in a shift (a traffic stop doesn't, by itself).
+            if (call == null) return;
             MobPlan most = null;
             foreach (var p in Who(call)) if (most == null || p.n > most.n) most = p;
             if (most == null) return;
@@ -105,6 +119,30 @@ namespace PaidLeave.Core
         {
             // Main Street, the sidewalk before the shops.
             play.Outside = f => (new Vec3 { x = 0, y = 5, z = -72 }, new Vec3 { x = 0, y = 0, z = -40 }, 62);
+        }
+
+        /// `look:street:walk`: an ordinary shift on foot, round the sidewalk where most people are out. The radio isn't answered.
+        public static void Walk(Play play)
+        {
+            var w = play.World;
+            var most = w.walkers.GroupBy(x => x.walk).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, System.StringComparer.Ordinal).First().Key;
+            var way = BrainLife.WalksOf(w.level).Find(x => x.id == most).points;
+            (w.officer.seated, w.officer.pos) = (null, new Vec3 { x = way[0].x, y = SharedTerrain.HeightAt(w.level, way[0].x, way[0].z), z = way[0].z });
+            var (next, step, was, still) = (1, 1, new Vec3(w.officer.pos), 0.0);
+            play.TestInput = i =>
+            {
+                var o = play.World.officer;
+                double dx = way[next].x - o.pos.x, dz = way[next].z - o.pos.z;
+                // Something stands in the way: back the way it came.
+                if (play.World.t - still > 2)
+                {
+                    if (System.Math.Abs(o.pos.x - was.x) + System.Math.Abs(o.pos.z - was.z) < 0.5) (step, next) = (-step, (next - step + way.Count) % way.Count);
+                    (still, was) = (play.World.t, new Vec3(o.pos));
+                }
+                else if (dx * dx + dz * dz < 2) next = (next + step + way.Count) % way.Count;
+                i.yaw = o.yaw + SharedMath.WrapAngle(System.Math.Atan2(-dx, -dz) - o.yaw) * 0.12;
+                i.move = new XZ { x = 0, z = 1 };
+            };
         }
 
         public static void Begin(Play play, bool side = false)

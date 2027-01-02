@@ -129,10 +129,16 @@ namespace PaidLeave.Core
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
             Sim.Smash.On = !args.Contains("--old-crashes");
-            // More people in the streets and round the calls (Rules/Sim/Gather.cs) with --crowds or --crowd-room. Off until they run at
-            // 60 pictures a second on Eric's PC (Jan 1: a quarter of them cost 11 to 27 pictures a second there).
+            // More people in the streets and round the calls (Rules/Sim/Gather.cs). The native build has them: at half, most seconds of the gas
+            // pump and the crossing hold 60 pictures on Eric's PC (Jan 2). The ordinary build is too slow for them, there only with --crowds or
+            // --crowd-room. --small-crowds: as before, in any build.
             // A film has all of them, a game as many as the computer can hold (CrowdRoom.cs). --crowd-room=0.5: always half.
-            Sim.Gather.On = !args.Contains("--small-crowds") && (args.Contains("--crowds") || Arg("--crowd-room") != null);
+#if ENABLE_IL2CPP
+            const bool many = true;
+#else
+            const bool many = false;
+#endif
+            Sim.Gather.On = !args.Contains("--small-crowds") && (many || args.Contains("--crowds") || Arg("--crowd-room") != null);
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
             // A film of a staged scene says how deep anybody is in anything (Sunk.cs): in the log, and in sunk.txt beside the pictures.

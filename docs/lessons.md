@@ -531,3 +531,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   infinite, and the knees of somebody lying there were no number any more. Jumps (dt below 0 or over 0.2) go straight to the goal.
 - **Faces of people lying dead were painted again in every picture** (Jan 2): only their blood still crept, by a millionth of a dot, and each
   time 9,000 to 15,000 numbers were copied and painted. "Is it due?" isn't enough; ask "does it come out different?" too (`Same` in Core/SceneList.cs).
+- **Films and timings start a call another way than a player does.** They pass "random" for the driver, the menu passes the setting ("as it happened"), so for a day nobody who played from the menu would have seen a big crowd. A feature that is switched on by default gets a check that presses the real button (`ALONE=modes:crowd node tools/unity/playcs/whole.mjs`).
+- **Whoever repeats a list with numbers in it must keep what the numbers stand for.** A held person was drawn from last picture's list after one of their paints had been let go of: an error in Unity and a lost picture. `ALONE=speed` now fails when anything is drawn that was let go of.

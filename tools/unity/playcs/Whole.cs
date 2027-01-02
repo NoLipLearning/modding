@@ -643,6 +643,7 @@ static partial class Program
             {
                 app.Alone(call, 12);
                 kept.by.Clear();
+                kept.missing = 0;
                 // BOT=1: the chaos bot plays it, and shoots at drones, so that something happens. SKIP=70: so many seconds go by first.
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
                 if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
@@ -695,6 +696,7 @@ static partial class Program
                 foreach (var (who, n) in kept.by.OrderByDescending(x => x.Value.loose).Take(6).Concat(kept.by.OrderByDescending(x => x.Value.corners).Take(5))) Console.WriteLine($"       {who}: {n.loose / pics:0.0} loose, {n.corners / pics:0} corners sent a picture");
                 Console.WriteLine($"     {call}: {sum / n2:0.00} ms a picture, worst {worst:0}, {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2:0} KB of new memory each, swept {GC.CollectionCount(0) - sweeps} times");
                 Console.WriteLine($"     {kept.all / kept.drawn} pieces drawn, {kept.triangles / kept.drawn / 1000} thousand triangles; {kept}");
+                Want(kept.missing == 0, $"{call}: {kept.missing} things drawn that were let go of");
                 // BODY=1: what somebody of the crowd is made of.
                 if (Environment.GetEnvironmentVariable("BODY") != null)
                     foreach (var h in new[] { 4, 12, 20, 25, 31, 37, 44, 50, 60 }.Where(k => k < app.Views.civilians.Count).Select(k => app.Views.civilians[k]))

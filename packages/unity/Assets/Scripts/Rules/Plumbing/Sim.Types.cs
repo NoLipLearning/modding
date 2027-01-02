@@ -1787,6 +1787,7 @@ namespace PaidLeave.Sim
             post = o.post;
             up = o.up;
             stop = o.stop;
+            band = o.band;
         }
         public object Copy() => new Walker(this);
         Vec3 ICivilianOrDriverOrWalker.pos { get => pos; set => pos = value; }

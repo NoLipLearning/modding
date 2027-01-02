@@ -493,19 +493,21 @@ namespace PaidLeave.Core
             // "look:bank-heist:close": the biggest group of them, from the front.
             var close = above && call.EndsWith(":close");
             if (close) call = call.Substring(0, call.Length - 6);
-            if (call == "street")
+            if (call is "street" or "street:walk")
             {
                 Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
                 Desk.Mode = "play";
                 untidy = true;
                 Sounds.Scene("world");
-                CrowdFilm.Street(Play);
+                if (call == "street") CrowdFilm.Street(Play); else CrowdFilm.Walk(Play);
                 return;
             }
             // "shift:bank-heist": that call in the middle of a shift, as it comes to a player, seen through the officer's own camera (CrowdFilm.cs).
             if (call.StartsWith("shift:") && Files.ShiftCalls.Exists(c => c.id == call.Substring(6)))
             {
-                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("early", true), ("only", call.Substring(6))));
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("only", call.Substring(6)),
+                    // At an hour when that call comes: the bar fight never does by day.
+                    ("early", true), ("time", Files.ShiftCalls.Find(c => c.id == call.Substring(6)).when is { Count: > 0 } when ? when[0] : null)));
                 Desk.Mode = "play";
                 untidy = true;
                 Sounds.Scene("world");
@@ -514,7 +516,7 @@ namespace PaidLeave.Core
             }
             // A name nobody knows would quietly play the first call there is.
             if (!horde && !march && Files.Book.Incident(call) == null)
-                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";
