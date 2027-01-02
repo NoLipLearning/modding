@@ -394,8 +394,8 @@ namespace PaidLeave.Core
 
         /// How often it is looked for, in pictures, and how much at most is thrown away in one: a whole town at once would hold it up.
         const int Often = 60, Most = 400;
-        bool more, tidied;
-        int full = 5000;
+        bool more;
+        int full = 5000, sweeps = -1;
         /// Lets go of every shape, paint and picture whose owner was disposed of or is gone for good, as soon as nothing that stands uses it.
         /// Shared and kept ones have an owner, so they stay.
         void Clear()
@@ -437,11 +437,14 @@ namespace PaidLeave.Core
             });
             more = left == 0;
             if (more) return;
-            // What nobody has any more is only found once the memory is tidied. That happens by itself, but not because of what the other side holds.
+            // What nobody has any more is only found once the memory is swept. In play that happens by itself every few seconds, and asking for it
+            // stops the picture (60 ms in the riot), so that is only done when it doesn't come and far too much is held.
             var held = shapes.Count + pictures.Count * 4;
-            if (held <= full) return;
-            if (tidied) (full, tidied) = (held * 3 / 2, false);
-            else { GC.Collect(); tidied = true; }
+            if (held <= full) { sweeps = -1; return; }
+            var now = GC.CollectionCount(GC.MaxGeneration);
+            if (sweeps < 0) sweeps = now;
+            else if (now > sweeps) (full, sweeps) = (held * 3 / 2, -1);
+            else if (held > full * 3) GC.Collect();
         }
 
         // ---- One thing ----
