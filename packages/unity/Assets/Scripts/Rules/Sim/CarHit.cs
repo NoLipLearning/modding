@@ -307,7 +307,7 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>Everyone who is stumbling is carried along, slower and slower. Walls and cars still stop them.</summary>
-        internal static void StepReels(World world)
+        public static void StepReels(World world)
         {
             if (world.reels == null) return;
             var up = new JsMap<string, OnFoot>(OnFoot(world).ConvertAll(p => (p.id, p)));

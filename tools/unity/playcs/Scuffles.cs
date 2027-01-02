@@ -98,6 +98,39 @@ static partial class Program
                 if (left.Count == 0 || left.Exists(l => l.Contains("knee off") || l.Contains("neck") && l.Contains("Get off"))) wrong++;
             }
             Say(calls > 20 && wrong == 0, $"{calls} calls with words of their own for it: {kept} lines fit somebody who stands, {wrong} calls where one doesn't");
+            // Dizzy after getting up, beside a post or a wall: he sways where there is room, he doesn't run on the spot against it.
+            {
+                var was = Smash.On;
+                Smash.On = Environment.GetEnvironmentVariable("OLD_CRASHES") == null;
+                var w = Made(1, "fight");
+                var c = w.driver;
+                var id = "suspect:0";
+                var (sways, stuck, steady) = (0, 0, 0);
+                foreach (var s in StopCar.GeometryNow(w).solids)
+                    for (var n = 0; n < 4; n++)
+                    {
+                        w.t += 1 / 30.0;
+                        w.reels = null;
+                        c.state = "standing";
+                        var (x, z) = (n < 2 ? (n == 0 ? s.minX - 0.32 : s.maxX + 0.32) : (s.minX + s.maxX) / 2, n < 2 ? (s.minZ + s.maxZ) / 2 : n == 2 ? s.minZ - 0.32 : s.maxZ + 0.32);
+                        c.pos = new Vec3 { x = x, y = SharedTerrain.HeightAt(w.level, x, z), z = z };
+                        if (StopCar.GeometryNow(w).solids.Exists(q => x > q.minX - 0.3 && x < q.maxX + 0.3 && z > q.minZ - 0.3 && z < q.maxZ + 0.3)) continue;
+                        if (!Woozy.Woozy_(w, id, true)) { steady++; continue; }
+                        sways++;
+                        var (r, t) = (w.reels[id], w.t);
+                        w.t = r.at;
+                        for (var k = 0; k < 30; k++)
+                        {
+                            var (px, pz, v) = (c.pos.x, c.pos.z, Math.Sqrt(r.vx * r.vx + r.vz * r.vz));
+                            var (dx, dz) = (r.vx / v, r.vz / v);
+                            CarHit.StepReels(w);
+                            if ((c.pos.x - px) * dx + (c.pos.z - pz) * dz < v / 30 * 0.5) { stuck++; break; }
+                        }
+                        w.t = t;
+                    }
+                Say(sways > 50 && stuck == 0, $"dizzy beside a post or a wall: {sways} sway, {stuck} of them against it, {steady} stay steady");
+                Smash.On = was;
+            }
             Scuffle.On = false;
             var off = 0;
             for (var seed = 1; seed <= 24; seed++)
