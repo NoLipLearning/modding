@@ -45,9 +45,14 @@ static partial class Sweep
         }
         Fall();
         k.Want(k.App.Gore.Pools.Count() == before, $"somebody who only trips leaves no blood ({k.App.Gore.Pools.Count() - before} pools)");
-        ShootAt(k, w, d.pos, 0.2);
-        for (var n = 0; n < 6 && k.App.Gore.Hits(k.App.Views.driver) == 0; n++) ShootAt(k, w, d.pos, 0.15 + n * 0.1);
-        if (d.hp > 0) Fall();
+        w = Begin(k, "traffic-stop", Seed);
+        d = w.driver;
+        Sim.DriverActions.StartExit(w);
+        k.Turn(3, null);
+        before = k.App.Gore.Pools.Count();
+        for (var n = 0; n < 6 && k.App.Gore.Hits(k.App.Views.driver) == 0; n++) { ShootAt(k, w, d.pos, 1.0); k.Turn(0.4, null); }
+        k.Want(k.App.Gore.Hits(k.App.Views.driver) > 0, $"a round hits him ({d.state})");
+        if (d.hp > 0 && d.ragdoll == null) Fall();
         k.Turn(5, null);
         k.Want(k.App.Gore.Pools.Count() > before, $"somebody with a hole in them does ({k.App.Gore.Pools.Count() - before} pools)");
     }

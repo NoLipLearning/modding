@@ -553,7 +553,7 @@ namespace PaidLeave.People
                     b.pending = null;
                     if (amount() <= 0) return;
                     // No wound, no blood: a trip, a net or a shove leaves the road clean. A car does break the skin.
-                    if (e.type == "fall" && before == null && b.hits.Count == 0 && e.by != "car") return;
+                    if (e.type == "fall" && before == null && b.hits.Count == 0 && e.by as string != "car") return;
                     var size = Math.Max(before?.size ?? 0, e.type == "down" ? e.dead == true ? 1.1 : 0.8 : 0.45);
                     var bleed = (e.type == "down" ? e.bleed : null) ?? before?.bleed ?? 1;
                     if (e.ragdoll == true) b.pending = (size, bleed);
