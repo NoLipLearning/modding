@@ -128,6 +128,12 @@ namespace PaidLeave.Front
                 then(true, $"{(r["issue"].Yes() ? $"Sent as report #{r["issue"].Say()}." : "Sent.")}{clipNote} Thank you!");
                 return;
             }
+            // Kept beside the saves, and sent again by itself (ReportDoor.cs).
+            if (r["kept"].Yes())
+            {
+                then(true, $"{r["reason"].Say()} Your report is saved on this computer and goes out by itself later.{clipNote}");
+                return;
+            }
             // No server to take it: copy it, so it can be pasted to the developers instead.
             ClipUi.CopyText($"{text}\n\n{Context().Write(1)}", copied =>
                 then(false, r["reason"].Say() + (copied ? " Your report is copied: paste it to us instead." : "")));

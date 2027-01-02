@@ -1,6 +1,7 @@
 // Bundles generated/game.js: the whole browser game, menus and co-op and all, for Unity (bridge/game.ts). And generated/coop.js:
 // only the calls and co-op, without a page (bridge/net.ts), which is what the co-op checks play.
 // And generated/side.js: what makes bodies ahead, in an engine beside the game's (bridge/sideWork.ts).
+import { SENTRY } from './address.mjs';
 import { cars, controls, display, town } from './swap.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -89,7 +90,7 @@ const number = rules(root, buildSync);
 const about = {
   build: `${sha} ${new Date().toISOString().slice(0, 10)}`,
   rules: number,
-  sentry: process.env.SENTRY_DSN ?? '',
+  sentry: SENTRY,
 };
 // The same for the C# that starts without a script (Core/ReportsUnity.cs).
 mkdirSync(resolve(here, '../generated'), { recursive: true });

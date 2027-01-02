@@ -12,7 +12,7 @@
   <ItemGroup>
     <Compile Include="$(S)/Front/**/*.cs" Exclude="$(S)/**/*Unity.cs" />
     <Compile Include="$(S)/Core/Doors.cs;$(S)/Core/FilmDoor.cs;$(S)/Core/ReportDoor.cs;$(S)/Store/Store.cs;$(S)/Planner/*.cs" />
-    <Compile Include="$(S)/Tape/Tapes.cs;$(S)/Tape/Moments.cs;$(S)/Net/Desk.cs;$(S)/Net/Posts.cs;$(S)/Net/Reports.cs" />
+    <Compile Include="$(S)/Tape/Tapes.cs;$(S)/Tape/Moments.cs;$(S)/Net/Desk.cs;$(S)/Net/Outbox.cs;$(S)/Net/Posts.cs;$(S)/Net/Reports.cs" />
     <Compile Include="$(S)/Online/Server.cs;$(S)/Replay/Pictures/Films.cs;$(S)/Replay/Pictures/Export.cs" />
   </ItemGroup>
   <ItemGroup>
