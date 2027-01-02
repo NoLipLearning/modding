@@ -7,7 +7,7 @@ namespace PaidLeave.Sim
 {
     /// <summary>
     /// The net launcher under the drone. A net flies where the camera points and opens in the air. Whoever it lands on
-    /// mostly runs on in it and has it off over their head a few seconds later. Now and then it takes them off their feet:
+    /// trips and can bring their partner down too. A direct catch means
     /// a loose fall, thrashing about under it, and the other one comes back to pull them out. Both at once wins it. Nets come back by flying close: every third pass loads one.
     /// </summary>
     public sealed partial class NetShot
@@ -31,14 +31,8 @@ namespace PaidLeave.Sim
         /// <summary>Seconds somebody needs to get out from under one alone.</summary>
         internal const double ALONE_S = 10;
 
-        /// <summary>How often it takes somebody down. The rest of the time they keep running.</summary>
-        internal const double FALLS = 0.25;
-
         /// <summary>The other one is this long gone before it sinks in, and comes back (seconds after the catch).</summary>
         internal static readonly double MISSED_S = FpvNetActs.TANGLE_S + 1.3;
-
-        /// <summary>Each drone past the first takes this much off the time they run on in one.</summary>
-        internal const double NET_HURRY = 0.15;
 
         internal const double SPEED = 21;
 
@@ -102,9 +96,6 @@ namespace PaidLeave.Sim
             world.events.Add(new SimEvent { t = world.t, type = "fpvNet", at = new Vec3(f.pos), left = f.ammo });
         }
 
-        /// <summary>With more drones after them they have less time to stand about in one.</summary>
-        internal static double Hurry(World world) => 1 - NET_HURRY * FpvRules.Wingmen(world);
-
         internal static void Caught(World world, Fpv f, double i)
         {
             var r = f.runners[(int)i];
@@ -126,15 +117,19 @@ namespace PaidLeave.Sim
                     si = i,
                 }
             );
-            // Somebody halfway up again goes back down under it.
-            if (r.mode == "fallen")
-            {
-                if (FpvRules.Who(world, i).state != "prone") FpvRules.Trip(world, i);
-            }
-            else if (Js.Truthy(other.net) || other.@out || FpvDice.Roll(f) < FALLS)
-                FpvRules.Mode(world, r, "tangle", ALONE_S);
-            else FpvRules.Mode(world, r, "netrun", (FpvNetActs.NETRUN_S + FpvDice.Roll(f)) * Hurry(world));
-            if (!FpvNetActs.RunsInNet(r.mode)) r.until = world.t + ALONE_S;
+            var caught = FpvRules.Who(world, i);
+            var mate = FpvRules.Who(world, 1 - i);
+            bool trip = caught.state != "prone";
+            bool together = trip && !other.@out && !Js.Truthy(other.net) && mate.state == "flee"
+                && other.mode != "fallen"
+                && NetContact.Reached(mate.pos.x - caught.pos.x, mate.pos.z - caught.pos.z,
+                    mate.pos.y - caught.pos.y, V8.Sin(caught.yaw), V8.Cos(caught.yaw))
+                && Raycast.LineOfSight(world, Raycast.Above(world, caught.pos, .48), Raycast.Above(world, mate.pos, .48));
+            if (trip) FpvRules.Trip(world, i);
+            else if (r.mode != "fallen") FpvRules.Mode(world, r, "fallen", ALONE_S);
+            r.until = world.t + ALONE_S;
+            // A collision is a fall, not a second catch, score or instant win.
+            if (together) FpvRules.Trip(world, 1 - i, "roll");
             FpvRules.Yell(world, i, "netted", true);
             if (Js.Truthy(other.net) || other.@out)
             {
@@ -254,6 +249,7 @@ namespace PaidLeave.Sim
             f.nets = f.nets.FindAll(
                 n =>
                 {
+                    var from = n.pos;
                     n.vel.y -= 5 * Types.DT;
                     n.pos = new Vec3 {
                         x = n.pos.x + n.vel.x * Types.DT,
@@ -269,7 +265,8 @@ namespace PaidLeave.Sim
                         var high = w.mode == "fallen" ? 0.4 : 1.4;
                         if (SharedMath.Dist2d(n.pos, d.pos) < r * 0.8 + 0.2
                             && n.pos.y > d.pos.y - 0.2
-                            && n.pos.y < d.pos.y + high + r * 0.6)
+                            && n.pos.y < d.pos.y + high + r * 0.6
+                            && Raycast.LineOfSight(world, from, Raycast.Above(world, d.pos, high * .65)))
                         {
                             Caught(world, f, i);
                             return false;

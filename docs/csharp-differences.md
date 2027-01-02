@@ -86,6 +86,9 @@ Stock rests on the boards, the checkout faces the clerk and the outdoor litter p
 ## Patrol handling (#715)
 
 Live player-driven patrol cars take a slower steering set, limit hard cornering at speed and slide on the handbrake. Steer into the slide for a quicker recovery. AI, crew vehicles, non-police cars and impact logic retain their own handling. Updated native rules require matching builds in co-op. Needs Unity check.
+## Drone pursuit and nets
+
+The live first flight uses navigation and bounded footsteps instead of assigning runner positions along a line. Both runners check car clearance. A direct net catch trips its target and can knock down the other runner in reach with a clear path. Only a direct catch scores or counts toward both netted. Check tour camera timing, rescue and co-op on the same build.
 
 ## Bug reports and their films
 

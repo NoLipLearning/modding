@@ -534,7 +534,8 @@ namespace PaidLeave.Sim
                     {
                         var d = world.driver;
                         var p = FpvTour.TourRunner(i, 0);
-                        d.pos = new Vec3 { x = p.x, y = SharedTerrain.HeightAt(world.level, p.x, p.z), z = p.z };
+                        d.pos = Nav.ClearSpot(world.level, new Vec3 { x = p.x, z = p.z });
+                        d.pos.y = SharedTerrain.HeightAt(world.level, d.pos.x, d.pos.z);
                         d.yaw = p.yaw;
                         d.intent = "flee";
                         d.fledOnce = true;
@@ -903,7 +904,6 @@ namespace PaidLeave.Sim
             {
                 // Getting their breath back, round the corner from the store.
                 var p = FpvTour.TourRunner(i, 0);
-                d.pos = new Vec3 { x = p.x, y = SharedTerrain.HeightAt(world.level, p.x, p.z), z = p.z };
                 r.mode = "spent";
                 yaw = p.yaw;
             }
@@ -911,7 +911,26 @@ namespace PaidLeave.Sim
             {
                 var t = world.t - f.at;
                 var p = FpvTour.TourRunner(i, t);
-                d.pos = new Vec3 { x = p.x, y = SharedTerrain.HeightAt(world.level, p.x, p.z), z = p.z };
+                // Keep the camera's timeline, but never put a runner through a
+                // solid just because the next authored mark is on its far side.
+                var target = new Vec3 { x = p.x, z = p.z };
+                var ahead = FpvTour.TourRunner(i, t + .3);
+                bool direct = Nav.Walkable(world.level, d.pos, target);
+                if (direct)
+                {
+                    d.path.Clear();
+                    d.path.Add(target);
+                    d.pathAt = world.t;
+                }
+                else if (world.t >= d.pathAt || d.path.Count == 0)
+                {
+                    var next = new Vec3 { x = ahead.x, z = ahead.z };
+                    d.path = Nav.FindPath(world.level, d.pos, next) ?? new List<Vec3>();
+                    d.pathAt = world.t + .2;
+                }
+                var speed = NetContact.Pace(SharedMath.Dist2d(d.pos, target), p.speed);
+                d.pos = new Vec3(d.pos);
+                var walked = WalkRules.WalkStep(world, d.pos, d.path, speed, DriverActions.BODY_RADIUS);
                 var swat = i == 1
                 && t > FpvTour.TOUR_SWAT
                 && t < FpvTour.TOUR_SWAT + 1.1;
@@ -926,7 +945,7 @@ namespace PaidLeave.Sim
                 && r.mode == "duck"
                     ? FpvTour.TOUR_DUCKS[(int)i].IndexOf(duck) % FpvPoses.VARIANTS["duck"].Value
                     : r.mode == "run" ? Math.Floor(t / 6.5 + i) % 2 : 0;
-                yaw = r.mode == "swat" || p.speed < 0.1 ? toDrone : p.yaw;
+                yaw = r.mode == "swat" || p.speed < 0.1 ? toDrone : direct ? p.yaw : walked.yaw;
             }
             else if (r.mode == "tangle") yaw = FpvNetActs.Blunder(world, 1.3, 0.5);
             else if (r.mode == "hood") yaw = FpvNetActs.Blunder(world, 1.7, 1.1);
@@ -1102,6 +1121,20 @@ namespace PaidLeave.Sim
                 if (r.mode == "netrun") yaw += 0.3 * V8.Sin(world.t * 6);
                 // Round and round with the arms out.
                 if (r.mode == "duck" && r.v == FpvPoses.SPIN) yaw = d.yaw + 1.5;
+            }
+            // The static navigation grid cannot see vehicles that have moved.
+            if (d.state == "flee")
+            {
+                var x = d.pos.x;
+                var z = d.pos.z;
+                VehicleRules.CollideCars(world, d.pos, DriverActions.BODY_RADIUS);
+                if (x != d.pos.x || z != d.pos.z)
+                {
+                    Player.Collide(d.pos, DriverActions.BODY_RADIUS, StopCar.GeometryNow(world).solids, world.level.bounds);
+                    Doors.CollideDoors(world, d.pos, DriverActions.BODY_RADIUS);
+                    d.pos.y = SharedTerrain.HeightAt(world.level, d.pos.x, d.pos.z);
+                    d.pathAt = world.t;
+                }
             }
             var up = V8.Atan2(f.pos.y - 1.3, Math.Max(0.6, SharedMath.Dist2d(f.pos, d.pos)));
             var side = SharedMath.Clamp(SharedMath.WrapAngle(toDrone - yaw), -1.1, 1.1);
@@ -1561,6 +1594,12 @@ namespace PaidLeave.Sim
             if (t > FPV_SKIP_AFTER && Pressed(inputs)) f.skip = true;
             if (t < FpvTour.TOUR_S && !f.skip) return;
             Phase(world, "fly");
+            for (int j = 0; j < 2; j++)
+            {
+                var runner = Who(world, j);
+                runner.path.Clear();
+                runner.pathAt = world.t;
+            }
             MissionRules.RaiseFlag(world, "fpvFly");
             f.battery = 1;
             foreach (var r in f.runners.Each())
