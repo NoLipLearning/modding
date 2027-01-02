@@ -271,8 +271,15 @@ namespace PaidLeave.Replay
         public string label;
         public double[] slow;
         public int? cam;
-        public Recording rec;
         public JObject review;
+        /// The call's name, known before its footage is.
+        public string title;
+        /// The footage; `later` fetches it when it is first asked for, and waits where `Ready` is not true yet.
+        public Recording rec { get => had ??= later?.Invoke(); set => had = value; }
+        Recording had;
+        public Func<Recording> later;
+        public Func<bool> made;
+        public bool Ready => had != null || made == null || made();
     }
     public sealed class ClipOptions
     {

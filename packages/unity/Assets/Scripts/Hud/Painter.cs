@@ -256,20 +256,25 @@ namespace PaidLeave
         /// One colour, laid over what is there: then its shadow can be painted first, by itself. The blur of a plain shape takes Skia next to no
         /// time, and that of a finished picture as large as a menu page almost a second.
         bool Plainly(object ink) => ink is SKColor && (pen.mix ?? "source-over") == "source-over" && pen.dashes is not { Length: > 1 };
-        /// Goes before the shape: `p` is the paint it is about to be painted in.
-        void Shadow(SKPaint p, bool line, Action<SKPaint> shape)
+        /// The paint for the shadow under a shape that is about to be painted in `p`, or null when it has none. Goes before the shape:
+        /// draw it in this, then `Lifted`. (Not a method that is handed the drawing: that made new memory for every order.)
+        SKPaint Shadow(SKPaint p, bool line)
         {
-            if (!Shadowed || !Plainly(line ? pen.stroke : pen.fill) || p.Color.Alpha == 0) return;
+            if (!Shadowed || !Plainly(line ? pen.stroke : pen.fill) || p.Color.Alpha == 0) return null;
             var c = Canvas;
             var k = MathF.Max(0.001f, c.TotalMatrix.ScaleX / size);
-            using var under = p.Clone();
+            var under = p.Clone();
             under.Color = pen.shadow.WithAlpha((byte)MathF.Round(pen.shadow.Alpha * pen.alpha * p.Color.Alpha / 255));
             using var soft = pen.blur > 0 ? SKMaskFilter.CreateBlur(SKBlurStyle.Normal, pen.blur / 2 / k) : null;
             under.MaskFilter = soft;
             c.Save();
             c.Translate(pen.dx / k, pen.dy / k);
-            shape(under);
-            c.Restore();
+            return under;
+        }
+        void Lifted(SKPaint under)
+        {
+            Canvas.Restore();
+            under.Dispose();
         }
 
         /// The path. A box with round corners goes as one: then Skia makes the same soft edge whatever part of the sheet is painted, where
@@ -294,14 +299,15 @@ namespace PaidLeave
                 var box = shape.Bounds;
                 Mark(SKRect.Create(x + box.Left * squeeze, y + box.Top, box.Width * squeeze, box.Height), line, Mixed(Mixed(Mixed(Mixed(Inked(line), Word(s)), Word(pen.font)), x), Mixed(Mixed(3, y), squeeze)));
             }
-            Shadow(p, line, u =>
+            if (Shadow(p, line) is { } u)
             {
                 c.Save();
                 c.Translate(x, y);
                 if (squeeze < 1) c.Scale(squeeze, 1);
                 c.DrawPath(shape, u);
                 c.Restore();
-            });
+                Lifted(u);
+            }
             if (see == SKAlphaType.Premul && squeeze == 1 && Stamped(f, s, shape, x, y, line, p)) return;
             c.Save();
             c.Translate(x, y);
@@ -380,6 +386,11 @@ namespace PaidLeave
 
         struct Done { public long what; public SKRectI where; }
         List<Done> did, doing;
+        // Kept from one picture to the next: the display is painted up to 60 times a second, and in Unity everybody waits while memory is swept.
+        List<Done> free;
+        bool[] old = Array.Empty<bool>(), stays = Array.Empty<bool>();
+        int[] same = Array.Empty<int>();
+        readonly Dictionary<(long, SKRectI), int> first = new();
         SKCanvas rec;
         /// Where orders go: onto the sheet, or into the list of them.
         SKCanvas Canvas => rec ?? surface.Canvas;
@@ -390,7 +401,8 @@ namespace PaidLeave
         public double Part { get; private set; } = 1;
         /// For a check: follows its orders one by one on the whole sheet, as a canvas that is added to does.
         public static bool Plain;
-        static readonly HashSet<string> Lines = new() { "closePath", "moveTo", "lineTo", "quadraticCurveTo", "bezierCurveTo", "arc", "ellipse", "arcTo", "rect", "roundRect" };
+        /// Which orders add to a line.
+        static readonly bool[] Lines = Array.ConvertAll(Orders, o => o is "closePath" or "moveTo" or "lineTo" or "quadraticCurveTo" or "bezierCurveTo" or "arc" or "ellipse" or "arcTo" or "rect" or "roundRect");
 
         static long Mixed(long a, long b)
         {
@@ -460,7 +472,7 @@ namespace PaidLeave
             surface.Canvas.ResetMatrix();
             surface.Canvas.DrawImage(image, 0, 0, p);
             surface.Canvas.Flush();
-            did = other.did;
+            did = new List<Done>(other.did);
         }
 
         // Whoever keeps the other canvases is asked for each of them once a picture.
@@ -476,7 +488,8 @@ namespace PaidLeave
             var other = Room((int)MathF.Round((float)o[2] * size), (int)MathF.Round((float)o[3] * size));
             if (other) did = null;
             var was = did;
-            (did, doing) = (null, new List<Done>(was?.Count ?? 256));
+            (did, doing, free) = (null, free ?? new List<Done>(256), null);
+            doing.Clear();
             using var writes = new SKPictureRecorder();
             SKPicture all;
             rec = writes.BeginRecording(SKRect.Create(0, 0, Wide, High), true);
@@ -491,7 +504,7 @@ namespace PaidLeave
             }
             finally { rec = null; }
             using (all) Paint(all, was);
-            did = doing;
+            (did, free) = (doing, was);
             print = 0;
             foreach (var d in did) print = Mixed(Mixed(print, d.what), Mixed(Mixed(d.where.Left, (long)d.where.Top), Mixed(d.where.Right, (long)d.where.Bottom)));
             return true;
@@ -502,7 +515,7 @@ namespace PaidLeave
         void Paint(SKPicture all, List<Done> was)
         {
             var (wide, high) = ((Wide + Square - 1) / Square, (High + Square - 1) / Square);
-            var old = new bool[wide * high];
+            if (old.Length != wide * high) old = new bool[wide * high];
             void Spoil(in SKRectI r)
             {
                 for (var y = r.Top / Square; y <= (r.Bottom - 1) / Square; y++)
@@ -512,23 +525,26 @@ namespace PaidLeave
             else
             {
                 // What both have, in the same order, stays. Whatever only one of them has spoils its place.
-                var at = new Dictionary<(long, SKRectI), Queue<int>>();
-                for (var i = 0; i < was.Count; i++)
+                // `first` is where an order comes first, `same` where it comes again after that.
+                first.Clear();
+                if (same.Length < was.Count) (same, stays) = (new int[was.Count * 2], new bool[was.Count * 2]);
+                Array.Clear(stays, 0, was.Count);
+                for (var i = was.Count - 1; i >= 0; i--)
                 {
                     var key = (was[i].what, was[i].where);
-                    if (!at.TryGetValue(key, out var all2)) at[key] = all2 = new Queue<int>();
-                    all2.Enqueue(i);
+                    same[i] = first.TryGetValue(key, out var then) ? then : -1;
+                    first[key] = i;
                 }
-                var (next, stays) = (0, new bool[was.Count]);
+                var next = 0;
                 foreach (var d in doing)
                 {
-                    var found = false;
-                    if (at.TryGetValue((d.what, d.where), out var q))
-                        while (q.Count > 0 && !found)
-                            if (q.Dequeue() is var i && i >= next) (next, stays[i], found) = (i + 1, true, true);
-                    if (!found) Spoil(d.where);
+                    var key = (d.what, d.where);
+                    if (!first.TryGetValue(key, out var i)) i = -1;
+                    while (i >= 0 && i < next) i = same[i];
+                    if (i < 0) { Spoil(d.where); continue; }
+                    (next, stays[i], first[key]) = (i + 1, true, same[i]);
                 }
-                for (var i = 0; i < stays.Length; i++) if (!stays[i]) Spoil(was[i].where);
+                for (var i = 0; i < was.Count; i++) if (!stays[i]) Spoil(was[i].where);
             }
             // Pieces of them: along a row, and down as long as the row below is the same.
             var jobs = new List<SKRectI>();
@@ -580,8 +596,7 @@ namespace PaidLeave
                 float N(int k) => (float)o[at + k];
                 // The line that is being made, as one number.
                 if (name == "beginPath") route = 0;
-                else if (Lines.Contains(name)) { route = Mixed(route, o[i]); for (var k = 0; k < n; k++) route = Mixed(route, o[at + k]); }
-                var tt = System.Diagnostics.Stopwatch.GetTimestamp(); var nm = name + (name is "fillText" ? " T " : n < 7 ? " " + string.Join(",", new ArraySegment<double>(o, at, n)) : "") + $" blur {pen.blur} sh {pen.shadow} b {path.Bounds}";
+                else if (Lines[(int)o[i]]) { route = Mixed(route, o[i]); for (var k = 0; k < n; k++) route = Mixed(route, o[at + k]); }
                 switch (name)
                 {
                     case "fillStyle":
@@ -612,11 +627,11 @@ namespace PaidLeave
                     case "arcTo": path.ArcTo(N(0), N(1), N(2), N(3), N(4)); break;
                     case "rect": path.AddRect(SKRect.Create(N(0), N(1), N(2), N(3))); break;
                     case "roundRect": path.AddRoundRect(SKRect.Create(N(0), N(1), N(2), N(3)), N(4), N(4)); break;
-                    case "fill": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; if (rec != null) Mark(path.Bounds, false, Mixed(Mixed(Inked(false), route), N(0))); using (var p = Paint(false)) { Shadow(p, false, u => Shape(c, u)); c.DrawPath(path, p); } break;
-                    case "stroke": if (rec != null) Mark(path.Bounds, true, Mixed(Inked(true), route)); using (var p = Paint(true)) { Shadow(p, true, u => Shape(c, u)); c.DrawPath(path, p); } break;
+                    case "fill": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; if (rec != null) Mark(path.Bounds, false, Mixed(Mixed(Inked(false), route), N(0))); using (var p = Paint(false)) { if (Shadow(p, false) is { } u) { Shape(c, u); Lifted(u); } c.DrawPath(path, p); } break;
+                    case "stroke": if (rec != null) Mark(path.Bounds, true, Mixed(Inked(true), route)); using (var p = Paint(true)) { if (Shadow(p, true) is { } u) { Shape(c, u); Lifted(u); } c.DrawPath(path, p); } break;
                     case "clip": path.FillType = N(0) > 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; c.ClipPath(path, SKClipOperation.Intersect, true); pen.cut = Mixed(Mixed(Placed(pen.cut), route), N(0)); clipped |= past.Count == 0; break;
-                    case "fillRect": if (rec != null) Mark(SKRect.Create(N(0), N(1), N(2), N(3)), false, Mixed(Mixed(Mixed(Mixed(Mixed(Inked(false), N(0)), N(1)), N(2)), N(3)), 5)); using (var p = Paint(false)) { var box = SKRect.Create(N(0), N(1), N(2), N(3)); Shadow(p, false, u => c.DrawRect(box, u)); c.DrawRect(box, p); } break;
-                    case "strokeRect": if (rec != null) Mark(SKRect.Create(N(0), N(1), N(2), N(3)), true, Mixed(Mixed(Mixed(Mixed(Mixed(Inked(true), N(0)), N(1)), N(2)), N(3)), 5)); using (var p = Paint(true)) { var box = SKRect.Create(N(0), N(1), N(2), N(3)); Shadow(p, true, u => c.DrawRect(box, u)); c.DrawRect(box, p); } break;
+                    case "fillRect": if (rec != null) Mark(SKRect.Create(N(0), N(1), N(2), N(3)), false, Mixed(Mixed(Mixed(Mixed(Mixed(Inked(false), N(0)), N(1)), N(2)), N(3)), 5)); using (var p = Paint(false)) { var box = SKRect.Create(N(0), N(1), N(2), N(3)); if (Shadow(p, false) is { } u) { c.DrawRect(box, u); Lifted(u); } c.DrawRect(box, p); } break;
+                    case "strokeRect": if (rec != null) Mark(SKRect.Create(N(0), N(1), N(2), N(3)), true, Mixed(Mixed(Mixed(Mixed(Mixed(Inked(true), N(0)), N(1)), N(2)), N(3)), 5)); using (var p = Paint(true)) { var box = SKRect.Create(N(0), N(1), N(2), N(3)); if (Shadow(p, true) is { } u) { c.DrawRect(box, u); Lifted(u); } c.DrawRect(box, p); } break;
                     case "clearRect": if (rec != null) Mark(SKRect.Create(N(0), N(1), N(2), N(3)), false, Mixed(Mixed(Mixed(Mixed(Mixed(Inked(false), N(0)), N(1)), N(2)), N(3)), 7)); using (var p = new SKPaint { BlendMode = SKBlendMode.Clear }) c.DrawRect(SKRect.Create(N(0), N(1), N(2), N(3)), p); break;
                     case "save": c.Save(); past.Push(pen); break;
                     case "restore": if (past.Count > 0) { c.Restore(); pen = past.Pop(); } break;
@@ -648,7 +663,6 @@ namespace PaidLeave
                     case "miterLimit": pen.miter = N(0); break;
                 }
                 i = at + n;
-                var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - tt) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; if (ms > 8 && Plain) Console.WriteLine($"PP {Wide}x{High} {ms:0} {nm}");
             }
         }
 

@@ -468,3 +468,6 @@ when he fights the cuffs on the ground; his own two hands overlap there; his cuf
 sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm;
 his right hand goes through the open patrol car door when he is shoved beside it (before this too); in the fight over the gun his nose fills the lens for a moment as he grabs it, and his left forearm
 lies across his chin.
+
+**New memory (Jan 2).** `ALONE=waste node tools/unity/playcs/whole.mjs` plays three big calls with the bot, paints their display as the game does and limits the new memory of a
+picture (`tools/unity/playcs/Painted.cs`). GitHub runs it with every change to the Unity scripts (`unity-waste.yml`). `ALONE=speed` tells the painter's time as well.

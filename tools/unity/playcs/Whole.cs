@@ -96,6 +96,9 @@ static partial class Program
                 return null;
             };
         }
+        // ALONE=waste: the same as ALONE=speed in three calls, and how much new memory a picture may take (Painted.cs).
+        var waste = Environment.GetEnvironmentVariable("ALONE") == "waste";
+        var speed = waste || Environment.GetEnvironmentVariable("ALONE") == "speed";
         int drawn = 0, display = 0;
         double[] last = Array.Empty<double>();
         // What the last drawing of the display came with.
@@ -162,14 +165,14 @@ static partial class Program
             Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading" || Environment.GetEnvironmentVariable("CARD") != null,
             // The whole crowd, as in a film.
             CrowdRoom = double.TryParse(Environment.GetEnvironmentVariable("ROOM"), out var room) ? room : 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
-            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
+            VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (speed) Painted.All.Add((o, w, fresh)); if (fresh) words = w; else if (!speed) words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
             Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Full = on => Sweep.went = on, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
         // The rules are made ready beside the game, as in Unity (Core/Beforehand.cs). A speed test here runs faster than the clock, so it waits for them.
         PaidLeave.Core.Beforehand.Begin();
-        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        if (speed)
         {
             while (!PaidLeave.Core.Beforehand.Done) System.Threading.Thread.Sleep(20);
             Want(PaidLeave.Core.Beforehand.Made > 1000, $"{PaidLeave.Core.Beforehand.Made} pieces of the rules are ready after {watch.Elapsed.TotalSeconds:0.0} s");
@@ -225,7 +228,7 @@ static partial class Program
                 var ms = t.Elapsed.TotalMilliseconds;
                 if (PaidLeave.Core.Timed.On && ms > slowFrom) Console.WriteLine($"     picture {n2 + 1}: {ms:0} ms; {PaidLeave.Core.Timed.Last}");
                 (sum, n2, worst) = (sum + ms, n2 + 1, Math.Max(worst, ms));
-                if (Environment.GetEnvironmentVariable("ALONE") == "speed") each.Add(ms);
+                if (speed) each.Add(ms);
                 var heard = new float[3200];
                 // Unity mixes on a thread of its own, but whoever starts a sound waits for it.
                 using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) if (!mute) card.Mixer.Fill(heard, 2);
@@ -640,12 +643,12 @@ static partial class Program
             return faults;
         }
         // ALONE=speed: what a picture costs in two calls, in time and in new memory (what Unity has to sweep up again).
-        if (Environment.GetEnvironmentVariable("ALONE") == "speed")
+        if (speed)
         {
             var kept = new Counted();
             answers["screen.Render"] = a => { kept.Draw((PaidLeave.Three.Scene)a[0], (PaidLeave.Three.PerspectiveCamera)a[1]); effects.Drawn(); return null; };
             answers["screen.Draw"] = a => { kept.Draw(((IViews)a[0]).scene, ((IViews)a[0]).camera); effects.Drawn(); return null; };
-            var asked = Environment.GetEnvironmentVariable("CALL") ?? "traffic-stop,bar-fight";
+            var asked = Environment.GetEnvironmentVariable("CALL") ?? (waste ? "gas-station-armed,grill-incident,bar-fight" : "traffic-stop,bar-fight");
             // CALL=all: every call there is, and a list of them with the slowest first.
             var every = asked == "all" ? app.Files.Book.Incidents.Select(i => i.id).Concat(app.Files.Book.Real.Select(i => i.id)).Distinct() : asked.Split(',');
             var table = new List<(double ms, string line)>();
@@ -656,7 +659,7 @@ static partial class Program
                 kept.missing = 0;
                 // BOT=1: the chaos bot plays it, and shoots at drones, so that something happens. SKIP=70: so many seconds go by first.
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
-                if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
+                if (waste || Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
                 // START=1: from the very first picture on.
                 // CARD=1: behind the loading card first, as a player has it, and from the moment it is gone.
                 if (Environment.GetEnvironmentVariable("CARD") != null)
@@ -686,7 +689,7 @@ static partial class Program
                 var (most, all, pics) = (new Counted.Load(), new Counted.Load(), 0);
                 var posed = PaidLeave.Core.Glances.All;
                 Counted.Load seen = null;
-                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? "20"), () =>
+                Turn(double.Parse(Environment.GetEnvironmentVariable("SECONDS_LONG") ?? (waste ? "12" : "20")), () =>
                 {
                     var l = kept.load;
                     if (l == seen) return app.Desk.Mode != "play";
@@ -700,6 +703,7 @@ static partial class Program
                     return app.Desk.Mode != "play";
                 });
                 pics = Math.Max(1, pics);
+                var news = (GC.GetAllocatedBytesForCurrentThread() - bytes) / 1024.0 / n2;
                 Console.WriteLine($"     {Sweep.Unpacked.Values.Sum()} recordings unpacked, {Sweep.Unpacked.Values.Sum(n => n - 1)} of them not for the first time");
                 Console.WriteLine($"     {(PaidLeave.Core.Glances.All - posed) / (double)pics:0.0} people of the crowd posed in a picture, {app.Views.civilians.Count} there");
                 Console.WriteLine($"     until {app.Play.World.t:0} s, {app.Desk.Mode}");
@@ -748,6 +752,12 @@ static partial class Program
                 table.Add((heavy.ms, $"{sum / Math.Max(1, n2),6:0.00} ms, heaviest {heavy.ms,5:0.0} at picture {heavy.i * 60,4}, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
                 if (asked != "all") Console.Write(PaidLeave.Core.Timed.Say());
                 PaidLeave.Core.Timed.On = false;
+                // Time differs with the computer, memory does not.
+                var (kb, far) = Painted.Measure();
+                if (!waste) continue;
+                Want(kb < Painted.Most, $"{call}: painting the display makes {kb:0} KB of new memory a picture, at most {Painted.Most}");
+                Want(far < 4000, $"{call}: the display looks the same as painted from nothing ({far} dots off)");
+                Want(news < Painted.Play, $"{call}: the game itself makes {news:0} KB of new memory a picture, at most {Painted.Play}");
             }
             foreach (var (_, line) in table.OrderByDescending(x => x.ms)) Console.WriteLine("TABLE " + line);
             if (PaidLeave.Items.Inflatable.Stitched > 0) Console.WriteLine($"     {PaidLeave.Items.Inflatable.Stitched} suits sewn, one a picture at most, the slowest {PaidLeave.Items.Inflatable.Longest:0.0} ms");
@@ -963,6 +973,28 @@ static partial class Program
                 var black = plan.ConvertAll(_ => 0);
                 var (ended, held, clear) = (false, new List<string>(), 0.0);
                 app.Desk.Mode = "video";
+                // As a shift ends the last call's footage has only just begun to be written out: the card comes up meanwhile, in real time, and can be skipped.
+                var fresher = plan.ConvertAll(b => Json.Object(("rec", app.Video.Videos.Keep(new Sim.Recording(finished[(int)b.index].recording), Sim.ReviewRules.ComputeReview(finished[(int)b.index].recording))),
+                    ("review", Json.Object()), ("start", b.start), ("end", b.end), ("label", b.label)));
+                var (since, skipped) = (Stopwatch.StartNew(), false);
+                app.Video.Videos.PlayBest(fresher, 0, () => skipped = true);
+                while (reel.Seen < 0.9 && since.ElapsedMilliseconds < 9000) { Turn(1 / 60.0); System.Threading.Thread.Sleep(8); }
+                Want(since.ElapsedMilliseconds < 600, $"the card of the best moments is up after {since.ElapsedMilliseconds} ms, though the footage is still being written out");
+                app.Video.Videos.Exit();
+                Want(skipped, "and it can be skipped while it waits");
+                since.Restart();
+                app.Video.Videos.PlayBest(fresher, 0, () => ended = true);
+                while (reel.Showing is { card: true } && since.ElapsedMilliseconds < 20000)
+                {
+                    (worst, n2) = (0, 0);
+                    Turn(1 / 31.0);
+                    if (worst > 120) Want(clear > 0.9, $"the card that waits for its footage: {worst:0} ms with {clear:0.00} of it to be seen meanwhile");
+                    clear = reel.Seen;
+                    System.Threading.Thread.Sleep(8);
+                }
+                Want(reel.Showing is { card: false }, $"and the footage follows by itself, {since.ElapsedMilliseconds} ms after the shift ended");
+                app.Video.Videos.Exit();
+                (ended, clear) = (false, 0);
                 app.Video.Videos.PlayBest(best, 0, () => ended = true);
                 for (var i = 0; i < 900 && !ended; i++)
                 {
@@ -1259,6 +1291,45 @@ static partial class Program
             app.Alone("hot-air", 12);
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
+            // Seen from outside while they get dressed (Eric, Jan 2, #710), then through their own camera again; whoever walks off undressed as well.
+            app.Alone("hot-air:suit", 12);
+            Turn(3.3);
+            Want(app.Play.Dressing && Hud().Contains("press F") && app.Play.DisplayReads().Length > 0, "getting dressed is seen from outside, with the key to press: " + Hud());
+            Look("suit-up");
+            Turn(5, () => !app.Play.Dressing);
+            Want(!app.Play.Dressing && app.Play.World.officer.gear.Count == Sim.Protest.GEAR.Length && app.Play.World.t is > 6.5 and < 8.5, $"then it is the bodycam again, at {app.Play.World.t:0.0} s");
+            app.Alone("hot-air", 12);
+            app.Play.TestInput = i => i.move = new Sim.XZ { x = 0, z = 1 };
+            Turn(0.3);
+            Want(app.Play.Dressing, "it begins outside");
+            Turn(2);
+            Want(!app.Play.Dressing && (app.Play.World.officer.gear?.Count ?? 0) == 0, "walking off undressed is seen through the bodycam");
+            Sim.Protest.SuitUp = false;
+            // And as a call in the middle of a shift, to its end and on with the shift.
+            app.Alone("shift:hot-air", 12);
+            var street = app.Play.World;
+            Want(Sim.Protest.On(street) && app.Play.Shift?.call == street, "the radio sends you there in a shift");
+            var told = new List<string>();
+            void Strip() { foreach (var (who, text) in app.Play.Captions()) if (who == "DISPATCH" && !told.Contains(text)) told.Add(text); }
+            Turn(1.5);
+            Strip();
+            Want(told.Count == 1 && told[0].Contains("that's them"), "dispatch says at once what this is, and nothing of another call: " + string.Join(" / ", told));
+            Look("shift-gear");
+            for (var i = 0; i < 28; i++) { Turn(0.5); Strip(); }
+            Want(told.Exists(x => x.Contains("fan")), "and about the fans before they are all around you");
+            Look("shift-march");
+            Want(street.civilians.Count(c => c.suit != null && c.state != "gone") > 8 && Hud().Length > 0, $"{street.civilians.Count(c => c.suit != null && c.state != "gone")} of them, and the same words on the screen: {Hud()}");
+            Turn(300, () => app.Play.World != street);
+            Turn(1);
+            Want(app.Play.Shift?.call == null && app.Play.World == app.Play.Shift?.patrol, $"over after {street.t:0} s, and back on patrol");
+            Look("shift-after");
+            Want(Doc.ById("hotAirHud").Style["display"] == "none", "without the march's words");
+            Want(app.Play.World.officer.gear == null && app.Play.World.officer.pepper <= 5, "and without the riot gear");
+            Turn(20);
+            app.Play.Shift.t = app.Play.Shift.length + 600;
+            Turn(25, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
+            Want(Doc.ById("review")?.TextContent.Contains("Protest in the road") == true, "it is in the report of the shift: " + Doc.ById("review")?.TextContent);
+            Look("shift-report");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }

@@ -559,7 +559,8 @@ namespace PaidLeave.Sim
                 var ox = o.pos.x - h.center.x;
                 var oz = o.pos.z - h.center.z;
                 var ol = V8.Hypot(ox, oz);
-                if (ol > HORDE.fence)
+                // (In a shift they come from outside, and a car may leave: the line only holds whoever walks up to it.)
+                if (ol > HORDE.fence && (h.protest == null || world.opts.inShift != true || o.seated != true && ol < HORDE.fence + 1))
                 {
                     o.pos.x = h.center.x + ox / ol * HORDE.fence;
                     o.pos.z = h.center.z + oz / ol * HORDE.fence;
