@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
+using System.Threading;
 using PaidLeave.Sculpting;
 using PaidLeave.Three;
 using Index = PaidLeave.Three.Index;
@@ -19,14 +19,35 @@ namespace PaidLeave.People
         readonly BufferAttribute position;
         readonly Index index;
 
-        static readonly ConditionalWeakTable<Built, Rough[]> made = new ConditionalWeakTable<Built, Rough[]>();
         /// Shared by everybody with this shape.
-        public static Rough Of(Built b, int level)
+        public static Rough Of(Built b, int level) => b.afar[level] ??= new Rough(b.part.mesh, Cells[level], b.part.seg.kind == Segment.Kind.Neck, level == 0);
+        static readonly Queue<Built> ahead = new Queue<Built>();
+        static bool busy;
+        /// Has both made beside the game: the first passers-by at every distance came with a stop of their own. One that is needed sooner is made on the spot.
+        public static void Ahead(Built b)
         {
-            var all = made.GetValue(b, _ => new Rough[Cells.Length]);
-            return all[level] ??= new Rough(b.part.mesh, Cells[level], b.part.seg.kind == Segment.Kind.Neck, level == 0);
+            lock (ahead)
+            {
+                ahead.Enqueue(b);
+                if (busy) return;
+                busy = true;
+            }
+            new Thread(Make) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "bodies from afar" }.Start();
         }
-        public static bool Has(Built b, int level) => made.TryGetValue(b, out var all) && all[level] != null;
+        static void Make()
+        {
+            while (true)
+            {
+                Built b;
+                lock (ahead)
+                {
+                    if (ahead.Count == 0) { busy = false; return; }
+                    b = ahead.Dequeue();
+                }
+                for (var i = 0; i < Cells.Length; i++) Of(b, i);
+            }
+        }
+        public static bool Has(Built b, int level) => b.afar[level] != null;
 
         /// `head`: the face lies close on the front of it. That side keeps all its corners (`fine`), or sinks in a little, or it would stick through.
         Rough(Sculpting.Mesh m, double cell, bool head, bool fine)
