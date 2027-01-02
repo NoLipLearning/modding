@@ -89,6 +89,9 @@ Live player-driven patrol cars take a slower steering set, limit hard cornering 
 ## Drone pursuit and nets
 
 The live first flight uses navigation and bounded footsteps instead of assigning runner positions along a line. Both runners check car clearance. A direct net catch trips its target and can knock down the other runner in reach with a clear path. Only a direct catch scores or counts toward both netted. Check tour camera timing, rescue and co-op on the same build.
+## Coordinated bank robbery
+
+In bank-heist only, two active armed robbers share visible contacts. The lead holds cover and prioritizes the front when officers split up. The second prioritizes the rear and can approach a reported entrance when blocked. Coordination ends when either stops fighting. No changes to the bag carrier, negotiation, damage or weapon timing. Needs Unity check.
 
 ## Bug reports and their films
 
