@@ -122,8 +122,8 @@ namespace PaidLeave.Core
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
             // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
             Sim.Mayhem.On = args.Contains("--chaos");
-            // --scuffle: somebody may fight the handcuffs (Rules/Sim/Scuffle.cs). To film it: --call=chaos:cuffs.
-            Sim.Scuffle.On = args.Contains("--scuffle");
+            // Somebody may fight the handcuffs (Rules/Sim/Scuffle.cs); --old-cuffs: nobody does. To film it: --call=chaos:cuffs.
+            Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
             Sim.Smash.On = !args.Contains("--old-crashes");
             // More people in the streets and round the calls (Rules/Sim/Gather.cs); --small-crowds: as few as there were.

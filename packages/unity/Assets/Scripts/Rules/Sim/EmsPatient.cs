@@ -342,6 +342,10 @@ namespace PaidLeave.Sim
             return !new List<Driver> { world.driver, Js.Spread(world.extras) }.Exists(Threat);
         }
 
+        /// <summary>Lying on the stretcher or carried there, the hands still behind them if they are in handcuffs.</summary>
+        internal static List<double> Lying(World world, string id, List<double> pose) =>
+            SuspectOf(world, id)?.state == "cuffed" ? EmsPose.Bound(pose) : pose;
+
         /// <summary>They are on the stretcher: put there, `up` metres off the ground, in this pose.</summary>
         public static void LayOn(World world, string id, Vec3 at, double up, double yaw, List<double> pose)
         {

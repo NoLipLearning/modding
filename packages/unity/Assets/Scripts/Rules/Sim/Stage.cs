@@ -1088,7 +1088,7 @@ namespace PaidLeave.Sim
             },
         };
 
-        internal static void SetArms(List<double> @out, List<double> a) =>
+        public static void SetArms(List<double> @out, List<double> a) =>
             ARM_KEYS.ForAll((k, i) => @out.Put(k, a[(int)i]));
 
         /// <summary>A person's own offset in time, so two people with a drink don't lift it together.</summary>
@@ -1298,6 +1298,8 @@ namespace PaidLeave.Sim
             foreach (var k in ARM_KEYS) @out.Put(k, full[(int)k]);
             return @out;
         }
+
+        public static IReadOnlyList<double> HandsBack => ARM_POSES["handsBack"];
 
         /// <summary>The same pose with the hands cuffed behind the back.</summary>
         public static List<double> CuffedArms(List<double> from)

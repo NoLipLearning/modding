@@ -99,7 +99,7 @@ namespace PaidLeave.Core
                 Wheel = wheel,
                 World = () => world == null ? null : PlayFacts.Hands(world),
                 Orders = Orders,
-                Quick = () => world == null ? null : PlayFacts.Quick(world, wheel.Quick.Lines),
+                Quick = () => world == null || NoLines ? null : PlayFacts.Quick(world, wheel.Quick.Lines),
                 Skip = SkipDispatch,
             }, Prefs);
             voice = d.voice?.Invoke(OnHeard);
@@ -200,6 +200,8 @@ namespace PaidLeave.Core
         public Func<TypesFrame, (Vec3 at, Vec3 look, double fov)> Outside;
         /// Films: the officer who plays is in that picture as well.
         public bool OutsideMe;
+        /// For a film: the lines to say are not on offer at the side.
+        public bool NoLines;
         /// For a film: nothing of the radio in the picture.
         public bool NoRadio;
         /// Tests and films: what each officer on a call does this step, instead of the keyboard: changes an input that asks for nothing.
@@ -276,7 +278,7 @@ namespace PaidLeave.Core
             stepPhase = 0;
             TestInput = null;
             Outside = null;
-            OutsideMe = NoRadio = false;
+            OutsideMe = NoRadio = NoLines = false;
             CrewInput = null;
             ClearPicture();
             loop.Reset();
