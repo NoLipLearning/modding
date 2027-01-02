@@ -554,7 +554,8 @@ namespace PaidLeave.Sim
                         if (Raycast.LineOfSight(world, eye, new Vec3 { x = p.x - z / l * side * size, y = p.y + y, z = p.z + x / l * side * size }, true)) return true;
                     }
             }
-            return false;
+            // (Wide as it is, its middle may show between two things that hide its sides.)
+            return size > 1 && Seen(world, p, 1, spare);
         }
         static readonly double[] HIGH = { 0.6, 1.9 }, TALL = { 0.6, 2, 3.8 }, SIDES = { 0, -0.6, 0.6 }, WIDE = { 0, -0.6, 0.6, -0.3, 0.3, -1, 1 };
 
@@ -609,6 +610,9 @@ namespace PaidLeave.Sim
                 q.y = SharedTerrain.HeightAt(world.level, q.x, q.z);
                 // (On this side of every fence, and with room round them.)
                 if (!Open(world, q) || Seen(world, q, big ? 2 : 1, true) || !(Nav.FindPath(world.level, q, mid) is { Count: > 0 } path)) continue;
+                // (Nor after the first step: that one may already bring them round the corner.)
+                double dx = path[0].x - q.x, dz = path[0].z - q.z, d = Math.Max(0.5, V8.Hypot(dx, dz));
+                if (Seen(world, new Vec3 { x = q.x + dx / d * 0.5, y = q.y, z = q.z + dz / d * 0.5 }, big ? 2 : 1, true)) continue;
                 (at, c.path) = (q, path);
             }
             if (at == null)
