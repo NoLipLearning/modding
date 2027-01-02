@@ -72,10 +72,11 @@ namespace PaidLeave
             eye.clearFlags = plain != null ? CameraClearFlags.SolidColor : CameraClearFlags.Skybox;
             if (plain is { } flat) eye.backgroundColor = flat;
             stamp++;
-            drawn = lamp = 0;
+            drawn = 0;
+            LampsFrom();
             Shader.SetGlobalFloat("_PdSting", 0);
             Listed(0, now, eye, Mathf.Tan(eye.fieldOfView * Mathf.Deg2Rad / 2));
-            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            LampsTo();
             foreach (var k in kept.Values)
             {
                 drawn += k.shown.Count;

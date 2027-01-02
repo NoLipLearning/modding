@@ -176,6 +176,7 @@ namespace PaidLeave.Sim
                 var shove = w.t - (g.shoveAt ?? -1000000000) >= Grab.GRAB.shoveCooldown ? " · U shove" : "";
                 return $"Tap F! Hold on to it {bar}{shove}";
             }
+            if (Scuffle.Mine(w)) return Suspects.AboutSuspectText(w, Scuffle.Hint(w));
             if (w.officer.seated == true) return VehicleRules.CarHint(w);
             if (w.officer.hose != null) return HoseHoldRules.HoseHint(w);
             if (w.officer.ext != null) return ExtinguisherRules.ExtinguisherHint(w);
@@ -248,6 +249,8 @@ namespace PaidLeave.Sim
                 if (pressed) VehicleRules.UseCar(world);
                 return;
             }
+            // His hands are full of somebody who fights the handcuffs.
+            if (Scuffle.Mine(world)) return;
             // A partner on the ground comes before anything else the key could do.
             if (OfficerDown.UpdateOfficerDown(world, input))
             {
@@ -335,6 +338,7 @@ namespace PaidLeave.Sim
                 // A suspect fighting on the ground takes longer to get the cuffs on.
                 var cuffS = world.driver.state == "struggling" ? 2.6 : world.driver.handsBehind ? 1.1 : 1.6;
                 o.cuffProg += Types.DT / cuffS;
+                if (Scuffle.Starts(world)) return;
                 if (o.cuffProg > 0.55 && DriverTwists.HasTwist(world, "pullAway"))
                 {
                     PullAway(world);
@@ -342,17 +346,7 @@ namespace PaidLeave.Sim
                 }
                 if (o.cuffProg >= 1)
                 {
-                    o.cuffProg = 0;
-                    o.autoCuff = false;
-                    world.driver.onFeet = world.driver.state == "hands_up";
-                    DriverActions.SetState(world, "cuffed");
-                    world.events.Add(new SimEvent { t = world.t, type = "cuffed" });
-                    // A man who has just had the whole talk has said his piece about it.
-                    if (!SceneRules.TalkedOut(world)) DriverActions.CuffWords(world);
-                    MissionRules.OfficerSay(
-                        world,
-                        $"Dispatch, {(world.officer.ai != null ? world.officer.name ?? "Unit 14" : "Unit 12")}, one in custody."
-                    );
+                    InCustody(world, world.driver.state == "hands_up");
                 }
             }
             else
@@ -380,6 +374,22 @@ namespace PaidLeave.Sim
             }
             else if (input.clear && world.opts.patrol != true && !world.mission.ended && world.officer.alive)
                 world.mission.refused = new OfficerRefused { t = world.t, why = ClearRefusal(world) };
+        }
+
+        /// <summary>The cuffs are on him.</summary>
+        internal static void InCustody(World world, bool onFeet)
+        {
+            world.officer.cuffProg = 0;
+            world.officer.autoCuff = false;
+            world.driver.onFeet = onFeet;
+            DriverActions.SetState(world, "cuffed");
+            world.events.Add(new SimEvent { t = world.t, type = "cuffed" });
+            // A man who has just had the whole talk has said his piece about it.
+            if (!SceneRules.TalkedOut(world)) DriverActions.CuffWords(world);
+            MissionRules.OfficerSay(
+                world,
+                $"Dispatch, {(world.officer.ai != null ? world.officer.name ?? "Unit 14" : "Unit 12")}, one in custody."
+            );
         }
 
         /// <summary>Something the use key would do right now that needs both hands.</summary>

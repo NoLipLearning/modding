@@ -330,6 +330,47 @@ namespace PaidLeave.Sim
                 rd.pos[(int)(RagdollBody.P.head * 3 + 2)] - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]
             );
 
+        /// <summary>How far ahead (radians) of where it is an arm is asked to go on its way round him.</summary>
+        internal const double ROUND = 1.2;
+
+        /// <summary>
+        /// Somebody who rolls off his back leaves his arms behind, and the straight way to the ground before him is through his own shoulder:
+        /// there the arm stayed, folded over his back, until he was up. So it goes out to the side and round.
+        /// </summary>
+        internal static void ArmsRound(Ragdoll rd, IList<double> target)
+        {
+            static Vec3 At(IList<double> p, double i) => new Vec3 { x = p[(int)i * 3], y = p[(int)i * 3 + 1], z = p[(int)i * 3 + 2] };
+            static Vec3 Less(Vec3 a, Vec3 b) => new Vec3 { x = a.x - b.x, y = a.y - b.y, z = a.z - b.z };
+            static double Dot(Vec3 a, Vec3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
+            static Vec3 Unit(Vec3 a) { var l = Js.Or(V8.Hypot(a.x, a.y, a.z), 1); return new Vec3 { x = a.x / l, y = a.y / l, z = a.z / l }; }
+            var along = Unit(Less(At(rd.pos, RagdollBody.P.neck), At(rd.pos, RagdollBody.P.pelvis)));
+            var wide = Less(At(rd.pos, RagdollBody.P.shoulderL), At(rd.pos, RagdollBody.P.shoulderR));
+            var k = Dot(wide, along);
+            wide = Unit(new Vec3 { x = wide.x - along.x * k, y = wide.y - along.y * k, z = wide.z - along.z * k });
+            // Where his chest points.
+            var ahead = new Vec3 { x = wide.y * along.z - wide.z * along.y, y = wide.z * along.x - wide.x * along.z, z = wide.x * along.y - wide.y * along.x };
+            for (var s = 0; s < 2; s++)
+            {
+                var (sh, el, ha) = s == 0 ? (RagdollBody.P.shoulderL, RagdollBody.P.elbowL, RagdollBody.P.handL) : (RagdollBody.P.shoulderR, RagdollBody.P.elbowR, RagdollBody.P.handR);
+                var from = At(rd.pos, sh);
+                var hand = Less(At(rd.pos, ha), from);
+                double side = Dot(hand, wide) * (s == 0 ? 1 : -1), front = Dot(hand, ahead);
+                // Before him, or across his chest.
+                if (front > 0 && side < 0) continue;
+                var a = V8.Atan2(side, front);
+                if (a < 0) a += Math.PI * 2;
+                if (a < ROUND) continue;
+                a -= ROUND;
+                double x = V8.Sin(a) * (s == 0 ? 1 : -1), z = V8.Cos(a);
+                foreach (var (i, far) in new[] { (el, 0.2), (ha, 0.37) })
+                {
+                    target[(int)i * 3] = from.x + (wide.x * x + ahead.x * z) * far;
+                    target[(int)i * 3 + 1] = from.y + (wide.y * x + ahead.y * z) * far;
+                    target[(int)i * 3 + 2] = from.z + (wide.z * x + ahead.z * z) * far;
+                }
+            }
+        }
+
         /// <summary>Pushing up onto hands and knees, in heaves, like the suspect does. True once they are there.</summary>
         internal static bool Rise(World world, Ragdoll rd, double s)
         {
@@ -344,6 +385,7 @@ namespace PaidLeave.Sim
                     HeadWay(rd)
                 )
             );
+            if (Mayhem.Apart) ArmsRound(rd, target);
             rd.limp.Fill(0);
             rd.drive = new RagdollDrive { target = target, strength = Math.Min(1, 0.4 + s / RISE_S) };
             rd.sleeping = false;

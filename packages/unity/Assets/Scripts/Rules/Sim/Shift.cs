@@ -472,6 +472,7 @@ namespace PaidLeave.Sim
                     rideAlong = tut != null ? true : (bool?)null,
                     freeRoam = opts.freeRoam == true ? true : (bool?)null,
                     crowds = opts.crowds,
+                    crowd = opts.crowd,
                     mods = Js.Truthy(opts.mods?.Count) ? opts.mods : null,
                     equipment = EquipmentOf(opts) != null ? EquipmentOf(opts) : null,
                     ragdoll = opts.ragdoll != null ? opts.ragdoll : null,
@@ -498,7 +499,7 @@ namespace PaidLeave.Sim
                 ? new More { cars = FreeRoam.ROAM_CARS, people = FreeRoam.ROAM_PEOPLE }
                 : new More { cars = 0, people = 0 };
             Traffic.SpawnAmbient(patrol, TRAFFIC_CARS[time].Value + more.cars, PEDESTRIANS[time].Value + more.people);
-            if (opts.crowds == true) Gather.Strollers(patrol, Gather.STREETS);
+            if (opts.crowds == true) Gather.Strollers(patrol, (int)Math.Round(Gather.STREETS * Gather.Of(patrol)));
             Residents.SpawnResidents(patrol);
             RoadworkRules.HireWorkers(patrol);
             var first = opts.firstShift == true;
@@ -1295,6 +1296,7 @@ namespace PaidLeave.Sim
                     inShift = true,
                     handsOn = shift.patrol.opts.handsOn,
                     crowds = (shift.patrol.opts as WorldOpts)?.crowds,
+                    crowd = (shift.patrol.opts as WorldOpts)?.crowd,
                     briefed = c.briefed == true ? true : (bool?)null,
                     storyVars = c.storyVars != null ? c.storyVars : null,
                     driverMode = tut != null

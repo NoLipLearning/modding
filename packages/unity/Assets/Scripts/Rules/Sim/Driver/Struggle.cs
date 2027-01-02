@@ -112,7 +112,7 @@ namespace PaidLeave.Sim
             d.compliance = Math.Min(d.compliance, 15);
             DriverActions.DriverSay(
                 world,
-                world.rng.Pick(DriverYelps.PainOf(world, "held", DriverYelps.STRUGGLE_LINES)),
+                world.rng.Pick(DriverYelps.Fitting(DriverYelps.PainOf(world, "held", DriverYelps.STRUGGLE_LINES), false)),
                 true
             );
         }
@@ -142,7 +142,7 @@ namespace PaidLeave.Sim
                 DriverActions.DriverSay(
                     world,
                     world.rng.Pick(
-                        DriverYelps.PainOf(world, "held", pin ? DriverYelps.PINNED_LINES : DriverYelps.STRUGGLE_LINES)
+                        DriverYelps.Fitting(DriverYelps.PainOf(world, "held", pin ? DriverYelps.PINNED_LINES : DriverYelps.STRUGGLE_LINES), pin)
                     ),
                     true
                 );

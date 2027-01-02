@@ -642,7 +642,7 @@ namespace PaidLeave.Sim
                                 : ActScene.ActInput(world, i, inputs.At(i) ?? IdleInput(o));
                             var input = ExtinguisherRules.HoldExtinguisher(
                                 world,
-                                HoseHoldRules.HoldHose(world, Grab.UpdateGrab(world, i, keyed))
+                                HoseHoldRules.HoldHose(world, Scuffle.Update(world, i, Grab.UpdateGrab(world, i, keyed)))
                             );
                             input = Protest.Hands(world, input);
                             var seated = VehicleRules.UpdateSeated(world, input);
@@ -737,6 +737,7 @@ namespace PaidLeave.Sim
             MessRules.UpdateMess(world);
             PursuitTries.UpdateTries(world);
             Traffic.UpdateWalkers(world);
+            if ((world.opts as WorldOpts)?.crowds == true) Gather.Apart(world);
             Fires.UpdateFires(world);
             FireCrewRules.UpdateFireCrew(world);
             SmokeRules.UpdateSmoke(world);

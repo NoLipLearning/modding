@@ -119,7 +119,7 @@ namespace PaidLeave.People
             // Up on the stretcher, or gone with it.
             root.position.Set(w.pos.x, Hills.Y(w.pos.x, w.pos.z) + (w.ride ?? w.up ?? 0), w.pos.z);
             root.rotation.Set(0, w.yaw, 0);
-            var pose = w.ride is { } ride && ride != 0 ? EmsPose.ON_COT : SkeletonRules.POSES["down"];
+            var pose = w.ride is { } ride && ride != 0 ? w.cuffs == true ? EmsPose.Bound(EmsPose.ON_COT) : EmsPose.ON_COT : SkeletonRules.POSES["down"];
             if (w.down == true || w.body != null)
             {
                 blend = null;

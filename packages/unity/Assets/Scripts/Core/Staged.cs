@@ -10,13 +10,18 @@ namespace PaidLeave.Core
     public static class Staged
     {
         public const string Call = "bar-fight";
-        public static readonly string[] Names = { "skittles", "sidewalk", "chairs" };
+        public static readonly string[] Names = { "skittles", "sidewalk", "chairs", "cuffs" };
 
         /// Before the first picture of a call that has just begun.
         public static void Begin(Play play, string name)
         {
             var w = play.World;
-            var tumbles = name.StartsWith("tumbles:", StringComparison.Ordinal);
+            // `chairs:front`: the same scene from straight ahead and a little above, to tell touching from going through.
+            var front = name == "chairs:front";
+            if (front) name = "chairs";
+            var seats = name.StartsWith("seats:", StringComparison.Ordinal);
+            var panes = name.StartsWith("panes:", StringComparison.Ordinal);
+            var tumbles = seats || panes || name.StartsWith("tumbles:", StringComparison.Ordinal);
             if (Array.IndexOf(Names, name) < 0 && !tumbles) throw new ArgumentException($"No such scene: {name}. There is {string.Join(", ", Names)}.");
             Vehicle car = null;
             var pins = new List<(Walker who, double x, double z, double yaw)>();
@@ -59,8 +64,14 @@ namespace PaidLeave.Core
                     // Nobody is to walk into the picture to ask about it.
                     w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
                     break;
+                case "cuffs":
+                    play.NoLines = play.NoRadio = true;
+                    // On the road outside, two people close enough to be bumped.
+                    Person(0.8, 21.5, -2.4);
+                    Person(-0.85, 21.6, 2.4);
+                    break;
                 default:
-                    Tumbles(w, int.Parse(name.Substring(8)), Person, ways);
+                    Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, panes, Person, ways);
                     break;
             }
 
@@ -87,7 +98,13 @@ namespace PaidLeave.Core
                         who.react = new Reaction { mode = n % 3 == 0 ? "freeze" : "flee", t = 6, then = 4, speed = 3.4 + n % 3 * 0.4, from = from, why = "fight" };
                         continue;
                     }
-                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who)))) continue;
+                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who))))
+                    {
+                        // Bumped aside by the two with the handcuffs: he goes on from there, or stays down.
+                        if (name == "cuffs" && who.down == true) awake.Add(who);
+                        else if (name == "cuffs") pins[n] = (who, who.pos.x, who.pos.z, who.yaw);
+                        continue;
+                    }
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
                 }
                 if (tumbles)
@@ -113,6 +130,34 @@ namespace PaidLeave.Core
                     }
                     return;
                 }
+                if (name == "cuffs")
+                {
+                    // The suspect has his hands behind him and the officer puts the cuffs on. He fights it, and the officer hangs on.
+                    var (o, d) = (w.officer, w.driver);
+                    if (w.t < 1.5)
+                    {
+                        o.pos = new Vec3 { x = 0, y = SharedTerrain.HeightAt(w.level, 0, 20), z = 20 };
+                        d.pos = new Vec3 { x = 0, y = o.pos.y, z = 20.9 };
+                        (d.yaw, d.intent, d.compliance, d.handsBehind, d.state, d.t) = (0, "fight", 95, true, "hands_up", 0);
+                        w.scuffled = null;
+                        if (!w.twists.Contains("pullAway")) w.twists.Add("pullAway");
+                    }
+                    // He keeps looking at him, also when he lies there.
+                    double dx = d.pos.x - o.pos.x, dz = d.pos.z - o.pos.z;
+                    (i.yaw, i.pitch) = w.t < 2 || V8.Hypot(dx, dz) < 0.2 ? (Math.PI, -0.35) : (V8.Atan2(-dx, -dz), d.ragdoll != null ? -0.85 : -0.35);
+                    play.Input.ShowHelp = false;
+                    // Both of them want to see it from close by, and stand where he is going to land.
+                    for (var n = 0; n < pins.Count && w.scuffle != null; n++)
+                    {
+                        if (awake.Contains(pins[n].who)) continue;
+                        var off = Math.Max(0.2, V8.Hypot(dx, dz));
+                        var side = n == 0 ? 0.6 : -0.6;
+                        double Near(double from, double to) => from + Math.Max(-0.06, Math.Min(0.06, to - from));
+                        pins[n] = (pins[n].who, Near(pins[n].x, d.pos.x + dx / off * 1.1 + dz / off * side), Near(pins[n].z, d.pos.z + dz / off * 1.1 - dx / off * side), V8.Atan2(-dx, -dz));
+                    }
+                    i.interact = w.t > 2 && (w.scuffle == null || (int)(w.t * 9) % 2 == 0);
+                    return;
+                }
                 if (w.t < 0.5) return;
                 i.yaw = VehicleRules.SeatYaw(car);
                 var fast = 13;
@@ -135,7 +180,8 @@ namespace PaidLeave.Core
                 car.yaw += Math.Max(-0.09, Math.Min(0.09, want - car.yaw));
             };
 
-            play.Outside = f =>
+            // The fight over the handcuffs is seen through the officer's own camera.
+            if (name != "cuffs") play.Outside = f =>
             {
                 var (from, look, fov) = Seen(f);
                 // Whoever holds the camera feels every hit a little.
@@ -159,18 +205,23 @@ namespace PaidLeave.Core
                         return (new Vec3 { x = Math.Max(at.x - 10, -88.4), y = 1.7, z = -82.5 }, new Vec3 { x = Math.Max(at.x - 4, -88.3), y = 1.1, z = -74.6 }, 62);
                     }
                     default:
+                        if (front) return (new Vec3 { x = -21.9, y = 2.6, z = -22.3 }, new Vec3 { x = -21.9, y = 0.3, z = -18.7 }, 62);
                         return (new Vec3 { x = -27, y = 1.5, z = -21.6 }, new Vec3 { x = -22.4, y = 0.6, z = -19.4 }, 58);
                 }
             }
         }
 
         /// For the check, not for a film (`tumbles:1`, `tumbles:2`...): people all over town, each thrown at something that stands near him.
-        static void Tumbles(World w, int seed, Action<double, double, double> person, List<(double x, double z, double v)> ways)
+        /// `seats:1`, `seats:2`...: every one of them at a chair or a table, from close by and from every side.
+        static void Tumbles(World w, int seed, bool seats, bool panes, Action<double, double, double> person, List<(double x, double z, double v)> ways)
         {
             var random = new Random(seed);
             var g = SharedInterior.LevelGeometry(w.level);
             var all = g.colliders.FindAll(c => c.half.y > 0.2 && c.center.y - c.half.y < 0.5 && Math.Abs(SharedTerrain.HeightAt(w.level, c.center.x, c.center.z)) < 0.05);
-            var light = all.FindAll(c => Mayhem.Light(w.level, c));
+            var light = all.FindAll(c => Mayhem.Light(w.level, c) && (!seats || c.tag.StartsWith("furniture:", StringComparison.Ordinal)));
+            if (seats) all = light;
+            // Thrown at windows, from outside and from in the room.
+            if (panes) all = light = LimpCars.Panes(w.level);
             bool Open(double x, double z, double room) => !g.solids.Exists(s => x > s.minX - room && x < s.maxX + room && z > s.minZ - room && z < s.maxZ + room)
                 && Math.Abs(SharedTerrain.HeightAt(w.level, x, z)) < 0.05;
             // The officer stands where nobody flies.
@@ -178,8 +229,10 @@ namespace PaidLeave.Core
             {
                 var from = random.Next(4) > 0 ? light : all;
                 var c = from[random.Next(from.Count)];
-                double turn = random.NextDouble() * Math.PI * 2, far = 1.2 + random.NextDouble() * 2.5;
-                double x = c.center.x + Math.Sin(turn) * (far + Math.Min(c.half.x, 3)), z = c.center.z + Math.Cos(turn) * (far + Math.Min(c.half.z, 3));
+                double turn = random.NextDouble() * Math.PI * 2, far = seats ? 0.75 + random.NextDouble() * 1.5 : 1.2 + random.NextDouble() * 2.5;
+                // Straight at a pane, or nearly: from the side he hits the wall beside it.
+                if (panes) turn = (c.half.x > c.half.z ? 0 : Math.PI / 2) + random.Next(2) * Math.PI + (random.NextDouble() - 0.5) * 0.7;
+                double x = c.center.x + Math.Sin(turn) * (far + (panes ? 0 : Math.Min(c.half.x, 3))), z = c.center.z + Math.Cos(turn) * (far + (panes ? 0 : Math.Min(c.half.z, 3)));
                 if (!Open(x, z, 0.4) || !Open(x - Math.Sin(turn) * 0.6, z - Math.Cos(turn) * 0.6, 0.2)) continue;
                 if (V8.Hypot(x - w.officer.pos.x, z - w.officer.pos.z) < 12) continue;
                 // In pairs close to each other: the second lands on the first.

@@ -16,7 +16,7 @@ public static class Program
     {
         static readonly Vector3[] none = new Vector3[0];
         public Variant Shape { get; set; }
-        public double Depth(string part, Vector3 at) => 1;
+        public double Depth(Joint part, Vector3 at) => 1;
         public void SetAnkle(int side, Quaternion q) { }
         public Hung Hanging() => null;
         public IReadOnlyList<Vector3> PropCorners() => none;
@@ -24,6 +24,7 @@ public static class Program
         public string Held => null;
         public bool Settled => true;
         public bool HardHead => false;
+        public bool Cuffed => false;
         public IReadOnlyList<Vector3> HeadOutline() => none;
         public double Crown() => 0;
         public void ShowPen(bool on) { }

@@ -117,7 +117,7 @@ namespace PaidLeave.People
         {
             if (id >= Holds.WALKER_ID) return w.walkers[id - Holds.WALKER_ID].stop?.mood == "stand" ? 0.45 : 0.2;
             var d = Suspect(w, id);
-            if (d.state == "struggling") return 1;
+            if (d.state == "struggling" || w.scuffle?.si == id) return 1;
             var sour = Math.Max(0, Math.Min(0.6, (60 - d.compliance) / 80)) + (d.temper.kind == "hostile" ? 0.25 : 0);
             // He is about to rip himself loose, and it shows a moment before.
             var tears = id == 0 && DriverTwists.HasTwist(w, "pullAway") ? Math.Max(0, prog - 0.2) * 2.6 : 0;
@@ -193,8 +193,11 @@ namespace PaidLeave.People
             all.TryGetValue(id, out var g);
             var oi = g != null && !g.over && g.oi < w.officers.Count && w.officers[g.oi].cuffProg != 0 ? g.oi : Holder(w, id);
             if (g == null && (oi < 0 || cuffed)) return false;
+            Held again = null;
             if (g != null && (g.t > f.t || f.t - g.t > 0.4 || g.over && oi >= 0 && !cuffed))
             {
+                // Hold of him again before the officer had come up: on from where his lens is.
+                if (g.t <= f.t && f.t - g.t <= 0.4 && g.oi == oi) again = g;
                 all.Remove(id);
                 g = null;
                 if (oi < 0 || cuffed) return false;
@@ -210,8 +213,13 @@ namespace PaidLeave.People
             _qi.Copy(_q).Invert();
             // A loose body flat on its chest: the arms can be had. On its back they are left where they are, and only the hands go there.
             free = free || _a.Set(0, 0, 1).ApplyQuaternion(_q).y < (g?.free == true ? -0.2 : -0.5);
-            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free };
-            var dt = f.t - g.t;
+            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free, w = again?.w ?? 0 };
+            if (again != null)
+            {
+                g.look.Copy(again.look);
+                g.lens.Copy(again.lens);
+            }
+            var dt = f.t - (again ?? g).t;
             (g.t, g.free) = (f.t, free);
             if (prog > 0)
             {
@@ -420,7 +428,7 @@ namespace PaidLeave.People
             return to;
         }
         /// Round something as thick as a sleeve: half way between reaching and holding a bar.
-        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.55);
+        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.3);
 
         /// That hand before his lens, `i` 0 his left one. `t`: now; `drop`: still so far below (m); `open`: its fingers before they shut.
         internal static HandPose HandOn(OnArm h, int i, Object3D cam, double t, double drop, string open = "reach", string holds = null)
@@ -452,7 +460,7 @@ namespace PaidLeave.People
                 _y.CrossVectors(_z, _x);
             }
             _to.SetFromRotationMatrix(_m.MakeBasis(_x, _y, _z));
-            _v.Copy(h.p).AddScaledVector(_y, -0.06).AddScaledVector(_z, -0.068 * (0.4 + 0.6 * h.close));
+            _v.Copy(h.p).AddScaledVector(_y, -0.07).AddScaledVector(_z, -0.075 * (0.4 + 0.6 * h.close));
             cam.WorldToLocal(_v).MultiplyScalar(1 / Sleeve.ARMS_SCALE);
             _v.y -= drop;
             _to.Premultiply(_qi);

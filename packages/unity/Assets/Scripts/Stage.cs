@@ -35,6 +35,8 @@ namespace PaidLeave
         public (double shapes, double pictures, double paints) Kept =>
             scene?.Held is { } held && engine == null ? (held.shapes, held.pictures, held.paints) : (forms.Count, sheets.Count, looks.Count);
         readonly List<Light> lamps = new();
+        readonly Vector4[] soft = new Vector4[2];
+        int softs;
         readonly MaterialPropertyBlock block = new();
         readonly Matrix4x4[] bones = new Matrix4x4[64];
         readonly Vector4[] holes = new Vector4[24];
@@ -366,16 +368,28 @@ namespace PaidLeave
             stamp++;
             drawn = 0;
             Shader.SetGlobalFloat("_PdSting", 0);
-            lamp = 0;
+            LampsFrom();
             var tan = Mathf.Tan(nums[12] * Mathf.Deg2Rad / 2);
             Listed(13, now, eye, tan);
             Ours(now, eye, tan);
-            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            LampsTo();
             foreach (var k in kept.Values)
             {
                 drawn += k.shown.Count;
                 foreach (var (how, form, part, at) in k.drawn) Put(how, form, part, at);
             }
+        }
+
+        /// Around the lists of a picture, here and in `Show`: no lamp yet, and then the ones left over go out.
+        void LampsFrom()
+        {
+            lamp = softs = 0;
+            Array.Clear(soft, 0, soft.Length);
+        }
+        void LampsTo()
+        {
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            Shader.SetGlobalVectorArray("_SoftAt", soft);
         }
 
         /// Draws one list, from its number `i` on.
@@ -458,7 +472,9 @@ namespace PaidLeave
                     var c = what == 2 ? i + 3 : i + 6;
                     l.color = new Color(nums[c], nums[c + 1], nums[c + 2]).gamma;
                     l.intensity = nums[c + 3];
-                    l.range = nums[c + 4] > 0 ? nums[c + 4] : 20;
+                    // Less than nothing: a soft one (`PointLight.soft`).
+                    l.range = nums[c + 4] != 0 ? Mathf.Abs(nums[c + 4]) : 20;
+                    if (nums[c + 4] < 0 && softs < soft.Length) soft[softs++] = new(-nums[i], nums[i + 1], nums[i + 2], 1);
                     l.shadows = LightShadows.None;
                     if (what == 4)
                     {

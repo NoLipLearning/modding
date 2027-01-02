@@ -33,6 +33,11 @@ namespace PaidLeave.Core
         readonly DisplayUnder under;
         readonly Camera eye;
         readonly LimpPhysics limp;
+        readonly Measured measured;
+        readonly Sunk sunk;
+        readonly string sunkTo;
+        readonly System.Text.StringBuilder deep = new System.Text.StringBuilder();
+        int looked;
         readonly App app;
         readonly Film film;
         readonly ReadyUnity states;
@@ -117,12 +122,23 @@ namespace PaidLeave.Core
             var tapes = Eye.Tapes = new Tapes(sound.Mixer, Temp("films"));
             // --chaos: wilder falls and crashes (Rules/Sim/Mayhem.cs). Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
             Sim.Mayhem.On = args.Contains("--chaos");
+            // Somebody may fight the handcuffs (Rules/Sim/Scuffle.cs); --old-cuffs: nobody does. To film it: --call=chaos:cuffs.
+            Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Harder car crashes (Rules/Sim/Smash.cs); --old-crashes: as they were. --call=crash:wall and others: StagedCrashes.cs.
             Sim.Smash.On = !args.Contains("--old-crashes");
-            // --crowds: more people in the streets and round the calls (Rules/Sim/Gather.cs).
-            Sim.Gather.On = args.Contains("--crowds");
+            // More people in the streets and round the calls (Rules/Sim/Gather.cs); --small-crowds: as few as there were.
+            // A film has all of them, a game as many as the computer can hold (CrowdRoom.cs). --crowd-room=0.5: always half.
+            Sim.Gather.On = !args.Contains("--small-crowds");
             // --old-bodies: falls as the rules' own physics has them.
             if (!args.Contains("--old-bodies")) limp = new LimpPhysics(new Limp { wild = Sim.Mayhem.On });
+            // A film of a staged scene says how deep anybody is in anything (Sunk.cs): in the log, and in sunk.txt beside the pictures.
+            if (limp != null && folder != null && Arg("--call")?.StartsWith("chaos:") == true)
+            {
+                sunk = new Sunk(measured = new Measured(limp));
+                Sunk.List = "all";
+                sunkTo = Path.Combine(folder, "sunk.txt");
+                Sunk.Say = s => deep.AppendLine(s);
+            }
 
             talk = new TalkUnity(alone ? new MicHum(440) : (IMic)new MicUnity(), Path.Combine(Rules.Files, "listener"), store, (mic, live) => room?.ToClip(mic, live));
             // The player's own calls lie beside the saves. A film plays without them.
@@ -133,8 +149,8 @@ namespace PaidLeave.Core
             Doc.Browse = Application.OpenURL;
             app = new App(new AppParts
             {
-                Aside = !alone || speed != null && args.Contains("--card"), Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
-                Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
+                Aside = !alone || speed != null && args.Contains("--card"), CrowdRoom = double.TryParse(Arg("--crowd-room"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part) ? part : alone ? 1 : (double?)null, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = measured ?? (People.ILimpPhysics)limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException, Say = Debug.Log,
                 Talk = talk,
@@ -187,6 +203,11 @@ namespace PaidLeave.Core
             try
             {
                 using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
+                if (sunk != null && app.Play?.World is { } seen && seen.frames.Count > looked)
+                {
+                    looked = seen.frames.Count;
+                    sunk.Look(seen, effects.Effects.Lent.falls);
+                }
             }
             catch (Exception e)
             {
@@ -235,6 +256,12 @@ namespace PaidLeave.Core
                 Debug.Log($"played {w?.tick} ticks of {w?.incident.id}, {stage.drawn} things on screen, {faults} bad pictures, mode {app.Desk.Mode}");
                 Debug.Log($"SOUND speakers asked {sound.asked} times, loudest {sound.loudest:0.00}");
                 if (limp != null) Debug.Log(limp.Told);
+                if (sunk != null)
+                {
+                    deep.AppendLine(sunk.Said());
+                    File.WriteAllText(sunkTo, deep.ToString());
+                    Debug.Log("SUNK " + sunk.Said());
+                }
                 if (film != null) film.Stop();
                 if (speed != null) File.WriteAllText(speed, Speed());
                 until = -1;
