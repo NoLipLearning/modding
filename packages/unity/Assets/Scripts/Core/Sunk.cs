@@ -163,7 +163,7 @@ namespace PaidLeave.Core
                 double wall = 0, floor = 0, thing = 0, car = 0, body = 0;
                 string ww = who, tw = who, cw = who, bw = who, fw = who;
                 void More(ref double most, ref string name, double d, string why) { if (d > most) (most, name) = (d, $"{who} {why}"); }
-                foreach (var (p, r, part) in balls[n]) More(ref floor, ref fw, r - p.Y, part);
+                foreach (var (p, r, part) in balls[n]) More(ref floor, ref fw, r - p.Y + (float)Math.Min(0, SharedTerrain.HeightAt(w.level, p.X, p.Z)), part);
                 // (Window panes and shut doors whether or not Unity was told of them: somebody hung through a shop window.)
                 foreach (var (c, half) in real.room.Concat(LimpCars.Panes(w.level).Concat(LimpCars.ShutDoors(w)).Select(g => (new V((float)g.center.x, (float)g.center.y, (float)g.center.z), new V((float)g.half.x, (float)g.half.y, (float)g.half.z)))))
                 {

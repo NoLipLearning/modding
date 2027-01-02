@@ -92,6 +92,8 @@ namespace PaidLeave.Sim
         /// <summary>Seconds they have lain on a car that has stopped.</summary>
         public double? draped;
         public double? thump;
+        /// <summary>A taser cycle just ended: when one leg still kicks out once (world time).</summary>
+        public double? late;
         /// <summary>Positions at the end of the previous tick (sleep detection).</summary>
         public double[] lastTick;
     }

@@ -1079,6 +1079,7 @@ namespace PaidLeave.Sim
             others ??= new List<Ragdoll>();
             if (rd.sleeping) return;
             if (rd.stood != true) StandOn(rd, ground);
+            if (rd.late != null && t >= rd.late.Value) RagdollTase.LastKick(rd);
             if (rd.onCar != null) rd.onCar++;
             var from = inPlace ? Middle(rd) : null;
             var pos = rd.pos;
@@ -1139,7 +1140,7 @@ namespace PaidLeave.Sim
                     pos[o + 1] += vy;
                     pos[o + 2] += vz;
                 }
-                budget.Fill(Mayhem.Flies(rd) ? Mayhem.PUSH : MAX_PUSH);
+                budget.Fill(Mayhem.On ? Mayhem.PUSH : MAX_PUSH);
                 contact.Fill(0);
                 // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
                 var iterations = stiff

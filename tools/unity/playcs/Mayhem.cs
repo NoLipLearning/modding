@@ -23,7 +23,7 @@ static partial class Program
         foreach (var t in real.things)
             if (t[7] == 18 && !boxes.Exists(b => Math.Abs(b.center.x - t[0]) < 0.1 && Math.Abs(b.center.z - t[2]) < 0.1)) yield return $"a table nobody can see, at {t[0]:0.0},{t[2]:0.0}";
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
-        if (name != "skittles" && name != "cuffs" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (name is not ("skittles" or "cuffs" or "tasers") && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
         var g = SharedInterior.LevelGeometry(w.level);
         bool Blocks(World x, double i)
@@ -54,7 +54,7 @@ static partial class Program
         if (!PhysX()) { Console.WriteLine("PhysX is not built yet: sh tools/unity/physx/build.sh"); return 1; }
         Poser.On = true;
         var bad = 0;
-        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(new[] { "panes:1", "panes:2", "doors:1", "doors:2" }))
+        foreach (var name in Staged.Names.Concat(Enumerable.Range(1, 4).Select(i => "tumbles:" + i)).Concat(Enumerable.Range(1, SEATS).Select(i => "seats:" + i)).Concat(Enumerable.Range(1, SEATS).SelectMany(i => new[] { "shots:" + i, "tases:" + i })).Concat(new[] { "panes:1", "panes:2", "doors:1", "doors:2" }))
         foreach (var on in name.Contains(':') ? new[] { true } : name == "chairs" ? new[] { false, true, true } : new[] { false, true })
         {
             if (only != null && only != name && only != name.Split(':')[0]) continue;
@@ -134,7 +134,7 @@ static partial class Program
                         Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, eye, 50, new(there.x, 0, there.z), 6);
                     }
                     else
-                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name is "skittles" or "tasers" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 }
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);
@@ -162,9 +162,11 @@ static partial class Program
             if (live != null)
                 File.WriteAllBytes(System.IO.Path.Combine(wav, $"{name}-{(on ? "on" : "off")}.raw"), heard.SelectMany(BitConverter.GetBytes).ToArray());
             Console.WriteLine();
-            // Lying still on the ground (or, thrown at furniture, on a table), or up again: nobody in the air.
-            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.Contains(':') ? 1.2 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
+            // Lying still on the ground (or, thrown at furniture, on a table or over a market stall of 1.1 m), or up again: nobody in the air.
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.Contains(':') ? 1.35 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
+            // Shot again and again where he lies he slides; a shotgun used to throw him 2.5 m up, past the windows.
+            if (on && name.StartsWith("shots:")) foreach (var h in high.Where(h => h.Value > 1.6)) { wrong = true; Console.WriteLine($"    {h.Key} flew {h.Value:0.0} m up"); }
             if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 2; }
             foreach (var why in Knocked(w, real, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
             if (on)
@@ -191,7 +193,8 @@ static partial class Program
                     if (real.things.Count < chairs0) { wrong = true; Console.WriteLine($"    the next call, at {site.id}, has {real.things.Count} things to knock over, not {chairs0}"); }
                 }
             }
-            if (hit != null && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
+            // (Shot again where they lie until the seventh second: some are still on their way.)
+            if (hit != null && !name.StartsWith("shots:") && w.t > hit.t + 5 && apart.Count > 0) { wrong = true; Console.WriteLine("    drawn elsewhere than the rules have them: " + string.Join(", ", apart)); }
             if (on && sunk.Bad(name.Contains(':'))) wrong = true;
             // One step of the falls that takes this long is a hitch everybody feels (a search for a chair's way out took 530).
             if (on && System.Text.RegularExpressions.Regex.Match(limp.Told, @"a picture, worst ([\d.]+)") is { Success: true } slow && double.Parse(slow.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > 250) wrong = true;

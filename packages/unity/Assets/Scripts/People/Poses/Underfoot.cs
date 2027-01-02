@@ -104,6 +104,29 @@ namespace PaidLeave.People
         static readonly Vector3 at = new Vector3(), UP = new Vector3(0, 1, 0);
         static readonly List<Patch> under = new List<Patch>();
 
+        /// The furniture that can be knocked over, standing or toppled: whoever has it adds a patch for each that is near `eye`.
+        /// Indoors there is no sun, and a chair on its side seemed to lie a little above the floor.
+        public static Action<Vector3, List<Patch>> things;
+
+        /// The patch under a box: `half` its size, `turn` and `mid` as it lies now. Null: it is up in the air, or on a table.
+        public static Patch? Under(Vector3 mid, Quaternion turn, Vector3 half)
+        {
+            a.Set(half.x, 0, 0).ApplyQuaternion(turn);
+            b.Set(0, half.y, 0).ApplyQuaternion(turn);
+            at.Set(0, 0, half.z).ApplyQuaternion(turn);
+            var dark = 0.8 * Near(mid.y - Math.Abs(a.y) - Math.Abs(b.y) - Math.Abs(at.y) - Hills.Y(mid.x, mid.z), 0.06, 0.4);
+            if (dark < 0.05) return null;
+            // Along whichever side reaches furthest over the floor.
+            var along = a;
+            if (b.x * b.x + b.z * b.z > along.x * along.x + along.z * along.z) along = b;
+            if (at.x * at.x + at.z * at.z > along.x * along.x + along.z * along.z) along = at;
+            var l = Math.Max(1e-6, PaidLeave.Sim.V8.Hypot(along.x, along.z));
+            double dx = along.x / l, dz = along.z / l;
+            double Far(double x, double z) => Math.Abs(a.x * x + a.z * z) + Math.Abs(b.x * x + b.z * z) + Math.Abs(at.x * x + at.z * z);
+            // (The spot fades out towards its edge: a little wider than the thing itself.)
+            return new Patch { x = mid.x, z = mid.z, yaw = PaidLeave.Sim.V8.Atan2(dx, dz), @long = Far(dx, dz) * 2 + 0.25, wide = Far(dz, -dx) * 2 + 0.25, dark = dark };
+        }
+
         /// The patches of everybody standing in `scene` itself, seen from `eye`, laid on the ground. `into` is filled
         /// afresh with at most `MOST`; its vectors are used again from picture to picture.
         public static int Lay(Object3D scene, Vector3 eye, LaidPatch[] into)
@@ -115,6 +138,15 @@ namespace PaidLeave.People
                     continue;
                 under.Clear();
                 PatchesUnder(o, under);
+                Put();
+            }
+            under.Clear();
+            things?.Invoke(eye, under);
+            Put();
+            return n;
+
+            void Put()
+            {
                 foreach (var p in under)
                 {
                     if (n == MOST) break;
@@ -129,7 +161,6 @@ namespace PaidLeave.People
                     l.dark = p.dark * DARK;
                 }
             }
-            return n;
         }
     }
 }
