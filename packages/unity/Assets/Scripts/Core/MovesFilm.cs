@@ -15,6 +15,8 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string what, bool partner = false)
         {
             play.NoRadio = true;
+            // The list of keys lies over a third of the picture.
+            play.Input.ShowHelp = false;
             if (what == "wheel") Wheel(play); else if (what == "drive") Drive(play); else if (what == "wires") Wires(play); else Kick(play, partner);
         }
 
