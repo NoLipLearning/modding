@@ -1259,6 +1259,20 @@ static partial class Program
             app.Alone("hot-air", 12);
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
+            // Seen from outside while they get dressed (Eric, Jan 2, #710), then through their own camera again; whoever walks off undressed as well.
+            app.Alone("hot-air:suit", 12);
+            Turn(3.3);
+            Want(app.Play.Dressing && Hud().Contains("press F") && app.Play.DisplayReads().Length > 0, "getting dressed is seen from outside, with the key to press: " + Hud());
+            Look("suit-up");
+            Turn(5, () => !app.Play.Dressing);
+            Want(!app.Play.Dressing && app.Play.World.officer.gear.Count == Sim.Protest.GEAR.Length && app.Play.World.t is > 6.5 and < 8.5, $"then it is the bodycam again, at {app.Play.World.t:0.0} s");
+            app.Alone("hot-air", 12);
+            app.Play.TestInput = i => i.move = new Sim.XZ { x = 0, z = 1 };
+            Turn(0.3);
+            Want(app.Play.Dressing, "it begins outside");
+            Turn(2);
+            Want(!app.Play.Dressing && (app.Play.World.officer.gear?.Count ?? 0) == 0, "walking off undressed is seen through the bodycam");
+            Sim.Protest.SuitUp = false;
             // And as a call in the middle of a shift, to its end and on with the shift.
             app.Alone("shift:hot-air", 12);
             var street = app.Play.World;

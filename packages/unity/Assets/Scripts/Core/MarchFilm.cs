@@ -38,6 +38,24 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:suit --seconds=11`: getting dressed as a player does it who takes one piece a second, and the first ones come (with `--suit-up`: seen from outside).
+        public static void Suit(Play play)
+        {
+            Protest.SuitUp = true;
+            play.NoRadio = true;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var n = w.officer.gear?.Count ?? 0;
+                if (n < Protest.GEAR.Length) i.interact = w.t > 1 + n * 0.95 && w.t < 1.1 + n * 0.95;
+                else if (w.t > 9)
+                {
+                    var b = MarchBot.Input(w, 0);
+                    (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
+                }
+            };
+        }
+
         /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
         public static void Full(Play play)
         {

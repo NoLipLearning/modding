@@ -248,6 +248,8 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>The use key puts on the next piece, one at a time. True: the key was for that.</summary>
+        /// (Seen from outside each piece takes its time: Core/SuitUp.cs, `--suit-up`.)
+        public static bool SuitUp = false;
         public static bool PutOn(World world, bool pressed)
         {
             if (!On(world)) return false;
@@ -255,7 +257,7 @@ namespace PaidLeave.Sim
             o.gear ??= new List<string>();
             if (!pressed || o.gear.Count >= GEAR.Length || world.t < o.gearAt || !o.alive || o.seated == true) return false;
             o.gear = new List<string>(o.gear) { GEAR[o.gear.Count] };
-            o.gearAt = world.t + 0.45;
+            o.gearAt = world.t + (SuitUp ? 0.8 : 0.45);
             double oi = world.officers.IndexOf(o);
             world.events.Add(new SimEvent { t = world.t, type = "riotGear", kind = o.gear[o.gear.Count - 1], oi = oi > 0 ? oi : (double?)null });
             if (o.gear.Count == GEAR.Length) o.weapon = 3;
