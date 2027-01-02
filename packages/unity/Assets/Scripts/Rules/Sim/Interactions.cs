@@ -333,7 +333,7 @@ namespace PaidLeave.Sim
             if (input.kick == true)
             {
                 var k = Doors.KickableDoor(world);
-                if (k >= 0 && Doors.KickDoor(world, k)) Rooms.StartleFromKick(world, k);
+                if (k >= 0 && Doors.KickDoor(world, k) && !Doors.NewKick) Rooms.StartleFromKick(world, k);
             }
             if (!CanCuff(world)) o.autoCuff = false;
             if ((input.interact || o.autoCuff) && CanCuff(world) && !busy)

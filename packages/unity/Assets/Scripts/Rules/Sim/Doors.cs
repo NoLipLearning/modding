@@ -5,8 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace PaidLeave.Sim
 {
+    public sealed partial class Officer
+    {
+        // One-based panel index, positive during wind-up, negative during recovery.
+        public int kickPanel;
+    }
+
     public static class Doors
     {
+        public static bool NewKick;
+        public const double Contact = 5.0 / 30;
         internal const double SWING = 5;
 
         internal const double THICK = 0.05;
@@ -299,7 +307,7 @@ namespace PaidLeave.Sim
             return n;
         }
 
-        /// <summary>Kicks a door fully open at once, breaking a lock. Returns whether it did anything.</summary>
+        /// <summary>Kicks a door open, breaking a lock. Returns whether it did anything.</summary>
         public static bool KickDoor(World world, double i)
         {
             var def = world.level.doors[(int)i];
@@ -307,6 +315,17 @@ namespace PaidLeave.Sim
             var o = world.officer;
             if (def.kind == "gate" || st.open || world.t < o.kickReadyAt) return false;
             o.kickReadyAt = world.t + KICK_COOLDOWN;
+            if (NewKick)
+            {
+                o.kickPanel = (int)i + 1;
+                return true;
+            }
+            Strike(world, i, st);
+            return true;
+        }
+
+        static void Strike(World world, double i, DoorState st)
+        {
             SwingAway(world, i);
             st.locked = false;
             st.peek = false;
@@ -315,7 +334,6 @@ namespace PaidLeave.Sim
             // Off its hinges now: it stays where it is.
             st.sticky = null;
             DoorEvent(world, i, "kick");
-            return true;
         }
 
         /// <summary>Notes who it was that opened a door by walking into it, so a hand goes to it (`jolts.ts`).</summary>
@@ -379,6 +397,25 @@ namespace PaidLeave.Sim
                     if (Math.Abs(target - st.angle) < 1e-9) st.fast = false;
                 }
             );
+            if (!NewKick) return;
+            for (int seat = 0; seat < world.officers.Count; seat++)
+            {
+                var o = world.officers[seat];
+                if (o.kickPanel <= 0 || world.t + 1e-8 < o.kickReadyAt - KICK_COOLDOWN + Contact) continue;
+                int index = o.kickPanel - 1;
+                o.kickPanel = 0;
+                if (!o.alive || o.away == true || o.seated == true || index >= world.doors.Count) continue;
+                var panel = world.doors[index];
+                if (panel.open || DoorDistance(world, index, o.pos) > USE_RANGE + .01) continue;
+                o.kickPanel = -index - 1;
+                // Resolve once, in seat order. The lock, sound and startle all wait for contact.
+                WorldRules.AsOfficer(world, seat, () =>
+                {
+                    Strike(world, index, panel);
+                    panel.angle += Js.Sign(OpenTo(world.level.doors[index], panel) - panel.angle) * .012;
+                    Rooms.StartleFromKick(world, index);
+                });
+            }
         }
     }
 }

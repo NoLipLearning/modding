@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../rules-check/Rules.csproj" /></ItemGroup>
   <ItemGroup><Compile Include="../../../packages/unity/Assets/Scripts/Core/DoorKickMotion.cs" /></ItemGroup>
 </Project>

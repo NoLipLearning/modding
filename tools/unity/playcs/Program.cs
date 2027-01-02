@@ -110,6 +110,7 @@ static partial class Program
 
     static int Main(string[] args)
     {
+        PaidLeave.Sim.Doors.NewKick = args.Contains("--new-kick") || Environment.GetEnvironmentVariable("NEW_KICK") == "1";
         var content = "content";
         while (!Directory.Exists(content + "/levels")) content = "../" + content;
         if (args.Length > 0 && args[0] == "desk") return AtTheDesk(content);

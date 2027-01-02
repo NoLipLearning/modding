@@ -153,6 +153,7 @@ namespace PaidLeave.Core
             // Wilder falls and crashes (Rules/Sim/Mayhem.cs); --old-falls: as they were. Before anything of a level is made. --call=chaos:skittles and others: Staged.cs.
             Sim.Mayhem.On = !args.Contains("--old-falls");
             // Somebody may fight the handcuffs (Rules/Sim/Scuffle.cs); --old-cuffs: nobody does. To film it: --call=chaos:cuffs.
+            Sim.Doors.NewKick = args.Contains("--new-kick");
             Sim.Scuffle.On = !args.Contains("--old-cuffs");
             // Getting dressed for the riot seen from outside (Core/SuitUp.cs); off until Eric has seen a clip.
             Sim.Protest.SuitUp = args.Contains("--suit-up");
