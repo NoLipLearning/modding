@@ -9,17 +9,20 @@ using IPerson = PaidLeave.People.IPerson;
 namespace PaidLeave.Core
 {
     /// In a big crowd (Rules/Sim/Mobs.cs) not everybody is posed anew in every picture: the nearest are, the rest some thirty or fifteen times a
-    /// second, and whoever is behind the lens hardly ever. Everybody still goes where the rules have them in every picture. Only for what is drawn.
+    /// second, and whoever is behind the lens hardly ever. No picture poses more than `Most` of the others, or a slow computer would have to pose all
+    /// of them every time and get slower still: whoever has waited longest for their distance goes first. Everybody still goes where the rules have them in every picture. Only for what is drawn.
     public sealed class Glances
     {
-        /// This many of the nearest are always posed.
-        const int NEAREST = 16;
+        /// This many of the nearest are always posed, if they are this near (m).
+        const int NEAREST = 8;
+        const double BESIDE = 6;
+        /// So many of the others at most in one picture, by the quality that is set (`AppUnity`): 12 for High.
+        public static int Most = 12;
+        /// From here on, and from here on (m), less often still.
+        const double NEAR = 12, FAR = 24;
         /// In a blow-up suit there is little to see of a pose: only so many are always posed, and nearer ones than these (m) some thirty times a second.
         const int SUITED = 5;
         const double SUIT_FAR = 10;
-        /// So many after them (m, and people) get half the pictures, the rest a quarter.
-        const int NEAR = 44;
-        const double FAR = 24;
         /// From here on (m, seen as through the chest camera) fewer corners will do. A little nearer than that before all of them are back.
         static readonly double[] Rough = { 4.5, 11 };
         const double Back = 0.88;
@@ -29,15 +32,21 @@ namespace PaidLeave.Core
         /// How much smaller things look than through a lens of 70 degrees.
         double lens;
 
-        /// How long a pose may stand (s), a little under 1/30, 1/15 and 1/4.
-        const double SOON = 0.031, LATER = 0.064, UNSEEN = 0.25;
+        /// How long a pose may stand (s), a little under 1/30, 1/20, 1/12 and 1/4.
+        const double SOON = 0.031, NEXT = 0.048, LATER = 0.08, UNSEEN = 0.25, AWAY = 1.5, RISES = 1.6;
 
         sealed class One
         {
             public double t = double.NegativeInfinity, wall, far, gap;
             public string pose;
-            public bool lay, phone;
-            public int rank, i, rough;
+            public bool phone;
+            /// When they last lay on the ground. For `RISES` seconds after that they turn as a whole, and a kept pose would stand at an odd angle.
+            public double down = double.NegativeInfinity;
+            public bool Rises(double t, bool lies) { if (lies) down = t; return Math.Abs(t - down) < RISES; }
+            public int i, rough;
+            public bool now, unseen, changed, suited;
+            public bool Away => unseen && far > 100 && Unseen.Behind(who.Bones.root);
+            public double due;
             public bool settled;
             public Action late;
             public IPerson who;
@@ -45,6 +54,8 @@ namespace PaidLeave.Core
         readonly List<One> all = new List<One>();
         readonly List<One> byDistance = new List<One>();
         readonly Action<int, TypesFrame> pose;
+        readonly List<One> waiting = new List<One>();
+        static readonly Comparison<One> longest = (a, b) => a.due != b.due ? b.due.CompareTo(a.due) : a.i.CompareTo(b.i);
         static readonly Comparison<One> nearer = (a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.i.CompareTo(b.i);
         TypesFrame now;
         double wall;
@@ -57,10 +68,11 @@ namespace PaidLeave.Core
 
         public Glances(Action<int, TypesFrame> pose) => this.pose = pose;
 
+        int strolled;
         public void Begin(TypesFrame f, PerspectiveCamera camera, IReadOnlyList<CivilianDef> defs)
         {
             now = f;
-            Posed = 0;
+            Posed = strolled = 0;
             making = Making;
             lens = Math.Tan(camera.fov * Math.PI / 360) / Math.Tan(35 * Math.PI / 180);
             wall = Clock();
@@ -80,17 +92,36 @@ namespace PaidLeave.Core
                 var p = f.civilians[i].pos;
                 double dx = p.x - camera.position.x, dz = p.z - camera.position.z;
                 s.far = dx * dx + dz * dz;
+                // (Who swells, flies or has no air left is looked at like anybody else.)
+                s.suited = f.civilians[i].air is > 0.9 and < 1.1 && Items.Inflatable.KindOf(f.civilians[i].wear) != null;
                 byDistance.Add(s);
             }
+            People.FaceRig.Afar = Gather.On || byDistance.Count > 0;
             byDistance.Sort(nearer);
-            for (var k = 0; k < byDistance.Count; k++) byDistance[k].rank = k;
+            (People.FaceRig.PerPicture, People.FaceRig.Patience) = On && byDistance.Count > 12 ? (3, 0.5) : (7, 0.25);
+            waiting.Clear();
+            for (var k = 0; k < byDistance.Count; k++)
+            {
+                var s = byDistance[k];
+                s.now = s.who == null || f.t < s.t || k < (s.suited ? SUITED : NEAREST) && s.far < BESIDE * BESIDE;
+                if (s.now) continue;
+                s.unseen = Unseen.Is(s.who.Bones.root, s.who.Bones.neck);
+                // By the game's time and by the real one: a slowed down replay must not go in steps.
+                var old = Math.Max(f.t - s.t, wall - s.wall);
+                s.due = old / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > (s.suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? LATER : s.far > NEAR * NEAR ? NEXT : SOON);
+                if (s.due >= 1) waiting.Add(s);
+            }
+            waiting.Sort(longest);
+            for (var k = 0; k < waiting.Count && k < Most; k++) waiting[k].now = true;
         }
 
         void Roughen(IPerson h, One s)
         {
             var far = Math.Sqrt(s.far) * lens;
             var level = far > Rough[1] * (s.rough > 1 ? Back : 1) ? 2 : far > Rough[0] * (s.rough > 0 ? Back : 1) ? 1 : 0;
-            if (s.settled && level == s.rough && s.who == h) return;
+            h.Bones.root.rough = level;
+            s.changed = !(s.settled && level == s.rough && s.who == h);
+            if (!s.changed) return;
             s.rough = level;
             // Somebody new is made ready at once, so that their whole body need not go to the graphics card first.
             if (s.who != h) making = int.MaxValue;
@@ -106,25 +137,30 @@ namespace PaidLeave.Core
             {
                 passers.Add(h, s = new One());
                 var mine = s;
-                s.late = () => { var gap = Math.Min(0.3, Math.Max(0, now.t - mine.t)); (mine.t, mine.wall) = (now.t, wall); if (now.walkers != null && mine.i < now.walkers.Count) pose(mine.i, now, gap); };
+                s.late = () => { var gap = Math.Min(0.3, Math.Max(0, now.t - mine.t)); (mine.t, mine.wall) = (now.t, wall); (mine.who.Bones.root.held, mine.who.Bones.root.away) = (false, false); if (now.walkers != null && mine.i < now.walkers.Count) pose(mine.i, now, gap); };
             }
             double dx = w.pos.x - camera.position.x, dz = w.pos.z - camera.position.z;
             (s.far, s.i) = (dx * dx + dz * dz, i);
             Roughen(h, s);
-            var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.lay && s.pose == w.pose;
-            (s.who, s.lay, s.pose) = (h, w.down == true || w.body != null, w.pose);
+            var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.Rises(f.t, w.down == true || w.body != null) && s.pose == w.pose;
+            (s.who, s.pose) = (h, w.pose);
             if (plain && f.t >= s.t)
             {
-                var unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
-                if (Math.Max(f.t - s.t, wall - s.wall) < (unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > 12 * 12 ? SOON : 0))
+                s.unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
+                // Only so many of these in one picture as well, but nobody waits twice as long as they should.
+                var due = Math.Max(f.t - s.t, wall - s.wall) / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > NEAR * NEAR ? NEXT : s.far > BESIDE * BESIDE ? SOON : 1e-9);
+                if (due < 1 || due < 2 && strolled >= Most)
                 {
                     h.Bones.root.position.Set(w.pos.x, PaidLeave.People.Hills.Y(w.pos.x, w.pos.z) + (w.ride ?? w.up ?? 0), w.pos.z);
                     h.Bones.root.rotation.Set(0, w.yaw, 0);
-                    if (unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
+                    Hold(h, s);
+                    if (s.unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
                     return true;
                 }
             }
             (s.gap, s.t, s.wall) = (f.t - s.t, f.t, wall);
+            if (plain) strolled++;
+            (h.Bones.root.alive, h.Bones.root.held, h.Bones.root.away) = (true, false, false);
             return false;
         }
         /// How long since this one was posed (s), for how far their legs have gone.
@@ -134,8 +170,11 @@ namespace PaidLeave.Core
         void Done(One s)
         {
             (s.t, s.wall) = (now.t, wall);
+            if (s.who != null) (s.who.Bones.root.alive, s.who.Bones.root.held, s.who.Bones.root.away) = (true, false, false);
             Posed++;
         }
+        /// Nothing about them changes until they are posed again (Core/SceneList.cs says the same about them as before).
+        static void Hold(IPerson h, One s) => (h.Bones.root.alive, h.Bones.root.held, h.Bones.root.away) = (true, !s.changed, s.Away);
 
         /// Keeps the pose they have. Whoever lies, falls, or just took something out is always posed.
         public bool Skips(IPerson h, int i, TypesFrame f)
@@ -144,22 +183,15 @@ namespace PaidLeave.Core
             Roughen(h, s);
             var c = f.civilians[i];
             var lies = c.body != null;
-            var still = !c.gone && !lies && !s.lay && c.phone == s.phone && c.expression == null;
+            var still = !c.gone && !s.Rises(f.t, lies) && c.phone == s.phone && c.expression == null;
             // Somebody new, who stands there as they were made.
             if (s.who != h) still = false;
-            (s.lay, s.phone, s.who) = (lies, c.phone, h);
-            // (Who swells, flies or has no air left turns and tumbles: in every picture, like somebody who falls.)
-            var suited = c.air is > 0.9 and < 1.1 && Items.Inflatable.KindOf(c.wear) != null;
-            if (still && s.rank >= (suited ? SUITED : NEAREST) && f.t >= s.t)
+            (s.phone, s.who) = (c.phone, h);
+            if (still && !s.now)
             {
-                // By the game's time and by the real one: a slowed down replay must not go in steps.
-                var old = Math.Max(f.t - s.t, wall - s.wall);
-                var unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
-                if (old < (unseen ? UNSEEN : s.rank < NEAR && s.far < (suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? SOON : LATER))
-                {
-                    if (unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
-                    return true;
-                }
+                Hold(h, s);
+                if (s.unseen) Unseen.LeaveOut(h.Bones.root, h.Bones.neck, s.late);
+                return true;
             }
             Done(s);
             return false;

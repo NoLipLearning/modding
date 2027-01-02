@@ -27,6 +27,8 @@ namespace PaidLeave.Items
         readonly Dictionary<Mesh, Vector3> torn = new Dictionary<Mesh, Vector3>();
         readonly Bags.BagHold bag = new Bags.BagHold();
         readonly WornCuffs cuffs;
+        /// Both hands.
+        public bool Cuffed { get; private set; }
         Outfits.Wear wear;
         Look look;
         Variant variant;
@@ -200,6 +202,7 @@ namespace PaidLeave.Items
         public IEnumerable<Object3D> Hats { get { foreach (var l in wear.loose) if (l.what == "hat" && l.obj.parent == l.home) yield return l.obj; } }
         public void SetCuffs(bool on, (char first, bool both)? half = null)
         {
+            Cuffed = on && half == null;
             cuffs.Set(on, half);
             // The arms have moved since this picture's own update.
             if (half != null) cuffs.Update();

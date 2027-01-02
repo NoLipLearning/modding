@@ -168,9 +168,11 @@ namespace PaidLeave.Sim
             gunDamage = new List<double> { 10, 18 },
         };
 
-        /// <summary>With `--crowds` (Gather.cs): twice as many come and are up at once. As few as ever swing at the same time.</summary>
+        /// <summary>With big crowds (Gather.cs): twice as many come and are up at once. As few as ever swing at the same time.</summary>
         static readonly (double pool, double alive, double bodies, double wave) BIG = (44, 26, 14, 2);
-        static bool Big(World world) => (world.opts as WorldOpts)?.crowds == true;
+        /// <summary>Between a street as before and a big one, by how much of the crowd the computer can hold.</summary>
+        static double More(World world, double usual, double big) => usual + Math.Round((big - usual) * Gather.Of(world));
+        static double Wave(World world, double n) => n + Math.Round(n * (BIG.wave - 1) * Gather.Of(world));
 
         /// <summary>
         /// Role weights per wave, the one table (index = wave - 1, the last row is used from then on).
@@ -471,7 +473,7 @@ namespace PaidLeave.Sim
             c.pose = SkeletonRules.POSES["agitated"].Slice();
             c.blend = SkeletonRules.POSES["agitated"].Slice();
             var shootout = h.wave >= SPECIALS.shootoutEvery && h.wave % SPECIALS.shootoutEvery == 0;
-            var tough = h.wave % SPECIALS.toughEvery == 0 && h.toSpawn == WaveSize(h.wave) * (Big(world) ? BIG.wave : 1);
+            var tough = h.wave % SPECIALS.toughEvery == 0 && h.toSpawn == Wave(world, WaveSize(h.wave));
             var wedding = h.wave % SPECIALS.weddingEvery == 0;
             var role = h.rolePlan?.Shift() ?? "attacker";
             if (tough) c.hp = SPECIALS.toughHp;
@@ -579,7 +581,7 @@ namespace PaidLeave.Sim
             if (h.nextWaveAt >= 0 && world.t >= h.nextWaveAt)
             {
                 h.wave++;
-                h.toSpawn = WaveSize(h.wave) * (Big(world) ? BIG.wave : 1);
+                h.toSpawn = Wave(world, WaveSize(h.wave));
                 h.nextWaveAt = -1;
                 var stream = RngRules.CreateRng(h.roleRng ?? 0);
                 h.rolePlan = PlanRoles(stream, h.wave, h.toSpawn);
@@ -623,8 +625,8 @@ namespace PaidLeave.Sim
                 c => c.fighter != null
                 && c.state == "down"
             ).SortJs((a, b) => a.fighter.downAt - b.fighter.downAt);
-            for (int i = 0; i < down.Count - (Big(world) ? BIG.bodies : HORDE.bodyCap); i++) ClearBody(world, down[i]);
-            if (h.toSpawn > 0 && up.Count < (Big(world) ? BIG.alive : HORDE.aliveCap) && world.tick % 10 == 0)
+            for (int i = 0; i < down.Count - More(world, HORDE.bodyCap, BIG.bodies); i++) ClearBody(world, down[i]);
+            if (h.toSpawn > 0 && up.Count < More(world, HORDE.aliveCap, BIG.alive) && world.tick % 10 == 0)
             {
                 var free = world.civilians.Find(c => c.state == "gone");
                 if (free != null) Spawn(world, free);
@@ -641,6 +643,8 @@ namespace PaidLeave.Sim
             Spread(world);
         }
 
+        const double CHAIR_ROOM = 0.58;
+        static readonly List<HordeProp> NO_PROPS = new List<HordeProp>();
         /// <summary>
         /// They all run for the same officer, and the ring sends several to the same spot: whoever is on their feet
         /// makes room for the next one, so a mob is never two people standing in one place (Eric, Dec 24).
@@ -656,6 +660,21 @@ namespace PaidLeave.Sim
                             PersonalSpace.MakeRoom(world, a.pos, b.pos);
                 }
             );
+            // Nor through a chair that waits to be picked up, the cart or a tree.
+            foreach (var c in up)
+            {
+                double x = c.pos.x, z = c.pos.z;
+                foreach (var p in world.horde?.props ?? NO_PROPS)
+                {
+                    if (p.kind != "chair" || p.gone) continue;
+                    double px = c.pos.x - p.pos.x, pz = c.pos.z - p.pos.z, d = Math.Sqrt(px * px + pz * pz);
+                    if (d >= CHAIR_ROOM || d < 1e-4) continue;
+                    var k = Math.Min(CHAIR_ROOM - d, 0.16) / d;
+                    (c.pos.x, c.pos.z) = (c.pos.x + px * k, c.pos.z + pz * k);
+                }
+                Gather.RoundThings(world.level, c.pos);
+                if (c.pos.x != x || c.pos.z != z) Player.Collide(c.pos, 0.28, StopCar.GeometryNow(world).solids, world.level.bounds);
+            }
         }
 
         /// <summary>

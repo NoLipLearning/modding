@@ -217,13 +217,15 @@ namespace PaidLeave.People
 
         /// The clothes' picture in the colours they have now. A passer-by in clothes nobody has worn yet walks in with the parts that are ready, and
         /// gets the others one at a time (`Update`): all at once is a hitch.
-        void Picturize()
+        /// `more`: only what was waiting, the rest is there already.
+        void Picturize(bool more = false)
         {
             var data = picture.source.data;
+            var some = more ? toBake.ToArray() : parts;
             toBake = new List<Piece>();
             float[] of = null;
             byte[] colours = null;
-            foreach (var p in parts)
+            foreach (var p in some)
             {
                 if (p == null || p.seg.painted < 0) continue;
                 if (!BodyShapes.TryTile(p.tileKey, out var tile)) { toBake.Add(p); continue; }
@@ -358,11 +360,11 @@ namespace PaidLeave.People
             {
                 var some = false;
                 foreach (var p in toBake) some |= BodyShapes.HasTile(p.tileKey);
-                if (some) Picturize();
+                if (some) Picturize(true);
                 else if (!(BodyShapes.Painter?.Invoke(madeAs, low) ?? false) && BodyShapes.Now() - BodyShapes.bakedAt > 30)
                 {
                     BodyShapes.Tile(toBake[0].seg, variant, low);
-                    Picturize();
+                    Picturize(true);
                     BodyShapes.bakedAt = BodyShapes.Now();
                 }
             }
@@ -793,8 +795,9 @@ namespace PaidLeave.People
                 var colour = p.whole.GetAttribute("color");
                 if (had.shape == null || had.colour != colour || had.version != colour.version)
                 {
-                    if (made <= 0) { all = false; continue; }
-                    made -= Rough.Has(p.built, level - 1) ? 1 : 8;
+                    // Somebody new waits for it (`made` has no end then); the others stay finer until it is there.
+                    if (made <= 0 || made < 1000 && !Rough.Has(p.built, level - 1)) { all = false; continue; }
+                    made--;
                     had.shape?.Dispose();
                     p.rough[level - 1] = had = (Rough.Of(p.built, level - 1).Worn(p.whole), colour, colour.version);
                 }
