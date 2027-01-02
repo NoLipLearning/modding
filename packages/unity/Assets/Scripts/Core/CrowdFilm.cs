@@ -65,6 +65,41 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `shift:bank-heist`: a shift with that call in it. The officer is brought there as soon as it comes in, looks at the people who came to look,
+        /// walks up to them, and fires into the air ten seconds later. The film begins with the call.
+        public static void InShift(Play play)
+        {
+            play.Input.Resume();
+            play.Autopilot = (shift, w) =>
+            {
+                var i = WorldRules.EmptyInput(w);
+                if (shift.calls.Find(c => c.state == "enRoute") is { } to) (w.officer.seated, w.officer.pos) = (null, new Vec3(to.at));
+                // A call only comes once somebody answers the radio.
+                else i.answer = true;
+                return i;
+            };
+            for (var k = 0; k < 30 * 240 && play.Shift.call == null; k++) play.Advance(1 / 30.0);
+            // With an autopilot nothing happens by itself.
+            play.Autopilot = null;
+            var call = play.Shift.call;
+            MobPlan most = null;
+            foreach (var p in Who(call)) if (most == null || p.n > most.n) most = p;
+            if (most == null) return;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                if (w != call) return;
+                var (t, o) = (w.t, w.officer);
+                double dx = most.at.x - o.pos.x, dz = most.at.z - o.pos.z, far = System.Math.Sqrt(dx * dx + dz * dz);
+                i.yaw = o.yaw + SharedMath.WrapAngle(System.Math.Atan2(-dx, -dz) - o.yaw) * 0.12;
+                i.pitch = t > 9.4 && t < 10.6 ? 0.9 : 0;
+                i.move = new XZ { x = 0, z = t < 9 && far > 7 ? 1 : 0 };
+                if (t > 8 && t < 8.1) i.weapon = 1;
+                i.aim = t > 9 && t < 11;
+                i.fire = t > 10 && t < 10.06;
+            };
+        }
+
         /// Along Main Street.
         public static void Street(Play play)
         {

@@ -497,9 +497,19 @@ namespace PaidLeave.Core
                 CrowdFilm.Street(Play);
                 return;
             }
+            // "shift:bank-heist": that call in the middle of a shift, as it comes to a player, seen through the officer's own camera (CrowdFilm.cs).
+            if (call.StartsWith("shift:") && Files.ShiftCalls.Exists(c => c.id == call.Substring(6)))
+            {
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("early", true), ("only", call.Substring(6))));
+                Desk.Mode = "play";
+                untidy = true;
+                Sounds.Scene("world");
+                CrowdFilm.InShift(Play);
+                return;
+            }
             // A name nobody knows would quietly play the first call there is.
             if (!horde && !march && Files.Book.Incident(call) == null)
-                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:. By themselves: horde, look:street, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";

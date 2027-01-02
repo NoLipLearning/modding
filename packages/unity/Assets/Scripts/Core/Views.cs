@@ -241,7 +241,7 @@ namespace PaidLeave.Core
             Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
-            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f));
+            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f), (i, f) => Falls?.Limp(Id(civDefs, i), f, f.civilians[i].body));
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
             whole = Build(first);

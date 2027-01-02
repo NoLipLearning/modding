@@ -68,6 +68,8 @@ namespace PaidLeave.Sim
         /// On the way out from among the fallen, until then: no other fright turns them round.
         public double outBy;
         public double stuck;
+        /// <summary>Ways tried since they last got anywhere.</summary>
+        public double tried;
         /// <summary>Ticks between two people on the ground with no way out.</summary>
         public double wedged;
         /// <summary>No second stumble before this.</summary>
@@ -502,8 +504,8 @@ namespace PaidLeave.Sim
                 // Still getting up they aren't stuck, and their legs don't run.
                 var rises = world.rising?[c.id] != null;
                 // Nobody crouches among those who lie there while there is a way out.
-                if (m.act == "duck" && !rises && !reeling && c.state == "idle" && floor.Lying(c.pos.x, c.pos.z, out _, out _) < NEXT_TO) Out(world, c, solids);
-                Stuck(world, c, rises ? 0 : want);
+                if (m.act == "duck" && !rises && !reeling && c.state == "idle" && floor.Lying(c.pos.x, c.pos.z, out _, out _) < NEXT_TO && world.t >= m.outBy) Out(world, c, solids);
+                Stuck(world, c, rises ? 0 : want, solids);
                 Show(c, Pose(world, c, reeling), yaw, rises ? 0 : Math.Min(speed, got), c.mob.act == "flinch" || c.mob.act == "duck" ? 14 : 7);
             }
             shown.Clear();
@@ -856,22 +858,37 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>A third of a second of running and hardly anywhere, or only to and fro: try another way.</summary>
-        static void Stuck(World world, Civilian c, double want)
+        static void Stuck(World world, Civilian c, double want, List<IAabb> solids)
         {
             var m = c.mob;
-            if (want < 1 || m.stuck == 0) (m.markX, m.markZ, m.stuck) = (c.pos.x, c.pos.z, 0);
-            if (want < 1) return;
+            // (Whoever limps away is slow, and wants to get on all the same.)
+            var least = m.act == "flee" ? 0.5 : 1;
+            if (want < least || m.stuck == 0) (m.markX, m.markZ, m.stuck) = (c.pos.x, c.pos.z, 0);
+            if (want < least) return;
             m.stuck += Types.DT;
             if (m.stuck < 0.3) return;
             double x = c.pos.x - m.markX, z = c.pos.z - m.markZ, far = want * m.stuck * 0.4;
             m.stuck = 0;
-            if (x * x + z * z > far * far) return;
+            if (x * x + z * z > far * far)
+            {
+                m.tried = 0;
+                return;
+            }
+            if (m.act == "flee")
+            {
+                // A wall, a post or the end of the town: the nearest way that is open. Not the same one twice, and not for ever.
+                var was = m.bend;
+                if (++m.tried < 4 && Out(world, c, solids) && Math.Abs(m.bend - was) > 0.1) return;
+                if (m.tried < 3) return;
+                // No way on: down they go, with their back to it, and they stay there for a bit.
+                (m.bend, m.tried) = (0, 0);
+                m.outBy = world.t + 1.5;
+                Act(c, "duck", world.t + 1 + m.nerve * 1.5);
+                return;
+            }
             // Along the wall, to their own side; then further round.
             m.bend += m.beat > Math.PI ? 0.9 : -0.9;
-            if (Math.Abs(m.bend) < 1.5) return;
-            // No way on: down they go, with their back to the wall.
-            m.bend = 0;
-            if (m.act == "flee") Act(c, "duck", world.t + 1 + m.nerve * 1.5);
+            if (Math.Abs(m.bend) >= 1.5) m.bend = 0;
         }
 
         /// <summary>Two or more of them lie in the next few steps, and one of them right in the way.</summary>
@@ -891,16 +908,25 @@ namespace PaidLeave.Sim
             return n > 1;
         }
 
-        /// <summary>In among the fallen: the way out that is least out of their way, and they run there. False: there is none.</summary>
+        static readonly List<IAabb> none = new List<IAabb>();
+        /// <summary>In among the fallen, or stuck: the way out that is least out of their way, and they run there. False: there is none.</summary>
         static bool Out(World world, Civilian c, List<IAabb> solids)
         {
             var m = c.mob;
             double ax = c.pos.x - m.from.x, az = c.pos.z - m.from.z, l = Math.Sqrt(ax * ax + az * az);
             if (l < 0.01) return false;
             (ax, az) = (ax / l, az / l);
+            var at = new Vec3();
             bool Open(double x, double z)
             {
                 foreach (var b in solids) if (x > b.minX - R && x < b.maxX + R && z > b.minZ - R && z < b.maxZ + R) return false;
+                // What only pushes them aside: the end of the town, posts, signs and branches, cars and closed doors.
+                (at.x, at.y, at.z) = (x, c.pos.y, z);
+                Player.Collide(at, R, none, world.level.bounds);
+                Gather.RoundThings(world.level, at);
+                VehicleRules.CollideCars(world, at, R);
+                Doors.CollideDoors(world, at, R);
+                if (Math.Abs(at.x - x) + Math.Abs(at.z - z) > 0.03) return false;
                 return floor.Lying(x, z, out _, out _) > LIE - 0.1;
             }
             for (var i = 0; i < 16; i++)

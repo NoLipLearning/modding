@@ -152,7 +152,7 @@ namespace PaidLeave.Core
             var mods = Texts(o["mods"]);
             var shift = Sim.ShiftRules.CreateShift(book.LevelOf(PatrolMap), new Sim.ShiftOpts
             {
-                seed = o["seed"].Number, incidents = files.ShiftCalls, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]),
+                seed = o["seed"].Number, incidents = Text(o, "only") is { } only ? files.ShiftCalls.FindAll(c => c.id == only) : files.ShiftCalls, driverMode = Text(o, "driverMode"), twists = Twists(o["twists"]),
                 ragdoll = files.Ragdoll(Text(o, "ragdoll")), equipment = files.Equipment, tutorial = Text(o, "tutorial") is { } ride ? book.IncidentOf(ride) : null,
                 length = Number(o, "length"), spike = Text(o, "spike"), pursuitRun = Flag(o, "pursuitRun"), freeRoam = Flag(o, "freeRoam"),
                 firstShift = Flag(o, "firstShift"), early = Flag(o, "early"), mods = mods, crowds = Sim.Gather.On ? true : (bool?)null, crowd = Sim.Gather.On ? Sim.Gather.Share : null, daily = Text(o, "daily"), time = Text(o, "time"),
