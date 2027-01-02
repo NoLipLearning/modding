@@ -365,8 +365,14 @@ namespace PaidLeave.Replay
             var h = 86.0 + wrapped.Sum(ls => ls.Count * 23 + 10);
             ctx.FillStyle = "#f4f1ea";
             ctx.FillRect(x, y, w, h);
-            Txt(ctx, "FOR IMMEDIATE RELEASE", x + 20, y + 32, 15, "#8a1c1c", "left", Display, "700");
-            Txt(ctx, "Paid Leave PD · Office of Public Affairs", x + 20, y + 54, 13, "#4a4a4a", "left", Display, "500");
+            // Plain ink: the dark edge that `Txt` gives words over the footage made these unreadable on paper.
+            ctx.TextAlign = "left";
+            ctx.Font = $"700 19px {Display}";
+            ctx.FillStyle = "#8a1c1c";
+            ctx.FillText("FOR IMMEDIATE RELEASE", x + 20, y + 32);
+            ctx.Font = $"500 16px {Display}";
+            ctx.FillStyle = "#4a4a4a";
+            ctx.FillText("Paid Leave PD · Office of Public Affairs", x + 20, y + 54);
             var ty = y + 84;
             ctx.FillStyle = "#1c1c1c";
             ctx.TextAlign = "left";
@@ -391,7 +397,8 @@ namespace PaidLeave.Replay
             const double x = 150, w = W - 300;
             var head = WrapLines(ctx, n.headline, w - 40, 28);
             var h = 74 + head.Count * 32;
-            var y = H - h - 70;
+            // Above the buttons, which covered its last line.
+            var y = Math.Min(H - 70, s.floor - 8) - h;
             ctx.FillStyle = "#ece6d6";
             ctx.FillRect(x, y, w, h);
             ctx.FillStyle = "#1a1812";

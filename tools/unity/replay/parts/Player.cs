@@ -184,6 +184,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
     public void Wound(Ev e, bool live) => Say("wound", e, live, e.si, (string?)(e.Other("hit") as JObject)?["kind"]);
     public void ResetGore() => Say("gore.reset");
     public void UpdateGore(double dt) => Say("gore", dt);
+    public void SkipGore(double dt) { }
     public void Jolt(Ev e) => Say("jolt", e);
     public void AnimalHit(Ev e) => Say("animalHit", e);
     public void OfficerAct(Ev e) => Say("officerAct", e);

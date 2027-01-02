@@ -96,6 +96,9 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Key hints** don't say again what the prompt already says, and letters on signs are measured before they are painted, so they fit.
 - **A camera circling a room** leaves nothing hanging in the air where a wall was taken away: window panes, panels, lamps, the bricks, sign and awning outside, or the glass of a jukebox. Tall furniture goes whole or stays whole, and the shops further on keep their fronts. Signs keep their letters, and a hanging sign goes with its letters. What was in the way stays away for a second, so nothing blinks, and so does a pillar or a wall right in front of the lens.
 - **The incident video**: the drone's display and every label stay above the buttons and off the subtitles, and "Caption size" counts there too.
+- **A jump in the incident video** leaves pools of blood as big as they were at that moment (they began again from nothing).
+- **An officer who stays down** is shown by a camera under the ceiling or on a pole 2.6 s after the fall, if they lie there for more than 7 s. Where no camera sees them the video goes to its summary. Whoever picked the bodycam view keeps it.
+- **The video's summary page**: the newspaper ends above the buttons, and the press release's heading has no dark edge.
 - **The horde** has no radio call, task list or "Code 4" of the bar fight; on patrol with no call running there is no "Code 4" either.
 - **A ticket** for somebody who was stopped for nothing in particular names no reason (it said "{reason}").
 - **The talk list** keeps off the readout on the taser.
