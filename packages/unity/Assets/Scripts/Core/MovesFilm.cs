@@ -6,6 +6,7 @@ namespace PaidLeave.Core
 {
     /// `--call=move:wheel --seconds=16`: the officer gets in, drives off, turns hard both ways, slides with the handbrake, stops and gets out.
     /// `--call=move:kick --seconds=5`: a shut door kicked in, through the bodycam. `move:kick:partner`: a partner kicks it, and the officer looks on.
+    /// `--call=move:wires --seconds=10`: the taser through an open doorway; the officer steps aside until the wall is between them, comes back, and the door shuts.
     public static class MovesFilm
     {
         public const string Call = "drunk-disorderly";
@@ -13,7 +14,7 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string what, bool partner = false)
         {
             play.NoRadio = true;
-            if (what == "wheel") Wheel(play); else Kick(play, partner);
+            if (what == "wheel") Wheel(play); else if (what == "wires") Wires(play); else Kick(play, partner);
         }
 
         static void Wheel(Play play)
@@ -62,6 +63,45 @@ namespace PaidLeave.Core
             return (best.at, best.yaw);
         }
 
+        static void Wires(Play play)
+        {
+            var door = -1;
+            Vec3 from = null, beside = null, middle = null, mark = null;
+            double yaw = 0, pitch = 0, aside = 1;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var (o, d) = (w.officer, w.driver);
+                (i.move, i.fire, i.aim, i.interact, i.sprint) = (new XZ(), false, false, false, false);
+                if (door < 0)
+                {
+                    (door, from, beside, middle) = Shut(w, 2.2);
+                    if (door < 0) throw new InvalidOperationException("No shut door with room on both sides in this call.");
+                    double dx = (middle.x - from.x) / 2.2, dz = (middle.z - from.z) / 2.2;
+                    mark = new Vec3 { x = middle.x + dx * 2, y = middle.y, z = middle.z + dz * 2 };
+                    o.pos = new Vec3(from);
+                    yaw = Math.Atan2(-dx, -dz);
+                    // To the side with room: right of him is (-dz, dx).
+                    aside = (beside.x - from.x) * -dz + (beside.z - from.z) * dx > 0 ? 1 : -1;
+                    PaidLeave.Sim.Doors.ToggleDoor(w, door);
+                }
+                if (w.t < 1.5)
+                {
+                    DriverActions.SetState(w, "standing");
+                    (o.pos, d.pos, d.yaw) = (new Vec3(from), new Vec3(mark), yaw + Math.PI);
+                }
+                i.weapon = o.weapon == 2 ? (double?)null : 2;
+                var eye = PaidLeave.Sim.Player.EyeOf(o);
+                double x = d.pos.x - eye.x, z = d.pos.z - eye.z, k = 1 - Math.Exp(-9 * Types.DT);
+                // Eyes on the doorway once he is down: that is where the wires are.
+                pitch += (Math.Atan2(d.pos.y + (w.t < 2 ? 0.9 : 0.4) - eye.y, Math.Sqrt(x * x + z * z)) - pitch) * k;
+                yaw += SharedMath.WrapAngle(Math.Atan2(-x, -z) - yaw) * k;
+                (i.yaw, i.pitch, i.aim, i.fire) = (yaw, pitch, w.t < 2, w.t is > 1.6 and < 1.67);
+                i.move = new XZ { x = w.t is > 3 and < 3.8 ? aside : w.t is > 4.6 and < 5.4 ? -aside : 0, z = 0 };
+                if (w.t > 6.2 && w.doors[door].open) PaidLeave.Sim.Doors.ToggleDoor(w, door);
+            };
+        }
+
         static void Kick(Play play, bool partner)
         {
             var door = -1;
@@ -92,21 +132,23 @@ namespace PaidLeave.Core
         }
 
         /// A shut door, where to stand before it, and where to look on from: nothing in the way of either.
-        static (int, Vec3, Vec3, Vec3) Shut(World w)
+        static (int, Vec3, Vec3, Vec3) Shut(World w, double through = 0)
         {
             for (var n = 0; n < w.level.doors.Count; n++)
             {
                 var d = w.level.doors[n];
                 if (d.kind == "gate" || w.doors[n].open || w.doors[n].peek || w.doors[n].off != null) continue;
+                // Through a doorway, both of them indoors: from the street a front door is dark.
+                if (through > 0 && (d.id.Contains("front") || d.id.Contains("back") || d.id.Contains("side") || d.id.Contains("lobby"))) continue;
                 var ends = PaidLeave.Sim.Doors.DoorSegment(d, 0);
                 double x = (ends[0].x + ends[1].x) / 2, z = (ends[0].z + ends[1].z) / 2, ax = (ends[1].x - ends[0].x) / d.width, az = (ends[1].z - ends[0].z) / d.width;
                 foreach (var side in new[] { 1, -1 })
                     foreach (var left in new[] { 1, -1 })
                     {
                         Vec3 At(double out_, double along) { double px = x - az * side * out_ + ax * left * along, pz = z + ax * side * out_ + az * left * along; return new Vec3 { x = px, y = SharedTerrain.HeightAt(w.level, px, pz), z = pz }; }
-                        Vec3 a = At(0.95, 0), b = At(2.3, 2);
+                        Vec3 a = At(through > 0 ? through : 0.95, 0), b = At(2.3, 2);
                         Vec3 Up(Vec3 p) => new Vec3 { x = p.x, y = p.y + 1, z = p.z };
-                        if (Raycast.LineOfSight(w, Up(a), Up(b)) && Raycast.LineOfSight(w, Up(a), Up(At(3, 0))) && Raycast.LineOfSight(w, Up(b), Up(At(2.3, 2.8)))) return (n, a, b, new Vec3 { x = x, y = a.y, z = z });
+                        if ((through <= 0 || Raycast.LineOfSight(w, Up(a), Up(At(0.2, 0))) && Raycast.LineOfSight(w, Up(At(-0.2, 0)), Up(At(-2.8, 0)))) && Raycast.LineOfSight(w, Up(a), Up(b)) && Raycast.LineOfSight(w, Up(a), Up(At(3, 0))) && Raycast.LineOfSight(w, Up(b), Up(At(2.3, 2.8)))) return (n, a, b, new Vec3 { x = x, y = a.y, z = z });
                     }
             }
             return (-1, null, null, null);

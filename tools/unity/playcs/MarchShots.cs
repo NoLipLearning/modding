@@ -29,7 +29,7 @@ static partial class Program
         return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
     }
     // "guns shots shotgun <folder> 7 3": one weapon and what it does (Core/GunsFilm.cs), through the bodycam and from the side.
-    // "guns shots wheel|kick|kick:partner <folder> 16": Core/MovesFilm.cs the same way.
+    // "guns shots wheel|wires|kick|kick:partner <folder> 16": Core/MovesFilm.cs the same way.
     static World Armed(PaidLeave.Replay.CallBook book, double seed, string gun)
     {
         var incident = book.Incident(PaidLeave.Core.GunsFilm.Call);
@@ -66,7 +66,7 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (gun == "wheel" || gun?.StartsWith("kick") == true) PaidLeave.Core.MovesFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":partner"));
+        if (gun is "wheel" or "wires" || gun?.StartsWith("kick") == true) PaidLeave.Core.MovesFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":partner"));
         else if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
         else if (suit) PaidLeave.Core.MarchFilm.Suit(play);
         else if (above) PaidLeave.Core.MarchFilm.Above(play);
@@ -393,6 +393,21 @@ static partial class Program
                     }
                 }
                 else if (o is Points dots) Dots(dots);
+                else if (o is Line line && line.geometry?.GetAttribute("position") is { } thread && line.All()[0] is { } ink)
+                {
+                    // A thread, as wide as half a finger: thinner can't be seen here.
+                    for (var k = 0; k + 1 < thread.count; k++)
+                    {
+                        Vector3 p = new Vector3(thread.GetX(k), thread.GetY(k), thread.GetZ(k)).ApplyMatrix4(line.matrixWorld), q = new Vector3(thread.GetX(k + 1), thread.GetY(k + 1), thread.GetZ(k + 1)).ApplyMatrix4(line.matrixWorld);
+                        if (!Near(p)) continue;
+                        var c = ink.color ?? new Color(0xffffff);
+                        foreach (var (dx, dy) in new[] { (0.003, 0.0), (0.0, 0.003) })
+                        {
+                            Corner(p.x - dx, p.y - dy, p.z - dx, c.r, c.g, c.b); Corner(p.x + dx, p.y + dy, p.z + dx, c.r, c.g, c.b); Corner(q.x + dx, q.y + dy, q.z + dx, c.r, c.g, c.b);
+                            Corner(p.x - dx, p.y - dy, p.z - dx, c.r, c.g, c.b); Corner(q.x + dx, q.y + dy, q.z + dx, c.r, c.g, c.b); Corner(q.x - dx, q.y - dy, q.z - dx, c.r, c.g, c.b);
+                        }
+                    }
+                }
                 else if (o is Mesh mesh && !(o is Line || o is LineSegments)) Shape(mesh, mesh.matrixWorld, white);
                 foreach (var x in o.children) Go(x);
             }
