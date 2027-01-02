@@ -284,7 +284,6 @@ namespace PaidLeave.Core
                     d.views.Flashes?.Flash(Muzzle(), 0, PlayCams.BagShot(e));
                     Sfx?.Shot();
                     if (Js.Truthy(e.hit)) Sfx?.Thud(P(e.b));
-                    flash = 0.6;
                     Kick(0.05 + chance() * 0.02, FromMid() * 0.03);
                     break;
                 case "carGlass":
@@ -330,7 +329,7 @@ namespace PaidLeave.Core
                     // Being tased flinches harder and blows the picture out for a moment (a blur-ish flash).
                     if (e.by as string == "taser")
                     {
-                        flash = 1.6;
+                        flash.Start(1.6);
                         d.chest?.Rattle(1);
                     }
                     if (e.by as string == "fist") Sfx?.Punch();
@@ -661,7 +660,6 @@ namespace PaidLeave.Core
                 d.views.Flashes?.Flash(Muzzle(), 0, e);
                 d.chest?.Shot(w.officer.pos.y);
                 Sfx?.Shot();
-                flash = 1;
                 if (gun)
                 {
                     // A bigger bang and a bigger shove than the pistol's; the shotgun's is the biggest.
@@ -679,7 +677,6 @@ namespace PaidLeave.Core
                 d.views.Flashes?.Flash(mz, 1, e);
                 Sfx?.Shot(PlaySounds.P(mz));
                 if (gun) Sfx?.Boom(PlaySounds.P(mz));
-                flash = Math.Max(flash, 0.4);
                 if (hit?.kind != "officer")
                 {
                     Sfx?.Whiz();
@@ -689,10 +686,9 @@ namespace PaidLeave.Core
             ShotLands(w, e);
             if (ours && hit != null && hit.kind != "officer")
             {
-                // Hit feel: a landed shot gets a crack, a brighter flash and a small extra camera kick. (Here only: the rules never pause, so
+                // Hit feel: a landed shot gets a crack and a small extra camera kick. (Here only: the rules never pause, so
                 // co-op stays in sync.)
                 Sfx?.HitConfirm();
-                flash = 1.3;
                 Shake(0.012, 0.02);
             }
             Wounds(e);
@@ -733,7 +729,6 @@ namespace PaidLeave.Core
                 d.chest?.Shot(o.y);
                 Sfx?.Shot();
                 Sfx?.Thud(new V3(o.x + (e.dir?.x ?? 0) * 0.6, 0.4, o.z + (e.dir?.z ?? 0) * 0.6));
-                flash = 1.4;
                 d.chest?.Rattle(1);
                 Shake(0.06, 0.1);
             }

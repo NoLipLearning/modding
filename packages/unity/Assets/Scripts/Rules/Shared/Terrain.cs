@@ -18,6 +18,65 @@ namespace PaidLeave.Sim
         public double left;
     }
 
+    public sealed partial class Level
+    {
+        /// Where its hills lie, put together at the first question about the ground. Never saved, never copied.
+        internal Humps humps;
+    }
+
+    /// <summary>
+    /// The hills of a level by the square they lie in: a falling crowd asks for the ground thousands of times a picture, and nearly
+    /// all of it is flat. In each square the hills stand in the level's own order, so the sums come out the same to the last digit.
+    /// </summary>
+    internal sealed class Humps
+    {
+        const double SIDE = 8;
+        internal readonly List<LevelHills> Of;
+        internal readonly int Count;
+        readonly double x0, z0;
+        readonly int wide, deep;
+        readonly LevelHills[][] squares;
+
+        internal Humps(List<LevelHills> all)
+        {
+            (Of, Count) = (all, all.Count);
+            double x1 = double.NegativeInfinity, z1 = double.NegativeInfinity;
+            (x0, z0) = (double.PositiveInfinity, double.PositiveInfinity);
+            foreach (var k in all)
+            {
+                (x0, x1) = (Math.Min(x0, k.x - k.rx), Math.Max(x1, k.x + k.rx));
+                (z0, z1) = (Math.Min(z0, k.z - k.rz), Math.Max(z1, k.z + k.rz));
+            }
+            // A little room, so that no rounding puts the foot of a hill outside.
+            (x0, z0) = (x0 - 1, z0 - 1);
+            (wide, deep) = ((int)((x1 + 1 - x0) / SIDE) + 1, (int)((z1 + 1 - z0) / SIDE) + 1);
+            var to = new List<LevelHills>[wide * deep];
+            foreach (var k in all)
+                for (var j = (int)((k.z - k.rz - 0.5 - z0) / SIDE); j <= (int)((k.z + k.rz + 0.5 - z0) / SIDE); j++)
+                    for (var i = (int)((k.x - k.rx - 0.5 - x0) / SIDE); i <= (int)((k.x + k.rx + 0.5 - x0) / SIDE); i++)
+                        (to[j * wide + i] ??= new List<LevelHills>()).Add(k);
+            squares = new LevelHills[to.Length][];
+            for (var i = 0; i < to.Length; i++) squares[i] = to[i]?.ToArray();
+        }
+
+        internal double At(double x, double z)
+        {
+            double a = (x - x0) / SIDE, b = (z - z0) / SIDE;
+            if (!(a >= 0 && b >= 0 && a < wide && b < deep)) return 0;
+            var here = squares[(int)b * wide + (int)a];
+            if (here == null) return 0;
+            double y = 0;
+            foreach (var k in here)
+            {
+                var u = (x - k.x) / k.rx;
+                var v = (z - k.z) / k.rz;
+                var d = 1 - u * u - v * v;
+                if (d > 0) y += k.h * d * d;
+            }
+            return y;
+        }
+    }
+
     public static class SharedTerrain
     {
         /// <summary>The ground of this level is not flat everywhere.</summary>
@@ -70,17 +129,11 @@ namespace PaidLeave.Sim
         /// <summary>The little hills of a level (`hills`), each a smooth hump that meets the flat ground without an edge.</summary>
         internal static double HumpsAt(Level level, double x, double z)
         {
-            double y = 0;
-            if (level.hills == null) return y;
-            for (var i = 0; i < level.hills.Count; i++)
-            {
-                var k = level.hills[i];
-                var u = (x - k.x) / k.rx;
-                var v = (z - k.z) / k.rz;
-                var d = 1 - u * u - v * v;
-                if (d > 0) y += k.h * d * d;
-            }
-            return y;
+            var all = level.hills;
+            if (all == null || all.Count == 0) return 0;
+            var near = level.humps;
+            if (near == null || near.Of != all || near.Count != all.Count) level.humps = near = new Humps(all);
+            return near.At(x, z);
         }
 
         /// <summary>

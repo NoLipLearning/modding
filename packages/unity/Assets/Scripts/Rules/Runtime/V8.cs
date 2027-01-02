@@ -1270,9 +1270,10 @@ public static partial class V8
     {
         x = Math.Abs(x);
         y = Math.Abs(y);
-        var m = Math.Max(x, y);
-        if (double.IsInfinity(x) || double.IsInfinity(y)) return double.PositiveInfinity;
-        if (m == 0) return 0;
+        // (Hundreds of thousands a second: with `Math.Max` and a question for each this cost a crowd of falling people dearly. What is no
+        // number still comes out as none, by the division below.)
+        var m = x > y ? x : y;
+        if (!(m > 0 && m < double.PositiveInfinity)) return Odd(x, y, 0);
         x /= m;
         y /= m;
         return Math.Sqrt(x * x + y * y) * m;
@@ -1283,9 +1284,9 @@ public static partial class V8
         x = Math.Abs(x);
         y = Math.Abs(y);
         z = Math.Abs(z);
-        if (double.IsInfinity(x) || double.IsInfinity(y) || double.IsInfinity(z)) return double.PositiveInfinity;
-        var m = Math.Max(x, Math.Max(y, z));
-        if (m == 0) return 0;
+        var m = x > y ? x : y;
+        if (z > m) m = z;
+        if (!(m > 0 && m < double.PositiveInfinity)) return Odd(x, y, z);
         x /= m;
         y /= m;
         z /= m;
@@ -1294,6 +1295,10 @@ public static partial class V8
         var lost = sum - a - b;
         return Math.Sqrt(sum + (c - lost)) * m;
     }
+
+    /// <summary>Nothing at all, something endless, or no number.</summary>
+    private static double Odd(double x, double y, double z) =>
+        double.IsInfinity(x) || double.IsInfinity(y) || double.IsInfinity(z) ? double.PositiveInfinity : Math.Max(x, Math.Max(y, z));
 
     public static double Hypot(double x) => Math.Abs(x);
 

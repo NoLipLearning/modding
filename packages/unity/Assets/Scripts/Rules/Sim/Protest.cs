@@ -610,6 +610,9 @@ namespace PaidLeave.Sim
                 q.y = SharedTerrain.HeightAt(world.level, q.x, q.z);
                 // (On this side of every fence, and with room round them.)
                 if (!Open(world, q) || Seen(world, q, big ? 2 : 1, true) || !(Nav.FindPath(world.level, q, mid) is { Count: > 0 } path)) continue;
+                // (Nor after the first step: that one may already bring them round the corner.)
+                double dx = path[0].x - q.x, dz = path[0].z - q.z, d = Math.Max(0.5, V8.Hypot(dx, dz));
+                if (Seen(world, new Vec3 { x = q.x + dx / d * 0.5, y = q.y, z = q.z + dz / d * 0.5 }, big ? 2 : 1, true)) continue;
                 (at, c.path) = (q, path);
             }
             if (at == null)

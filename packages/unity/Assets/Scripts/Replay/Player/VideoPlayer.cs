@@ -54,7 +54,7 @@ namespace PaidLeave.Replay
         (double by, double at)? jumped;
         double orbitT;
         readonly List<Caption> captions = new List<Caption>();
-        double lastHit = -99, flash;
+        double lastHit = -99;
         bool active;
         /// Rendering a clip: steady normal speed, no buttons.
         bool clipMode;
@@ -218,7 +218,6 @@ namespace PaidLeave.Replay
             phaseT = 0;
             frozen = null;
             lastHit = wetAt = -99;
-            flash = 0;
             scene.ResetGore();
             tools.Reset();
             captions.Clear();
