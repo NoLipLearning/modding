@@ -46,6 +46,14 @@ namespace PaidLeave.Sim
         public MedicSlow slow;
         /// <summary>Lifting it over a rail: to here.</summary>
         public Vec3 over;
+        /// <summary>Where they were the step before, and when: how fast and which way they really got anywhere.</summary>
+        public Vec3 before;
+        public double beforeAt;
+        /// <summary>That, in metres a second.</summary>
+        public double going;
+        /// <summary>Beside the stretcher: which of the spots there, and since when.</summary>
+        public double? beside;
+        public double besideAt;
         /// <summary>Gone for good (off with the ambulance, or out the way they came).</summary>
         public bool gone;
         /// <summary>Shot (friendly fire): lies where he fell, and the crew stops work.</summary>
@@ -215,12 +223,18 @@ namespace PaidLeave.Sim
             var was = m.goal.moved;
             if (V8.Hypot(m.pos.x - was.x, m.pos.z - was.z) > 0.4)
                 m.goal.moved = new MedicGoalMoved { x = m.pos.x, z = m.pos.z, t = world.t };
-            else if (world.t - was.t > (m.cot?.way != null && m.cot.goal == m.goal ? 2.6 : 1.2))
+            // (The first look comes quickly: nobody runs on against a door or somebody's back for a second and more.)
+            else if (world.t - was.t > (m.cot?.way != null && m.cot.goal == m.goal ? 2.6 : was.stuck == null ? 0.5 : 1.2))
             {
                 // Getting nowhere: another look at the way from here, and that is near enough if it is only a step off.
                 // Three looks and still no way through: they make do from here.
                 was.stuck = (was.stuck ?? 0) + 1;
-                if (V8.Hypot(m.pos.x - to.x, m.pos.z - to.z) < 0.7 || was.stuck.Value > 3) m.path = new List<Vec3>();
+                // (With the other one at work right there, or the stretcher, in the only way through, there is no use in more
+                // looks: they jostled for five seconds.)
+                var e = world.ems;
+                var partner = m.act != "push" && e != null && (e.gurney.visible && CotDepth(m.pos, e.gurney) > -0.1
+                || e.medics.Exists(o => o != m && o.path.Count == 0 && o.act != "walk" && o.act != "stand" && SharedMath.Dist2d(o.pos, m.pos) < 1.3));
+                if (V8.Hypot(m.pos.x - to.x, m.pos.z - to.z) < 1 || was.stuck.Value > (partner ? 1 : 3)) m.path = new List<Vec3>();
                 else m.path = EmsBeside.RoundPeople(world, m.pos, WayTo(world, m.pos, to));
                 was.t = world.t;
             }
@@ -715,7 +729,7 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>How fast they turn: with a stretcher in front it swings round, it doesn't whip.</summary>
-        internal const double TURN = 6;
+        internal const double TURN = 6, TURN_WALKING = 8;
 
         internal const double TURN_PUSHING = 3;
 
@@ -762,10 +776,71 @@ namespace PaidLeave.Sim
             return true;
         }
 
+        /// <summary>How fast they pick up speed, and stop again (m/s each second).</summary>
+        internal const double SPEED_UP = 9, SLOW_DOWN = 16;
+
+        /// <summary>This near a corner, on to the next one (m).</summary>
+        internal const double CUT = 0.6;
+
+        /// <summary>
+        /// How fast to go this step: off from a standstill, slower while they still have to turn that way, and round a sharp
+        /// corner. At full speed from the first step they went sideways out of every door and round every corner.
+        /// </summary>
+        static double Pace(Medic m, double now, Vec3 to)
+        {
+            var far = SharedMath.Dist2d(m.pos, to);
+            var off = far < 0.05 ? 1 : V8.Cos(SharedMath.WrapAngle(V8.Atan2(to.x - m.pos.x, to.z - m.pos.z) - m.yaw));
+            var want = WALK * Math.Max(0.25, off);
+            if (far < 0.5)
+            {
+                var on = m.path.At(1);
+                var bend = on == null ? 0 : V8.Cos(SharedMath.WrapAngle(V8.Atan2(on.x - to.x, on.z - to.z) - V8.Atan2(to.x - m.pos.x, to.z - m.pos.z)));
+                want = Math.Min(want, 1.8 + (WALK - 1.8) * Math.Max(far / 0.5, Math.Max(0, bend)));
+            }
+            return Math.Max(0.5, Math.Min(now + SPEED_UP * Types.DT, Math.Max(now - SLOW_DOWN * Types.DT, want)));
+        }
+
+        /// <summary>Round the edge of a door that stands open across their way, not on into it. `shove`: no room to, so it gives.</summary>
+        internal static Vec3 RoundLeaf(World world, Vec3 from, Vec3 to, out bool shove)
+        {
+            shove = false;
+            var defs = world.level.doors;
+            for (var i = 0; i < (defs?.Count ?? 0); i++)
+            {
+                var st = world.doors[i];
+                if (!st.open || st.off != null || Math.Abs(st.angle) < 0.3 || Doors.DoorFar(defs[i], from, 1.4)) continue;
+                var leaf = Doors.DoorSegment(defs[i], st.angle);
+                var (a, b) = (leaf[0], leaf[1]);
+                var l = V8.Hypot(b.x - a.x, b.z - a.z);
+                if (l < 0.1) continue;
+                var (ex, ez) = ((b.x - a.x) / l, (b.z - a.z) / l);
+                double Along(Vec3 q) => (q.x - a.x) * ex + (q.z - a.z) * ez;
+                double Off(Vec3 q) => (q.x - a.x) * ez - (q.z - a.z) * ex;
+                var (n0, n1) = (Off(from), Off(to));
+                if (n0 * n1 >= 0) continue;
+                var through = Along(from) + (Along(to) - Along(from)) * n0 / (n0 - n1);
+                if (through < 0 || through > l + RADIUS) continue;
+                var by = new Vec3 { x = b.x + ex * (RADIUS + 0.15), y = from.y, z = b.z + ez * (RADIUS + 0.15) };
+                // Still beside it: wide of the edge first, then across.
+                if (Along(from) < l + RADIUS)
+                {
+                    var side = n0 < 0 ? -1 : 1;
+                    by.x += ez * side * (RADIUS + 0.12);
+                    by.z -= ex * side * (RADIUS + 0.12);
+                }
+                if (Nav.Walkable(world.level, from, by)) return by;
+                shove = true;
+            }
+            return null;
+        }
+
         /// <summary>`pushing`: with the gurney in front of them.</summary>
         public static void Animate(World world, Medic m, bool pushing)
         {
             var yawT = m.yaw;
+            var went = m.before != null && world.t - m.beforeAt < 1.5 * Types.DT ? new XZ { x = (m.pos.x - m.before.x) / Types.DT, z = (m.pos.z - m.before.z) / Types.DT } : new XZ { x = 0, z = 0 };
+            var going = V8.Hypot(went.x, went.z);
+            (m.before, m.beforeAt, m.going) = (new Vec3(m.pos), world.t, going);
             if (pushing && m.path.Count != 0 && WithCot(world, m))
             {
                 m.runPhase += Types.DT * 7;
@@ -781,15 +856,29 @@ namespace PaidLeave.Sim
                 // Caught behind the leaf of an open door, he shoves it aside: the way round it is not always there.
                 var barge = pushing
                 || Js.Truthy(m.goal?.moved.stuck);
-                var speed = pushing ? PUSH * V8.Pow(Math.Max(0.12, off), 2) : WALK;
-                yawT = WalkRules.WalkStep(world, m.pos, m.path, speed, RADIUS, barge).yaw;
+                if (pushing) yawT = WalkRules.WalkStep(world, m.pos, m.path, PUSH * V8.Pow(Math.Max(0.12, off), 2), RADIUS, barge).yaw;
+                else
+                {
+                    // Round a corner in a curve where there is room to, as anybody does, not right up to it and then on.
+                    if (m.path.Count > 1 && SharedMath.Dist2d(m.pos, to) < CUT && Nav.Walkable(world.level, m.pos, m.path[1]) && !world.cars.Exists(c => Crosses(c, m.pos, m.path[1])))
+                    {
+                        m.path.Shift();
+                        to = m.path[0];
+                    }
+                    var round = RoundLeaf(world, m.pos, to, out var shove);
+                    var speed = Pace(m, Math.Min(WALK, going), round ?? to);
+                    yawT = WalkRules.WalkStep(world, m.pos, round != null ? new List<Vec3> { round } : m.path, speed, RADIUS, barge || shove).yaw;
+                }
                 VehicleRules.CollideCars(world, m.pos, RADIUS);
                 m.runPhase += Types.DT * 7;
-                if (m.act != "drip") Doing(world, m, pushing ? "push" : "walk");
+                // (Held up by something: they stand, they don't run on the spot against it.)
+                if (m.act != "drip") Doing(world, m, pushing ? "push" : going < 0.15 && Js.Truthy(m.goal?.moved.stuck) ? "stand" : "walk");
             }
+            // Walking along beside something, or getting out of somebody's way: they look where they are going.
+            else if (!pushing && going > 0.8 && (m.act == "walk" || m.act == "stand" || m.act == "drip")) yawT = V8.Atan2(went.x, went.z);
             else if (m.face != null) yawT = m.face.Value;
             if (m.path.Count == 0 && (m.act == "walk" || m.act == "push" && !pushing)) Doing(world, m, "stand");
-            var turn = SharedMath.WrapAngle(yawT - m.yaw) * (1 - V8.Exp(-(pushing ? TURN_PUSHING : TURN) * Types.DT));
+            var turn = SharedMath.WrapAngle(yawT - m.yaw) * (1 - V8.Exp(-(pushing ? TURN_PUSHING : m.path.Count != 0 || m.act == "drip" ? TURN_WALKING : TURN) * Types.DT));
             if (pushing) turn = Math.Max(-SWING * Types.DT, Math.Min(SWING * Types.DT, turn));
             m.yaw = SharedMath.WrapAngle(m.yaw + turn);
             Settle(m, EmsPose.MedicPose(m.act, world.t - m.since), QUICK.Has(m.act) ? 16 : 8);
