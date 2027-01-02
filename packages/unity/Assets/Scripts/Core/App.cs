@@ -311,6 +311,8 @@ namespace PaidLeave.Core
         /// Real time since it began, and since the place was built.
         readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(), built = new System.Diagnostics.Stopwatch();
         double handed;
+        /// The rules' step at which the play began behind the card.
+        double began;
         int waits;
         readonly LoadingCard card = new LoadingCard();
         /// How much of a picture's time (ms) new things may take meanwhile, and how long (s) it may last once the place is built.
@@ -343,7 +345,9 @@ namespace PaidLeave.Core
                 handed = built.Elapsed.TotalSeconds;
                 return true;
             }
-            if (Views.Gently && Views.Everybody && parts.Screen.Settled || late)
+            // (Who is in the street is only known once the rules have taken some steps. With the town there already the card was gone before that, and
+            // everybody's body was made in one picture, 0.3 s into the play.)
+            if (Views.Gently && Play.World?.tick - began >= 12 && Views.Everybody && parts.Screen.Settled || late)
             {
                 var (all, after) = (since.Elapsed.TotalSeconds, built.Elapsed.TotalSeconds);
                 parts.Say?.Invoke($"LOADED in {all:0.0} s and {waits} pictures: built {all - after:0.0}, handed over {handed:0.0}, people {after - handed:0.0}{(late ? ", not waited for the rest" + (parts.Screen.Settled ? "" : " of the street") + (Views.Everybody ? "" : " of the people") : "")}");
@@ -351,6 +355,7 @@ namespace PaidLeave.Core
                 Tidy();
                 return false;
             }
+            if (!Views.Gently) began = Play.World?.tick ?? 0;
             Views.Gently = true;
             return false;
         }
