@@ -81,7 +81,7 @@ namespace PaidLeave.Core
             damage = Math.Max(0, damage - dt * 0.6);
             foreach (var m in hitMarks) m.Age += dt;
             if (hitMarks.Count > 0 && hitMarks[0].Age > F.HitDir.HitMarkS) hitMarks.RemoveAll(m => m.Age > F.HitDir.HitMarkS);
-            flash = Math.Max(0, flash - dt * 10);
+            flash.Update(dt);
             // Hides once per call; after that Tab is in charge.
             if (helpAutoHide && w.t > 12) helpAutoHide = Input.ShowHelp = false;
             return shift != null ? shift.ended : WorldRules.IsFinished(w);
@@ -256,8 +256,7 @@ namespace PaidLeave.Core
                 angVel = r.angVel * camFx,
                 rollShutter = r.rollShutter * camFx,
                 fx = camFx,
-                // Hundreds of rounds at a bright sky: a full flash for each would be a strobe.
-                flash = f.swarm != null ? flash * 0.22 : flash,
+                flash = flash.Now,
                 drops = d.gore?.Lens,
                 trip = trip,
                 muck = muck == null ? null : new R.PostParams.Muck { what = muck.what, k = muck.k },

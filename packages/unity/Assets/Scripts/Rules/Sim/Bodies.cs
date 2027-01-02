@@ -183,6 +183,13 @@ namespace PaidLeave.Sim
             return b != null ? RagdollSkeleton.RagdollSkeleton_(b.rd) : null;
         }
 
+        /// <summary>Where the hips of that body are (`BodyOf(...).hips.p`).</summary>
+        internal static Vec3 PelvisOf(Ragdoll rd)
+        {
+            var i = (int)(RagdollBody.P.pelvis * 3);
+            return new Vec3 { x = rd.pos[i], y = rd.pos[i + 1], z = rd.pos[i + 2] };
+        }
+
         /// <summary>
         /// Somebody goes limp from how they are standing (or running), or the body on the ground is hit again.
         /// Call it before the pose they are in is taken away. `up` lets them get to their feet again later.

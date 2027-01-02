@@ -401,7 +401,7 @@ namespace PaidLeave.Views
             pistolParts.slide.position.z = slideAt * WeaponModels.SLIDE_TRAVEL;
             pistolParts.trigger.rotation.x = -0.4 * trig;
             // The muzzle flash lights the hands for a picture or two.
-            HandSculpt.HandMaterial().emissiveIntensity = 0.32 + flashT * 1.3;
+            HandSculpt.HandMaterial().emissiveIntensity = 0.32 + flashT * 0.25;
             brass.Update(frameDt ?? 0);
             // The taser: its arc buzzes in the hand, and its reload brings a fresh cartridge up in the left hand.
             var (buzz, taserCarryW) = taserParts.Update(taserNow, weapon == 2 ? reload : 0, step);

@@ -167,14 +167,12 @@ namespace PaidLeave.Replay
                     {
                         scene.Flash(scene.ChestMuzzle(), 0, e);
                         Bang(null, e.Flag("gun"));
-                        flash = 1;
                     }
                     else
                     {
                         var tip = scene.SuspectGunTip(e.si ?? 0);
                         scene.Flash(tip, 1, e);
                         Bang(tip, e.Flag("gun"));
-                        flash = Math.Max(flash, 0.4);
                     }
                     return;
                 case "beanbag":
@@ -182,7 +180,6 @@ namespace PaidLeave.Replay
                     var at = OfficerAt(e);
                     scene.Flash(at ?? scene.ChestMuzzle(), 0, null);
                     sound.Shot(at);
-                    if (at == null) flash = 0.6;
                     return;
                 }
                 case "taser": sound.Taser(); return;

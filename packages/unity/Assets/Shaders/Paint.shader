@@ -198,6 +198,8 @@ Shader "PaidLeave/Paint"
             #include "Person.hlsl"
             float4 _HemiSky, _HemiGround, _Haze; // haze.a: how thick
             float4 _TorchAt;
+            // Where the soft lights are (muzzle flashes, `PointLight.soft`), w 1 when there is one.
+            float4 _SoftAt[2];
             float _BodyLight;
             float3 Lamp(Light l, float3 n)
             {
@@ -271,6 +273,13 @@ Shader "PaidLeave/Paint"
                     l.distanceAttenuation *= 3 - 2 * saturate(dot(_AdditionalLightsSpotDir[lightIndex].xyz, l.direction) * cone.z + cone.w);
                     float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
                     if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
+                    // The flash of a gun makes no lamps of the hands around it: nothing gets more of it than at 2 m.
+                    for (int soft = 0; soft < 2; soft++)
+                    {
+                        float3 off = _AdditionalLightsPosition[lightIndex].xyz - _SoftAt[soft].xyz;
+                        float3 toFlash = _SoftAt[soft].xyz - i.ws;
+                        if (_SoftAt[soft].w > 0.5 && dot(off, off) < 0.0004) { l.distanceAttenuation *= min(1, dot(toFlash, toFlash) / 4); break; }
+                    }
                     #endif
                     // Hair and hats do not throw the whole face into their own shadow.
                     if (_Bent > 0.5) l.shadowAttenuation = GetAdditionalLight(lightIndex, i.ws + l.direction * 0.45, half4(1, 1, 1, 1)).shadowAttenuation;

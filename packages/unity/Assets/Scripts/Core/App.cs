@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PaidLeave.CarPaint;
 using PaidLeave.Front;
 using PaidLeave.People;
@@ -449,6 +450,7 @@ namespace PaidLeave.Core
             // Nobody presses the start button, and that is what wakes the sound.
             Sounds.MarkCall();
             Sounds.Wake();
+            var asked = call;
             // The horde is not a call of its own, but something that happens in the bar.
             var horde = call == "horde";
             var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
@@ -475,6 +477,9 @@ namespace PaidLeave.Core
                 CrowdFilm.Street(Play);
                 return;
             }
+            // A name nobody knows would quietly play the first call there is.
+            if (!horde && !march && Files.Book.Incident(call) == null)
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:. By themselves: horde, look:street, hot-air, hot-air:clip, :mess, :full, :above, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";

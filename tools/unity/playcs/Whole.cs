@@ -82,7 +82,7 @@ static partial class Program
 
         var flecks = new Flecks();
         var effects = new EffectsLent(flecks, new Billows(flecks));
-        var card = new SoundCard(made, 48000, null);
+        var card = new SoundCard(made, 48000, File.ReadAllBytes(Path.Combine(content, "..", "packages/unity/build/hrtf.wav")));
         if (File.Exists(made + "/recordings.txt"))
         {
             var there = File.ReadAllLines(made + "/recordings.txt").ToHashSet();
@@ -100,12 +100,14 @@ static partial class Program
         double[] last = Array.Empty<double>();
         // What the last drawing of the display came with.
         var (words, orders, afresh) = ("", 0, false);
-        answers["screen.Render"] = a => { drawn++; ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
+        var flickers = new Flickers();
+        answers["screen.Render"] = a => { drawn++; flickers.Seen((PaidLeave.Three.Scene)a[0], ((PaidLeave.Replay.PostParams)a[2]).flash, (double)a[3]); ((PaidLeave.Three.Scene)a[0]).UpdateMatrixWorld(); effects.Drawn(); return null; };
         // ORBIT=<folder>: pictures of the video's circling view (Orbit.cs).
         var circling = Environment.GetEnvironmentVariable("ORBIT");
         answers["screen.Draw"] = a =>
         {
             drawn++;
+            flickers.Seen(((IViews)a[0]).scene, ((PaidLeave.Replay.PostParams)a[1]).flash, (double)a[2]);
             ((IViews)a[0]).scene.UpdateMatrixWorld();
             if (circling != null && ((PaidLeave.Replay.PostParams)a[1]).recon) Orbit.Look((IViews)a[0], (double)a[2], circling, (Environment.GetEnvironmentVariable("ALONE") ?? "").Replace("calls:", ""));
             effects.Drawn();
@@ -775,6 +777,31 @@ static partial class Program
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
             Want(faults == 0, $"{faults} faults in all");
+            return faults;
+        }
+        // ALONE=flashes: nothing makes the whole picture flash, not shooting, not a light bar at night.
+        if (alone == "flashes")
+        {
+            Flickers.Guns(Want);
+            foreach (var wrong in new[] { "look:bank-heist:close", "nowhere" })
+            {
+                var said = "";
+                try { app.Alone(wrong, 12); } catch (ArgumentException e) { said = e.Message; }
+                Want(said.Contains(wrong) && said.Contains("bank-heist,"), $"a scene that does not exist says so: {(said.Length > 60 ? said.Substring(0, 60) : said)}...");
+            }
+            flickers.On = true;
+            foreach (var (call, time, secs) in new[] { ("bank-heist", "day", 50.0), ("cartel-shootout", "night", 40.0), ("traffic-stop", "night", 25.0) })
+            {
+                app.Alone(call, 12);
+                app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
+                PaidLeave.Town.TimeOfDay.SetRenderTime(time);
+                flickers.Clear();
+                Turn(secs);
+                var shots = app.Play.World.events.Count(e => e.type == "shot");
+                var tased = app.Play.World.events.Any(e => e.type == "officerHit" && e.by as string == "taser");
+                Want(flickers.Most <= 3, $"{call}, {time}: {shots} shots, at most {flickers.Most} flashes in a second ({flickers.What})");
+                Want(tased || flickers.Blown == 0, $"{call}: shots leave the brightness of the whole picture alone ({flickers.Blown:0.0})");
+            }
             return faults;
         }
         // ALONE=horde: only that.

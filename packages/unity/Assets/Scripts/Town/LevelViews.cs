@@ -580,7 +580,8 @@ namespace PaidLeave.Town
             var on = Math.Sin(t * 44) > -0.2;
             var ph = t * 1.6 % 1;
             double r = ph < 0.5 && on ? 1 : 0, b = ph >= 0.5 && on ? 1 : 0;
-            foreach (var s in strobes) s.light.intensity = (s.red ? r : b) * s.peak;
+            var bar = Views.Flashing.Bar(t);
+            foreach (var s in strobes) s.light.intensity = (s.red ? bar.red : bar.blue) * s.peak;
             foreach (var l in blinkers) l.light.intensity = t % 1.6 < 0.8 ? l.peak : 0;
             if (patrol?.lightMats != null)
             {
@@ -591,8 +592,10 @@ namespace PaidLeave.Town
             foreach (var f in failing)
             {
                 var k = t + f.seed;
-                var lit = Math.Sin(k * 0.7) > -0.75 && Math.Sin(k * 31) + Math.Sin(k * 17) > -1.1;
-                f.light.intensity = lit ? f.peak : 0;
+                // The bulb stutters; what it throws on the street only goes out now and then, or the whole street would flash.
+                var works = Math.Sin(k * 0.7) > -0.75;
+                var lit = works && Math.Sin(k * 31) + Math.Sin(k * 17) > -1.1;
+                f.light.intensity = !works ? 0 : lit ? f.peak : f.peak * 0.85;
                 f.head.emissiveIntensity = lit ? 3.2 : 0.1;
             }
         }
