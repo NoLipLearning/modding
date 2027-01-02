@@ -66,10 +66,7 @@ static partial class Program
             double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0;
             var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
             var there = new Dictionary<string, Vec3>();
-            var before = new Dictionary<string, Vec3>();
             var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
-            // They take one more step before they go, and that one may be round the corner.
-            static Vec3 Next(Vec3 a, Vec3 b) => new Vec3 { x = b.x * 2 - a.x, y = b.y, z = b.z * 2 - a.z };
             while (!w.mission.ended && w.t < 420)
             {
                 var s = Stopwatch.StartNew();
@@ -81,8 +78,8 @@ static partial class Program
                 {
                     var now = c.suit != null && c.state != "gone";
                     if (now && !there.ContainsKey(c.id)) { came++; if (Protest.Seen(w, c.pos, c.suit.size)) { popped++; Console.WriteLine($"     {c.id} appeared at {w.t:0.0} s, {c.pos.x:0.0},{c.pos.z:0.0}"); } }
-                    if (!now && there.TryGetValue(c.id, out var last) && Protest.Seen(w, Next(before[c.id], last))) { vanished++; Console.WriteLine($"     {c.id} vanished at {w.t:0.0} s, {last.x:0.0},{last.z:0.0}"); }
-                    if (now) { before[c.id] = there.GetValueOrDefault(c.id) ?? new Vec3(c.pos); there[c.id] = new Vec3(c.pos); } else there.Remove(c.id);
+                    if (!now && there.TryGetValue(c.id, out var last) && Protest.Seen(w, last)) { vanished++; Console.WriteLine($"     {c.id} vanished at {w.t:0.0} s, {last.x:0.0},{last.z:0.0}"); }
+                    if (now) there[c.id] = new Vec3(c.pos); else there.Remove(c.id);
                     if (now && since >= 0 && !c.suit.coming) { wait = Math.Max(wait, w.t - since); since = -1; }
                 }
                 for (; told < w.events.Count; told++)

@@ -554,7 +554,8 @@ namespace PaidLeave.Sim
                         if (Raycast.LineOfSight(world, eye, new Vec3 { x = p.x - z / l * side * size, y = p.y + y, z = p.z + x / l * side * size }, true)) return true;
                     }
             }
-            return false;
+            // (Wide as it is, its middle may show between two things that hide its sides.)
+            return size > 1 && Seen(world, p, 1, spare);
         }
         static readonly double[] HIGH = { 0.6, 1.9 }, TALL = { 0.6, 2, 3.8 }, SIDES = { 0, -0.6, 0.6 }, WIDE = { 0, -0.6, 0.6, -0.3, 0.3, -1, 1 };
 
