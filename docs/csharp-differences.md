@@ -74,6 +74,10 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Window panes stop falling people** (Jan 2, C# only, on with the harder car crashes or the wilder falls): in the browser game they fall through the glass and stay hanging over the sill. Shots and eyes go through as before, and the glass does not break.
 - **Shut doors stop falling people** (Jan 2, C# only, with the harder car crashes or the wilder falls, `LimpCars.ShutDoors`): before, nothing but feet and shots asked about doors, and somebody thrown against a shut one lay half way through it. Open and swinging doors, and gates, give way as before. Check: `chaos doors:1` and `doors:2` in `tools/unity/playcs`.
 
+## Coordinated bank robbery
+
+In bank-heist only, two active armed robbers share visible contacts. The lead holds cover and prioritizes the front when officers split up. The second prioritizes the rear and can approach a reported entrance when blocked. Coordination ends when either stops fighting. No changes to the bag carrier, negotiation, damage or weapon timing. Needs Unity check.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
