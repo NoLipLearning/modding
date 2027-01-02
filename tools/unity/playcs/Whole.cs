@@ -361,6 +361,26 @@ static partial class Program
                         });
                         Console.WriteLine($"     BODY {total} at {h.Bones.root.position.DistanceTo(app.Views.camera.position):0.0} m: " + string.Join(", ", parts));
                     }
+                // DRAWS=1: which things are drawn in the last picture, by what they hang from.
+                if (Environment.GetEnvironmentVariable("DRAWS") != null)
+                {
+                    var (by, hang) = (new Dictionary<string, (int n, long corners, int shadows)>(), new List<string>());
+                    void Look(PaidLeave.Three.Object3D o, string who)
+                    {
+                        if (!o.visible) return;
+                        if (app.Views.civilians.Any(h => h.Bones.root == o)) who = "somebody";
+                        else if (o.name != "") who = who.StartsWith("somebody") ? "somebody " + o.name.Split(':')[0..Math.Min(2, o.name.Split(':').Length)].Aggregate((x, y) => x + ":" + y) : o.name;
+                        if (o is PaidLeave.Three.Mesh m && m.material is not { visible: false })
+                        {
+                            var g = m.geometry.instead ?? m.geometry;
+                            by.TryGetValue(who, out var was);
+                            by[who] = (was.n + 1, was.corners + (g.index?.count ?? g.GetAttribute("position")?.count ?? 0), was.shadows + (m.castShadow ? 1 : 0));
+                        }
+                        foreach (var c in o.children) Look(c, who);
+                    }
+                    Look(app.Views.scene, "");
+                    foreach (var (who, n) in by.OrderByDescending(x => x.Value.n).Take(40)) Console.WriteLine($"     DRAWS {n.n} ({n.shadows} with a shadow), {n.corners / 1000}k corners: {who}");
+                }
                 // The heaviest stretch of 60 pictures: half of them took longer than this (a memory sweep here and there doesn't count).
                 var heavy = Enumerable.Range(0, Math.Max(1, each.Count / 60)).Select(i => (ms: each.Skip(i * 60).Take(60).OrderBy(x => x).ElementAtOrDefault(30), i)).Max();
                 table.Add((heavy.ms, $"{sum / Math.Max(1, n2),6:0.00} ms, heaviest {heavy.ms,5:0.0} at picture {heavy.i * 60,4}, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
@@ -368,6 +388,7 @@ static partial class Program
                 PaidLeave.Core.Timed.On = false;
             }
             foreach (var (_, line) in table.OrderByDescending(x => x.ms)) Console.WriteLine("TABLE " + line);
+            if (PaidLeave.Items.Inflatable.Stitched > 0) Console.WriteLine($"     {PaidLeave.Items.Inflatable.Stitched} suits sewn, one a picture at most, the slowest {PaidLeave.Items.Inflatable.Longest:0.0} ms");
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.

@@ -29,8 +29,9 @@ namespace PaidLeave.Items
         {
             p.far = far;
             if (p.glass == null) return;
-            var fan = p.blades.parent;
-            for (var i = 2; i < fan.children.Count; i++) fan.children[i].visible = !far;
+            // (The frame and the glow in it stay.)
+            for (var i = 2; i < p.works.children.Count; i++) p.works.children[i].visible = !far;
+            p.works.parent.children[1].visible = !far;
             for (var i = 0; i < 2; i++) p.glass.children[i].visible = !far;
         }
 

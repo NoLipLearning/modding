@@ -3,6 +3,7 @@
 //   dotnet run -c Release -- march shots <folder> [seconds] [seed]     then     node march.mjs <folder> 1200
 //   "march full <folder> 40 12": as many suits as there can be at once (`MarchFilm.Full`), the same way.
 //   "march above <folder> 24 12": that crowd seen from outside (`MarchFilm.Above`).
+//   "march mess <folder> 22 12": what the pepper does to them (Core/MessFilm.cs), through the bodycam, twice a second.
 //   "march clip <folder> 20 12": the twenty second film (Core/MarchFilm.cs) through the bodycam, twice a second.
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,13 @@ using Vec3 = PaidLeave.Sim.Vec3;
 
 static partial class Program
 {
-    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false)
+    // "march pepper <folder> 12 12": the can on everybody's belt, in an ordinary call.
+    static World Ordinary(PaidLeave.Replay.CallBook book, double seed)
+    {
+        var incident = book.Incident("park-streaker");
+        return WorldRules.CreateWorld(book.Level(incident.level), incident, new WorldOpts { seed = seed, driverMode = "random", twists = "random", handsOn = true });
+    }
+    static int MarchShots(PaidLeave.Replay.CallBook book, string content, string folder, double seconds, double seed, bool clip = false, bool full = false, bool above = false, bool mess = false, bool pepper = false)
     {
         Directory.CreateDirectory(folder);
         PaidLeave.People.Poser.On = true;
@@ -40,11 +47,10 @@ static partial class Program
         var effects = new EffectsLent(flecks, new PaidLeave.Billows(flecks));
         effects.Install();
         PaidLeave.Town.Loose.level = id => SharedLevel.LoadLevel(Json.Read(File.ReadAllText(System.IO.Path.Combine(content, "levels", id + ".json"))));
-        var w = March(book, seed);
+        var w = pepper ? Ordinary(book, seed) : March(book, seed);
         var views = new PaidLeave.Core.Views(w.level, 8, new PaidLeave.People.PeopleMaker(), sound.Mouths, () => play?.World, effects.Lent);
         var gore = new PaidLeave.People.Gore(views.scene, () => 1, () => views.level.root, () => views.camera.GetWorldPosition(new Vector3()), () => effects.Solids, flecks);
-        // (Spray as dots: what Unity draws it with is not here.)
-        PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, null), deps.renderer);
+        PlayLinks.Connect(deps, views, new PaidLeave.Views.ChestRig(views.camera), gore, new PaidLeave.Views.TaserWires(views.scene), new PaidLeave.Views.SprayMist(views.scene, views.camera, effects.Mist), deps.renderer);
         HoldsLink.Install(() => play?.World);
         play = new Play(deps);
         play.Start(w);
@@ -55,9 +61,12 @@ static partial class Program
         };
         if (above) PaidLeave.Core.MarchFilm.Above(play);
         else if (full) PaidLeave.Core.MarchFilm.Full(play);
+        else if (pepper) PaidLeave.Core.MessFilm.Ordinary(play);
+        else if (mess) PaidLeave.Core.MessFilm.Begin(play);
         else if (clip) PaidLeave.Core.MarchFilm.Begin(play);
+        Photo.wet = flecks;
         // How long after each the picture is best (s).
-        var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9 };
+        var wait = new Dictionary<string, double> { ["fan"] = 0.15, ["drip"] = 0.3, ["sick"] = 0.6, ["fill"] = 1.2, ["fly"] = 0.35, ["trail"] = 0.15, ["burst"] = 0.25, ["land"] = 0.3, ["boing"] = 0.05, ["sag"] = 0.9, ["shed"] = 0.9, ["waddle"] = 1.2, ["roll"] = 0.9, ["coughfit"] = 1.3, ["hurl"] = 0.45, ["rain"] = 0.25, ["slip"] = 0.35, ["tight"] = 1.6, ["hop"] = 0.2, ["plank"] = 0.5, ["ball"] = 0.8 };
         var plan = new List<(double at, string name, string who)>();
         var had = new Dictionary<string, int>();
         var seen = 0;
@@ -112,6 +121,45 @@ static partial class Program
                 }
             }
         }
+        // How far anything of a face is in front of the window of their suit (m), and who was there before the first picture and came from nowhere after it.
+        double through = -1;
+        var parts = new Dictionary<string, double>();
+        string whose = "";
+        void Noses()
+        {
+            for (var i = 0; i < w.civilians.Count && i < views.civilians.Count; i++)
+            {
+                var c = w.civilians[i];
+                if (c.suit == null || c.state == "gone") continue;
+                var person = (PaidLeave.People.Person)views.civilians[i];
+                Object3D pane = null;
+                person.Bones.root.Traverse(o => { if (o.name == "window" && o.parent?.visible == true) pane = o; });
+                if (pane == null) continue;
+                pane.UpdateWorldMatrix(true, false);
+                var back = new Matrix4().Copy(pane.matrixWorld).Invert();
+                person.Bones.neck.UpdateWorldMatrix(true, true);
+                void Of(Object3D o)
+                {
+                    if (!o.visible || o == pane || o.name == "window") return;
+                    if (o is Mesh { geometry: { } g } m && !(m is SkinnedMesh) && g.attributes.position is { } at)
+                    {
+                        var to = new Matrix4().MultiplyMatrices(back, m.matrixWorld);
+                        for (var k = 0; k < at.count; k += 2)
+                        {
+                            var p = new Vector3(at.GetX(k), at.GetY(k), at.GetZ(k)).ApplyMatrix4(to);
+                            if (p.x * p.x / 0.0625 + p.y * p.y / 0.1 > 1) continue;
+                            var over = p.z + 0.95 * p.x * p.x + 0.15 * p.y * p.y;
+                            if (Environment.GetEnvironmentVariable("NOSES") == "1") { var key = $"{at.count} {o.name} under {o.parent?.name}, air {(w.civilians[i].suit.act)} {c.suit.kind}"; if (!parts.TryGetValue(key, out var q) || q < over) parts[key] = over; }
+                            if (over > through) (through, whose) = (over, $"neck {person.Bones.neck.rotation.x:0.00} {person.Bones.neck.rotation.y:0.00} air {c.suit.air:0.0} dose {c.suit.dose:0.0} {c.suit.kind} at {w.t:0.0} s, {c.suit.act}, {(string.IsNullOrEmpty(o.name) ? "a part" : o.name)}");
+                        }
+                    }
+                    foreach (var k in o.children) Of(k);
+                }
+                Of(person.Bones.neck);
+            }
+        }
+        // `EVERY=5` in front: a picture of every fifth one, to look at how something moves.
+        var every = int.Parse(Environment.GetEnvironmentVariable("EVERY") ?? "30");
         for (var n = 0; n < 60 * seconds && !w.mission.ended; n++)
         {
             clock += 1000 / 60.0;
@@ -121,6 +169,7 @@ static partial class Program
             took.Add(s.Elapsed.TotalMilliseconds);
             sound.Settle();
             if (above && n % 6 == 0) Feet();
+            if (n % 6 == 0) Noses();
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
@@ -140,7 +189,8 @@ static partial class Program
                 Console.WriteLine($"{w.t,6:0.0} {name} {who} {c.suit.kind} {c.state} {c.suit.act}");
             }
             // The short film: what the bodycam sees, twice a second.
-            if (clip && n % 30 == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.0}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
+            if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
             if (!clip && n % 900 == 600)
             {
                 var all = w.civilians.Where(c => c.suit != null && c.state != "gone").ToList();
@@ -154,6 +204,11 @@ static partial class Program
         if (above) Console.WriteLine($"feet: {slid / gone:0.00} m of sliding for each metre walked ({gone:0} m); hands inside another suit {100 * inside / hands:0.0}% of the time; longest {string.Join(", ", worst.OrderBy(k => -k.Value).Take(6).Select(k => $"{k.Key} {k.Value:0.0} s"))}");
         var late = took.Skip(200).OrderBy(x => x).ToList();
         Console.WriteLine($"a picture {late.Average():0.0} ms of C#, slowest 1 in 100 {late[late.Count * 99 / 100]:0.0}; {string.Join(" ", had.Select(k => k.Key + " " + k.Value))}");
+        Console.WriteLine($"the nearest any face came to the window of its suit: {-through * 100:0.0} cm ({whose})");
+        foreach (var (k, v) in parts.OrderBy(k => -k.Value).Take(40)) Console.WriteLine($"{v * 100,7:0.0} {k}");
+        if (through > -0.012) wrong.Add($"a face comes through the window: {whose}");
+        // (The mess film begins in the middle of it: whoever comes later pops up in plain view.)
+        if (mess && w.events.Any(e => e.type == "hordeSpawn" && e.t > 0)) wrong.Add("somebody appeared after the film began");
         foreach (var e in wrong.Take(5)) Console.WriteLine("BAD " + e);
         return wrong.Count;
     }
@@ -161,6 +216,7 @@ static partial class Program
     /// Every triangle of a scene near one spot as it stands. (Grown from Shots.cs of the ragdoll work; this one has sprays in it too.)
     static class Photo
     {
+        public static PaidLeave.Flecks wet;
         public static void Write(string file, Object3D scene, Object3D camera, double fov, Vector3 middle, double far)
         {
             scene.UpdateMatrixWorld(true);
@@ -250,7 +306,33 @@ static partial class Program
                 else if (o is Mesh mesh && !(o is Line || o is LineSegments)) Shape(mesh, mesh.matrixWorld, white);
                 foreach (var x in o.children) Go(x);
             }
+            var liquid = new List<float>();
             Go(scene);
+            Wet();
+            File.WriteAllBytes(file + "w", System.Runtime.InteropServices.MemoryMarshal.AsBytes(liquid.ToArray().AsSpan()).ToArray());
+            // What flies and what is wet (Flecks), with no shader: a drop is an oval, a cloud only a speck. Stream, drops and puddles go in a file of their own: march.mjs paints them as the game does.
+            void Wet()
+            {
+                if (wet == null) return;
+                System.Numerics.Vector3 N(double x, double y, double z) => new((float)x, (float)y, (float)z);
+                var n = wet.DrawAir(N(-eye[12], eye[13], eye[14]), N(-eye[0], eye[1], eye[2]), N(-eye[4], eye[5], eye[6])) / 4;
+                var m = wet.AirMesh;
+                for (var i = 0; i < n; i++)
+                {
+                    var o = i * 4 * PaidLeave.Flecks.AirNumbers;
+                    System.Numerics.Vector3 P(int k) => new(-m[o + k * PaidLeave.Flecks.AirNumbers], m[o + k * PaidLeave.Flecks.AirNumbers + 1], m[o + k * PaidLeave.Flecks.AirNumbers + 2]);
+                    var (p0, p1, p2, p3) = (P(0), P(1), P(2), P(3));
+                    var mid = (p0 + p1 + p2 + p3) / 4;
+                    if (!Near(new Vector3(mid.X, mid.Y, mid.Z))) continue;
+                    if (m[o + 10] < -1.5f) { for (var k = 0; k < 4 * PaidLeave.Flecks.AirNumbers; k++) liquid.Add(m[o + k]); continue; }
+                    var (r, gr, bl, thick, size) = (m[o + 3], m[o + 4], m[o + 5], m[o + 6], m[o + 10]);
+                    void Tri(System.Numerics.Vector3 x, System.Numerics.Vector3 y, System.Numerics.Vector3 z, float light) { foreach (var q in new[] { x, y, z }) Corner(q.X, q.Y, q.Z, r * light, gr * light, bl * light); }
+                    var (ax, ay) = ((p3 - p0) / 2, (p1 - p0) / 2);
+                    if (size > 0) (ax, ay) = (ax * thick * 0.25f, ay * thick * 0.25f);
+                    for (var k = 0; k < 8; k++)
+                        Tri(mid, mid + ax * MathF.Cos(k * 0.7854f) + ay * MathF.Sin(k * 0.7854f), mid + ax * MathF.Cos((k + 1) * 0.7854f) + ay * MathF.Sin((k + 1) * 0.7854f), k < 3 ? 1.5f : 1);
+                }
+            }
         }
     }
 }

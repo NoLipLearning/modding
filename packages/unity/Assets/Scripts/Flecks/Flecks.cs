@@ -10,7 +10,7 @@ namespace PaidLeave
     ///
     /// Every throw rolls its own dice from the hit itself and moves in steps of one length, so the same shot throws the same
     /// pieces to the same places on every computer, at any number of pictures a second, live or in the replay.
-    public sealed class Flecks
+    public sealed partial class Flecks
     {
         public const float Tick = 1 / 120f;
         /// Pieces that stay lying about, and those of a moment. The oldest make room.
@@ -31,7 +31,7 @@ namespace PaidLeave
         struct Puff { public Vector3 at, v, color, n; public float age, life, r0, r1, thick, turn, spin, seed, off; }
         struct Spark { public Vector3 at, v; public float age, life, wide; public int floor; }
         /// A drop of blood: how wide, and how large a mark it leaves (0 for none).
-        struct Drop { public Vector3 at, v, color; public float age, wide, mark; public int floor; }
+        struct Drop { public Vector3 at, v, color; public float age, wide, mark, low; public int floor; }
         struct Box { public Vector3 min, max; }
 
         readonly Piece[] pieces = new Piece[Pieces];
@@ -310,6 +310,7 @@ namespace PaidLeave
         }
         public void StepSpray(float dt)
         {
+            Squirted(dt);
             if (Misty == 0) return;
             Misty = 0;
             for (var i = 0; i < Mists; i++)
@@ -321,7 +322,7 @@ namespace PaidLeave
                 if (m.age >= m.life) m.life = 0; else Misty++;
             }
         }
-        public void ClearSpray() { Array.Clear(mists, 0, Mists); (mist, Misty) = (0, 0); }
+        public void ClearSpray() { Array.Clear(mists, 0, Mists); (mist, Misty) = (0, 0); ClearSquirts(); }
         static (Vector3 at, float r, float thick) Hangs(in Mist m)
         {
             var k = MathF.Min(1, m.age / Fly);
@@ -353,7 +354,7 @@ namespace PaidLeave
         /// It rains in this picture; `t`: the clock it falls by.
         public void Rain(float t) => rain = t;
         /// Whether there is anything to draw in the air.
-        public bool Airy => InAir > 0 || Misty > 0 || rain >= 0;
+        public bool Airy => InAir > 0 || Misty > 0 || Wet || rain >= 0;
 
         /// The top of the highest thing that stands here, or `low` if there is none higher.
         public float Top(float x, float z, float low)
@@ -516,6 +517,8 @@ namespace PaidLeave
                 var way = MathF.Atan2(p.v.Z, p.v.X);
                 landed.AddRange(new[] { at.X, at.Y, at.Z, n.X, n.Y, n.Z, p.mark, (way < 0 ? way + 2 * MathF.PI : way) + 10 * MathF.Floor(MathF.Sqrt(p.v.X * p.v.X + p.v.Z * p.v.Z)) });
             }
+            // Something wet that isn't blood: it makes a puddle of its own.
+            if (p.mark < 0) Puddled(at, n, -p.mark * 2.4f, p.color);
             p.wide = 0;
         }
 
@@ -525,6 +528,7 @@ namespace PaidLeave
             Array.Clear(puffs, 0, Puffs);
             Array.Clear(sparks, 0, Sparks);
             Array.Clear(drops, 0, Drops);
+            ClearSquirts();
             landed.Clear();
             floors.Clear();
             (piece, puff, spark, drop, used, left, Moving, InAir, Changed) = (0, 0, 0, 0, 0, 0, 0, 0, true);
@@ -566,7 +570,7 @@ namespace PaidLeave
                     p.v.Y -= 9.8f * Tick;
                     var (to, t, n) = (p.at + p.v * Tick, 1f, Vector3.Zero);
                     if (Side(p.at, to, ref t, ref n)) { Land(ref p, p.at + (to - p.at) * t, n); continue; }
-                    var y = Floor(p.floor, to.X, to.Z);
+                    var y = p.floor < 0 ? p.low : Floor(p.floor, to.X, to.Z);
                     if (to.Y < y) { Land(ref p, new(to.X, y, to.Z), Vector3.UnitY); continue; }
                     p.at = to;
                 }
@@ -678,9 +682,11 @@ namespace PaidLeave
             }
         }
 
+        /// What the last but one number says of something wet that isn't blood (Liquid in Cloud.shader).
+        static class Liquid { public const float Stream = -2, Drop = -3, Puddle = -4; }
         /// Numbers to a corner: place, colour and how thick, then across, up, seed and size (0 for a spark: it glows by itself, -1 for a drop),
         /// and how far in front of the surface it came from, so that it is not cut off there.
-        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2;
+        public const int AirNumbers = 12, AirQuads = Puffs + Sparks + Drops + Mists + RainDrops * 2 + Beads + 12 + Puddles;
         public float[] AirMesh = new float[AirQuads * 4 * AirNumbers];
         readonly (float far, int which)[] order = new (float, int)[Puffs + Mists];
 
@@ -729,6 +735,15 @@ namespace PaidLeave
                 var (at, v) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.v.X, p.v.Y, p.v.Z));
                 var side = Vector3.Cross(v, at - eye);
                 if (side.LengthSquared() < 1e-9f) continue;
+                if (p.mark < 0)
+                {
+                    // Clear and nearly round: water holds itself together.
+                    var half = MathF.Min(p.wide, (at - eye).Length() * 0.02f);
+                    var long_ = Vector3.Normalize(v) * half * (1 + MathF.Min(1.1f, v.Length() * 0.22f));
+                    side = Vector3.Normalize(side) * half;
+                    Quad(at - long_ - side, at - long_ + side, at + long_ + side, at + long_ - side, p.color, 1, i * 0.618f % 1, Liquid.Drop);
+                    continue;
+                }
                 // One that nearly touches the lens stays a drop.
                 var wide = MathF.Min(p.wide, (at - eye).Length() * 0.03f);
                 side = Vector3.Normalize(side) * wide;
@@ -737,6 +752,7 @@ namespace PaidLeave
                 var tip = v / MathF.Max(fast, 0.01f) * wide;
                 Quad(at - tail - side, at - tail + side, at + tip + side, at + tip - side, p.color, 1, (tail.Length() + wide) / (2 * wide), -1);
             }
+            if (Wet) Squirts();
             if (rain >= 0) Raining(rain);
             rain = -1;
             return o / AirNumbers;
@@ -750,6 +766,74 @@ namespace PaidLeave
                 near = m.off == -1 && m.n == Vector3.Zero ? new Vector4(9, 0, 0, 0) : new Vector4(Vector3.Dot(at, m.n) - m.off, Vector3.Dot(x, n), Vector3.Dot(y, n), 0);
                 at.X = -at.X;
                 Quad(at - x - y, at - x + y, at + x + y, at + x - y, m.color, thick, m.seed + turn * 0.0001f, r);
+            }
+
+            // Lying first, then what flies over it. A rope is drawn a bead at a time; each shares its edge with the next, so there are no gaps.
+            void Squirts()
+            {
+                near = Vector4.Zero;
+                foreach (ref var p in puddles.AsSpan())
+                {
+                    if (p.r <= 0) continue;
+                    var (at, n) = (new Vector3(-p.at.X, p.at.Y, p.at.Z), new Vector3(-p.n.X, p.n.Y, p.n.Z));
+                    var size = p.r * p.Swell;
+                    var x = Vector3.Normalize(MathF.Abs(n.Y) < 0.9f ? Vector3.Cross(n, Vector3.UnitY) : Vector3.Cross(n, new Vector3(p.lie, 0, 1)));
+                    var (s, y) = (x * size, Vector3.Cross(n, x) * size * 0.8f);
+                    at += n * p.lift;
+                    Quad(at - s - y, at - s + y, at + s + y, at + s - y, p.color, MathF.Min(1, (Lies - p.age) / Dries), p.lie + 0.5f, Liquid.Puddle);
+                }
+                for (var i = 0; i < Beads; i++)
+                {
+                    ref var a = ref beads[i];
+                    if (!a.live) continue;
+                    ref var j = ref jets[a.jet];
+                    var young = j.on && a.after < 0;
+                    // The newest of it still hangs on the nozzle.
+                    if (young) Strand(Seen(j.from, j.from, j.seed, 0), Lens(a), 0.45f * j.wide, a.Wide, 0, a.Far, a.seq + 1 - (a.age / Beat), a.seq, a);
+                    if (a.seq == 0 || !beads[a.before].live || beads[a.before].seed != a.seed || beads[a.before].seq != a.seq - 1) continue;
+                    ref var b = ref beads[a.before];
+                    Strand(Lens(a), Lens(b), a.Wide, b.Wide, a.Far, b.Far, a.seq, b.seq, a);
+                }
+
+                // The first bit of it goes along with the hand, so that it never comes loose from the can.
+                Vector3 Lens(in Bead a) => Seen(a.At, a.from, a.seed, a.age, a.jet);
+                Vector3 Seen(Vector3 at, Vector3 from, uint seed, float age, int which = -1)
+                {
+                    if (which >= 0 && jets[which].seed == seed && age < 0.12f) at += (jets[which].from - from) * (1 - age / 0.12f);
+                    return new Vector3(-at.X, at.Y, at.Z);
+                }
+                // How thick the line is drawn there, square to where it runs: the same for the two pieces that meet.
+                Vector3 Square(Vector3 way, Vector3 at, float wide)
+                {
+                    var side = Vector3.Cross(way, at - eye);
+                    return side.LengthSquared() < 1e-12f ? right * wide : Vector3.Normalize(side) * wide;
+                }
+                Vector3 Runs(in Bead a)
+                {
+                    var (p, q) = (Lens(a), Lens(a));
+                    if (a.after >= 0 && beads[a.after].live && beads[a.after].seed == a.seed) p = Lens(beads[a.after]);
+                    else if (jets[a.jet].on) p = Seen(jets[a.jet].from, jets[a.jet].from, 0, 0);
+                    if (a.seq > 0 && beads[a.before].live && beads[a.before].seed == a.seed && beads[a.before].seq == a.seq - 1) q = Lens(beads[a.before]);
+                    return q - p;
+                }
+                void Strand(Vector3 p, Vector3 q, float wp, float wq, float kp, float kq, float up_, float uq, in Bead a)
+                {
+                    // (Wider than the water: the torn edge and the mist beside it are painted in there.)
+                    const float room = 2.2f;
+                    var nozzle = uq == a.seq;
+                    var (x, y) = (Square(nozzle ? q - p : Runs(a), p, wp * room), Square(Runs(nozzle ? a : beads[a.before]), q, wq * room));
+                    var s = a.seed % 97 / 97f;
+                    // Its own number along the water, so that what is painted on it flies with it.
+                    var color = a.color;
+                    Corner(p - x, color, kp, up_, 0, s); Corner(p + x, color, kp, up_, 1, s); Corner(q + y, color, kq, uq, 1, s); Corner(q - y, color, kq, uq, 0, s);
+                }
+                void Corner(Vector3 at, Vector3 color, float far, float u, float v, float seed)
+                {
+                    var m = AirMesh;
+                    (m[o], m[o + 1], m[o + 2], m[o + 3], m[o + 4], m[o + 5], m[o + 6]) = (at.X, at.Y, at.Z, color.X, color.Y, color.Z, far);
+                    (m[o + 7], m[o + 8], m[o + 9], m[o + 10], m[o + 11]) = (u, v, seed, Liquid.Stream, 0);
+                    o += AirNumbers;
+                }
             }
 
             // Drops that keep their place in a box that repeats all over the world, so one can walk through them. Each ends at the first
@@ -784,9 +868,10 @@ namespace PaidLeave
                 }
             }
 
-            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r)
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r) => Four(a, b, c, d, color, thick, seed, r, 1);
+            void Four(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 color, float thick, float seed, float r, float end)
             {
-                Corner(a, 0, 0); Corner(b, 0, 1); Corner(c, 1, 1); Corner(d, 1, 0);
+                Corner(a, 0, 0); Corner(b, 0, 1); Corner(c, end, 1); Corner(d, end, 0);
                 void Corner(Vector3 at, float u, float v)
                 {
                     var m = AirMesh;
