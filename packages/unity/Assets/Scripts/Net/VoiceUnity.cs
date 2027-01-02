@@ -32,7 +32,16 @@ namespace PaidLeave
         readonly bool home;
         readonly float[] block = new float[8192];
 
-        public VoiceUnity(Mixer mixer, Transform under, bool home) => (this.mixer, this.under, this.home) = (mixer, under, home);
+        public VoiceUnity(Mixer mixer, Transform under, bool home)
+        {
+            (this.mixer, this.under, this.home) = (mixer, under, home);
+            AudioSettings.OnAudioConfigurationChanged += Changed;
+        }
+        /// Other speakers, or the same after a sleep: Unity stops everything that played.
+        void Changed(bool other)
+        {
+            foreach (var f in friends.Values) if (f.Speaker) f.Speaker.GetComponent<AudioSource>().Play();
+        }
 
         /// For online play that runs as a script. The one in C# (Online/) needs no script engine: it takes the plain one above.
         public VoiceUnity(V8ScriptEngine js, Mixer mixer, Transform under, bool home) : this(mixer, under, home)
@@ -140,6 +149,6 @@ namespace PaidLeave
             if (f.Speaker) UnityEngine.Object.Destroy(f.Speaker);
             mixer.Unwire(id);
         }
-        public void Dispose() { foreach (var id in friends.Keys.ToArray()) Close(id); }
+        public void Dispose() { AudioSettings.OnAudioConfigurationChanged -= Changed; foreach (var id in friends.Keys.ToArray()) Close(id); }
     }
 }

@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const MAX_REPORT_BYTES = 24 * 1024;
-/** Reports one address may send in REPORT_WINDOW_MS. */
-export const REPORTS_PER_WINDOW = 6;
+/** Reports one address may send in REPORT_WINDOW_MS. It was 6: Eric's seventh in ten minutes of playing was refused. */
+export const REPORTS_PER_WINDOW = 40;
 export const REPORT_WINDOW_MS = 10 * 60 * 1000;
 
 export type Report = {

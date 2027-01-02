@@ -63,6 +63,8 @@ namespace PaidLeave.Core
         public bool Aside;
         /// How much of a crowd comes, always; null: as many as this computer has shown it can hold (CrowdRoom.cs).
         public double? CrowdRoom;
+        /// The battery is nearly empty: the computer slows itself down then, which says nothing about how many people it can hold.
+        public Func<bool> Weak;
         /// The player's own calls, and how that folder is opened for them; null: there is none.
         public string Calls;
         public Action OpenCalls;
@@ -301,7 +303,7 @@ namespace PaidLeave.Core
         void Crowd(double dt)
         {
             var came = !loading && Desk.Mode == "play" && Play.World != null ? Sim.Gather.Of(Play.World) : 0;
-            if (came > 0) crowdRoom.Frame(dt * 1000, making.Elapsed.TotalMilliseconds, came, deps.settings.Quality == "auto" && governor.Quality != "high");
+            if (came > 0 && parts.Weak?.Invoke() != true) crowdRoom.Frame(dt * 1000, making.Elapsed.TotalMilliseconds, came, deps.settings.Quality == "auto" && governor.Quality != "high");
             else crowdRoom.Over();
             Sim.Gather.Share = crowdRoom.Share;
         }
@@ -687,6 +689,12 @@ namespace PaidLeave.Core
         }
         public void ResetExposure() => parts.Screen.ResetExposure();
         public (double geometries, double textures, double programs) Memory => parts.Screen.Kept;
+        /// The computer slept and is awake again (Slept.cs).
+        public void Woke()
+        {
+            governor.Woke();
+            crowdRoom.Over();
+        }
         public double? Fps => governor.AvgMs > 0 ? 1000 / governor.AvgMs : (double?)null;
         public (double top, double height) Picture => (0, PageWindow.Top.H);
 
