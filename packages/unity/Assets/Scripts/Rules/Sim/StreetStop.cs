@@ -41,6 +41,15 @@ namespace PaidLeave.Sim
         /// <summary>The way round what is between them and the officer they follow.</summary>
         public List<XZ> path;
         public double? stuck;
+        /// <summary>What is being done with them (see `StreetWork`): which, how far along, and when the next step may come.</summary>
+        public string work;
+        public double? step;
+        public double? at;
+        /// <summary>What has been done with them already.</summary>
+        public List<string> did;
+        /// <summary>The line they are walking, and how much of it they have done (m).</summary>
+        public XZ way;
+        public double? gone;
     }
 
     public static class StreetStop
@@ -129,11 +138,13 @@ namespace PaidLeave.Sim
             if (s.phase == "booked") return s.goIn != null ? "cuffedStand" : null;
             if (s.phase != "held") return null;
             if (world != null && Cuffing(world, w)) return "cuffedStand";
+            if (StreetWork.OnTheLine(w)) return "balance";
+            if (s.work == "search") return "handsUp";
             return s.mood == "hands" ? "handsUp" : s.mood == "phone" ? "holdPhone" : null;
         }
 
         /// <summary>Whoever the acting officer is facing and could do something about now, or -1.</summary>
-        internal static double Facing(World world)
+        public static double Facing(World world)
         {
             var o = world.officer;
             if (world.opts.freeRoam != true || !o.alive || o.seated == true || o.hose != null || o.weapon == 4)
@@ -218,9 +229,9 @@ namespace PaidLeave.Sim
             return busy ? "Handcuffing…" : "F  Hold: handcuff   F  Tap: let them go";
         }
 
-        internal static void Tell(World world, double wi, string cue)
+        internal static void Tell(World world, double wi, string cue, string text = null)
         {
-            (world.stopSays ??= new List<WorldStopSays>()).Add(new WorldStopSays { wi = wi, cue = cue, t = world.t });
+            (world.stopSays ??= new List<WorldStopSays>()).Add(new WorldStopSays { wi = wi, cue = cue, t = world.t, text = text });
         }
 
         internal static void Begin(World world, Walker w, double wi)
@@ -334,6 +345,8 @@ namespace PaidLeave.Sim
                 world.events.Add(new SimEvent { t = world.t, type = "streetCuffs", walker = wi, at = new Vec3(w.pos) });
                 MissionRules.OfficerSay(world, $"Dispatch, {(o.name ?? "Unit 12")}, one in custody.");
                 Tell(world, wi, "bump");
+                // Dispatch has a question, when nobody has turned anything up.
+                if (w.stop.did?.Count > 0) MissionRules.Radio(world, StreetWork.Deserved(world, s, wi) ? "Copy, twelve. One in custody." : "Twelve, for what?");
                 return true;
             }
             if (o.cuffProg <= 0) return false;
@@ -545,6 +558,7 @@ namespace PaidLeave.Sim
                 case "held":
                     w.react = null;
                     if (o == null || V8.Hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) > LEFT) Release(w);
+                    else if (StreetWork.OnTheLine(w) && !Cuffing(world, w)) return true;
                     else if (Cuffing(world, w))
                         Turn(w, new XZ { x = 2 * w.pos.x - o.pos.x, z = 2 * w.pos.z - o.pos.z }, 9);
                     else Turn(w, o.pos, 6);

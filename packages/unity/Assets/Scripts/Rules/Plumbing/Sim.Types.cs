@@ -2337,6 +2337,7 @@ namespace PaidLeave.Sim
             wi = o.wi;
             cue = o.cue;
             t = o.t;
+            text = o.text;
         }
         public object Copy() => new WorldStopSays(this);
     }
