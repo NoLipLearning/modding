@@ -200,6 +200,10 @@ namespace PaidLeave.Core
         public Func<TypesFrame, (Vec3 at, Vec3 look, double fov)> Outside;
         /// Films: the officer who plays is in that picture as well.
         public bool OutsideMe;
+        readonly SuitUp suitUp = new SuitUp();
+        bool dressing;
+        /// Right now they see themselves put on riot gear (SuitUp.cs).
+        public bool Dressing => dressing;
         /// For a film: the lines to say are not on offer at the side.
         public bool NoLines;
         /// For a film: nothing of the radio in the picture.
@@ -279,6 +283,7 @@ namespace PaidLeave.Core
             stepPhase = 0;
             TestInput = null;
             Outside = null;
+            suitUp.Reset();
             OutsideMe = NoRadio = NoLines = false;
             CrewInput = null;
             ClearPicture();

@@ -1269,6 +1269,40 @@ static partial class Program
             app.Alone("hot-air", 12);
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
+            // Seen from outside while they get dressed (Eric, Jan 2, #710), then through their own camera again; whoever walks off undressed as well.
+            app.Alone("hot-air:suit", 12);
+            Turn(3.3);
+            Want(app.Play.Dressing && Hud().Contains("press F") && app.Play.DisplayReads().Length > 0, "getting dressed is seen from outside, with the key to press: " + Hud());
+            Look("suit-up");
+            Turn(5, () => !app.Play.Dressing);
+            Want(!app.Play.Dressing && app.Play.World.officer.gear.Count == Sim.Protest.GEAR.Length && app.Play.World.t is > 6.5 and < 8.5, $"then it is the bodycam again, at {app.Play.World.t:0.0} s");
+            app.Alone("hot-air", 12);
+            app.Play.TestInput = i => i.move = new Sim.XZ { x = 0, z = 1 };
+            Turn(0.3);
+            Want(app.Play.Dressing, "it begins outside");
+            Turn(2);
+            Want(!app.Play.Dressing && (app.Play.World.officer.gear?.Count ?? 0) == 0, "walking off undressed is seen through the bodycam");
+            Sim.Protest.SuitUp = false;
+            // And as a call in the middle of a shift, to its end and on with the shift.
+            app.Alone("shift:hot-air", 12);
+            var street = app.Play.World;
+            Want(Sim.Protest.On(street) && app.Play.Shift?.call == street, "the radio sends you there in a shift");
+            Turn(1.5);
+            Look("shift-gear");
+            Turn(14);
+            Look("shift-march");
+            Want(street.civilians.Count(c => c.suit != null && c.state != "gone") > 8 && Hud().Length > 0, $"{street.civilians.Count(c => c.suit != null && c.state != "gone")} of them, and the same words on the screen: {Hud()}");
+            Turn(300, () => app.Play.World != street);
+            Turn(1);
+            Want(app.Play.Shift?.call == null && app.Play.World == app.Play.Shift?.patrol, $"over after {street.t:0} s, and back on patrol");
+            Look("shift-after");
+            Want(Doc.ById("hotAirHud").Style["display"] == "none", "without the march's words");
+            Want(app.Play.World.officer.gear == null && app.Play.World.officer.pepper <= 5, "and without the riot gear");
+            Turn(20);
+            app.Play.Shift.t = app.Play.Shift.length + 600;
+            Turn(25, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
+            Want(Doc.ById("review")?.TextContent.Contains("Protest in the road") == true, "it is in the report of the shift: " + Doc.ById("review")?.TextContent);
+            Look("shift-report");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }

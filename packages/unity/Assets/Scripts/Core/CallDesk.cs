@@ -350,7 +350,7 @@ namespace PaidLeave.Core
                 hint = near.suit.act == "leave" ? "leaving" : Sim.Protest.Covered(w, near) ? "covered" : near.suit.blind > w.t && front ? "fogged" : front && w.horde.downed < 12 ? "front" : null;
             }
             bool Dressing(Sim.Officer x) => x.ai == null && x.away != true && (x.gear?.Count ?? 0) < Sim.Protest.GEAR.Length;
-            return Json.Object(("phase", p.phase), ("kind", Maybe(p.kind)), ("last", (double)Sim.Protest.LAST), ("sick", sick), ("street", street), ("litter", p.litter),
+            return Json.Object(("phase", p.phase), ("kind", Maybe(p.kind)), ("last", p.last), ("sick", sick), ("street", street), ("litter", p.litter),
                 ("home", Math.Max(0, came - w.horde.downed - hurt - street)), ("ended", w.mission.ended), ("clear", p.clearAt >= 0 && w.mission.ended),
                 ("next", Maybe(Dressing(o) ? Sim.Protest.GEAR[o.gear?.Count ?? 0] : null)), ("on", o.gear?.Count ?? 0), ("of", Sim.Protest.GEAR.Length),
                 ("waiting", w.officers.Count(x => x != o && Dressing(x))), ("hint", Maybe(hint)));
