@@ -67,7 +67,7 @@ static partial class Program
             var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
             var there = new Dictionary<string, Vec3>();
             var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
-            while (!w.mission.ended && w.t < 420)
+            while (!w.mission.ended && w.t < 480)
             {
                 var s = Stopwatch.StartNew();
                 StepAll(w);
