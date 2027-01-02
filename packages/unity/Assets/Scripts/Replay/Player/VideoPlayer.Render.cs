@@ -34,7 +34,9 @@ namespace PaidLeave.Replay
         /// The security shot for this moment, when the director cut to one and the camera sees it all.
         FixedShot SecurityAt(Frame f, Officer fo)
         {
-            if (call.securityTag == null || Bare || plan.secCuts == null) return null;
+            if (Bare) return null;
+            if (OutNow() is { } down) return down.Look(this);
+            if (call.securityTag == null || plan.secCuts == null) return null;
             var i = plan.secCuts.FindIndex(c => Within(c, t));
             if (i < 0) return null;
             var own = ReplayLens.Place != null;
@@ -48,6 +50,52 @@ namespace PaidLeave.Replay
             }
             return secShots[key] = FixedCams.PlaceSecurityCam(scene.Street, new[] { fo.pos.At(1.2), fo.pos.At(1.7), f.driver.pos.At(1.2), f.driver.pos.At(1.7) });
         }
+
+        /// A stretch in which the officer with the camera stays down. His lens shows the floor, or the back of whoever stands in front of
+        /// it, so after a moment the picture goes to a camera under the ceiling.
+        sealed class OutCold
+        {
+            const double Sinks = 2.6, Short = 7;
+            public double from, to;
+            public Officer at;
+            public Frame seen;
+            bool looked;
+            FixedShot shot;
+            /// Somebody tased or winded is up again before it is worth it.
+            public bool Holds(double t) => t >= from + Sinks && t <= to && to - from > Short;
+            public FixedShot Look(VideoPlayer p)
+            {
+                if (looked) return shot;
+                looked = true;
+                V3 him = at.pos.At(0.5), you = seen.driver.pos.At(1.2);
+                var near = Num.Hypot(him.x - you.x, him.z - you.z) < 9;
+                return shot = (near ? FixedCams.PlaceSecurityCam(p.scene.Street, new[] { him, you }) : null) ?? FixedCams.PlaceSecurityCam(p.scene.Street, new[] { him });
+            }
+        }
+        readonly Dictionary<int, List<OutCold>> outs = new Dictionary<int, List<OutCold>>();
+        /// The stretch the video is in, when it is time for the other camera. Whoever asked for the bodycam keeps it.
+        OutCold OutNow()
+        {
+            if (angle == "body") return null;
+            if (!outs.TryGetValue(camIdx, out var all))
+            {
+                outs[camIdx] = all = new List<OutCold>();
+                OutCold now = null;
+                foreach (var f in rec.frames)
+                {
+                    var o = CamOf(f);
+                    if (o.alive || o.seated == true) { now = null; continue; }
+                    if (now == null) all.Add(now = new OutCold { from = f.t });
+                    now.to = f.t;
+                    // (Where he has come to rest, a moment after the fall.)
+                    if (f.t <= now.from + 2.6 || now.at == null) (now.at, now.seen) = (o, f);
+                }
+                if (now != null) now.to = double.MaxValue;
+            }
+            return all.Find(x => x.Holds(t));
+        }
+        /// No camera anywhere sees him: then there is nothing more to show.
+        bool NothingToSee => !Bare && OutNow() is { } down && down.Look(this) == null && !DashActive && !DogActive;
 
         /// How far round the reconstruction's camera is: 0 to 1.
         double OrbitU => (orbitT - 1.5) / Math.Max(0.1, (frozen?.hold ?? 5.5) - 1.5);

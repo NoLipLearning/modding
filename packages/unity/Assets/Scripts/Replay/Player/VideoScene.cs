@@ -113,6 +113,7 @@ namespace PaidLeave.Replay
         }
         public void ResetGore() => gore.Reset();
         public void UpdateGore(double dt) => gore.Update(dt);
+        public void SkipGore(double dt) => gore.Skip(dt);
         public float[] LensDrops => gore.Lens;
         public void Jolt(Ev e) => views.Jolt(rules.Event(e));
         public void AnimalHit(Ev e) => views.AnimalHit(rules.Event(e));

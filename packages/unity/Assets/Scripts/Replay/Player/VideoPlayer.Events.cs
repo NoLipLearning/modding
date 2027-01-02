@@ -262,7 +262,20 @@ namespace PaidLeave.Replay
         void ApplyUpTo(double t1, bool live)
         {
             if (rec == null) return;
-            while (ei < rec.events.Count && rec.events[ei].t <= t1) ApplyEvent(rec.events[ei++], live);
+            while (ei < rec.events.Count && rec.events[ei].t <= t1)
+            {
+                // A jump: the time between what happened goes by too, or a pool of blood would start again from nothing.
+                if (!live) Passes(rec.events[ei].t);
+                ApplyEvent(rec.events[ei++], live);
+            }
+            if (!live) Passes(t1);
+        }
+        /// How far a jump has got.
+        double passed;
+        void Passes(double to)
+        {
+            if (to > passed) scene.SkipGore(to - passed);
+            passed = Math.Max(passed, to);
         }
     }
 }

@@ -48,6 +48,8 @@ namespace PaidLeave.Replay
         void Wound(Ev e, bool live);
         void ResetGore();
         void UpdateGore(double dt);
+        /// Jumped over this long: what spreads has spread.
+        void SkipGore(double dt);
         void Jolt(Ev e);
         void AnimalHit(Ev e);
         void OfficerAct(Ev e);

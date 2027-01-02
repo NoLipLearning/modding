@@ -100,6 +100,7 @@ namespace PaidLeave.People
             next = 0;
         }
         public int Count => pools.Count;
+        public IEnumerable<double> Widths { get { foreach (var p in pools) yield return p.m.scale.x; } }
 
         /// One shared silhouette. Whole waves round it close the rim at the seam and are the same on every replay.
         static BufferGeometry Outline()
