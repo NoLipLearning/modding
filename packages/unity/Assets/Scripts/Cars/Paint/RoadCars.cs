@@ -270,6 +270,24 @@ namespace PaidLeave.CarPaint
                 ["chrome"] = Std(0x9aa0a8), ["frame"] = Std(0x0e0f11), ["plex"] = Pane(0x9aa4ae, 0.18),
             };
             CarParts.Put(suv ? "cabin patrolSuv" : "cabin patrol", g, cabin);
+            if (!SteeringGrip.On) return;
+            var column = new Group { name = "steering column" };
+            column.position.Set(SteeringGrip.X, SteeringGrip.Y, SteeringGrip.Z);
+            column.rotation.x = SteeringGrip.Tilt;
+            var rim = new Group { name = "steering rim" };
+            g.Add(column);
+            column.Add(rim);
+            rim.Add(new Mesh(new TorusGeometry(SteeringGrip.Radius, .018, 10, 40), cabin["trim"]));
+            rim.Add(new Mesh(new BoxGeometry(.33, .032, .022), cabin["trim"]));
+            var spoke = new Mesh(new BoxGeometry(.035, .16, .022), cabin["trim"]);
+            spoke.position.y = -.08;
+            rim.Add(spoke);
+            var horn = new Mesh(new CylinderGeometry(.054, .059, .05, 12), cabin["trim"]);
+            horn.rotation.x = Math.PI / 2;
+            rim.Add(horn);
+            var stitch = new Mesh(new BoxGeometry(.016, .037, .037), Std(0xc9a65c));
+            stitch.position.y = SteeringGrip.Radius;
+            rim.Add(stitch);
         }
 
         /// A few things left lying around in an ordinary car, the same every time for this one.

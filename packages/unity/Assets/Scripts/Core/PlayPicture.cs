@@ -367,13 +367,13 @@ namespace PaidLeave.Core
             var rd = o.reloadUntil - w.t;
             var rt = own.weapon == 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
             var reload = rd > 0 ? 1 - rd / rt : 0;
-            bool seated = own.seated == true;
+            bool seated = PaidLeave.Models.SteeringGrip.On && own.seated == true;
             var weapon = PaidLeave.Models.SteeringGrip.Tool(own.alive, seated, (int)own.weapon);
             var ride = seated && own.alive && there && !away ? VehicleRules.SeatOf(w, meIdx) : null;
             var driving = ride != null && ride.seat == 0 && ride.car.police ? ride.car : null;
             var cabin = driving == null ? null : (d.views as ViewsLink)?.PatrolAt(driving.pos.x, driving.pos.z);
             if (cabin != null) steering ??= new DrivingHands();
-            steering?.Show(cabin, driving?.steer ?? 0);
+            steering?.Show(cabin, driving?.steer ?? 0, driving, w.t);
             chest?.PistolState(o.ammo == 0);
             var left = tasers.Before(w);
             if (chest != null)

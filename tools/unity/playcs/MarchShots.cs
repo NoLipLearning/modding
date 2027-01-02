@@ -269,6 +269,14 @@ static partial class Program
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
             if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
+            if (gun == "wheel" && w.officer.seated == true && n % every == 0 && PaidLeave.Models.SteeringGrip.On)
+            {
+                var rotor = views.scene.GetObjectByName("driver rotor");
+                if (rotor == null || rotor.GetObjectByName("glove left") == null || rotor.GetObjectByName("glove right") == null)
+                    wrong.Add("wheel has no moving grips");
+                else if (Math.Abs(rotor.rotation.z - PaidLeave.Models.SteeringGrip.Angle(w.cars[0].steer)) > .001)
+                    wrong.Add("spokes out of step with steering");
+            }
             if (gun == "wheel" && n % every == 0 && w.cars.Count > 0) Console.WriteLine($"{w.t,6:0.00} car {w.cars[0].pos.x:0.0} {w.cars[0].pos.z:0.0} yaw {w.cars[0].yaw:0.00} speed {w.cars[0].speed:0.0} seated {w.officer.seated} weapon {w.officer.weapon}");
             if (gun != null && n % every == 0)
             {

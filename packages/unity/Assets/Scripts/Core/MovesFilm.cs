@@ -20,6 +20,7 @@ namespace PaidLeave.Core
         static void Wheel(Play play)
         {
             Vehicle car = null;
+            bool controls = PaidLeave.Models.SteeringGrip.On && Environment.GetEnvironmentVariable("WHEEL_CONTROLS") == "1";
             double pitch = -0.28;
             play.TestInput = i =>
             {
@@ -40,6 +41,12 @@ namespace PaidLeave.Core
                 i.pitch = pitch;
                 i.interact = t is > 1 and < 1.1 || t > 14.5 && t < 14.6;
                 if (o.seated != true) return;
+                if (controls)
+                {
+                    i.flashlightToggle = w.tick == 50;
+                    i.siren = w.tick == 80;
+                    i.carRadio = w.tick == 110;
+                }
                 double gas = t < 2.5 ? 0 : t < 10 ? 1 : Math.Abs(car.speed) < 0.5 ? 0 : -Math.Sign(car.speed);
                 i.move = new XZ { x = t is > 4.5 and < 5.5 ? 1 : t is > 5.8 and < 6.45 ? -1 : t is > 8.6 and < 9.6 ? 1 : 0, z = gas };
                 i.jump = t is > 8.8 and < 9.5;
