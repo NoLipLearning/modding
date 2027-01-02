@@ -238,6 +238,9 @@ namespace PaidLeave.Core
             var flyIn = f.swarm?.phase == "open" && mate == null ? Math.Min(1, f.t / Js.Or(w.incident.swarm?.open, 1)) : (double?)null;
             if (flyIn is { } far) PlayCams.SwarmOpen(cam, far);
             var outside = Outside?.Invoke(f);
+            var (dresser, dressed) = (false, false);
+            if (outside == null && watching < 0 && drone == null && flyIn == null && (outside = suitUp.See(w, own, cam, still, out dresser)) != null) dressed = true;
+            dressing = dressed;
             if (outside is { } film)
             {
                 var lens = new R.Lens { pos = new R.V3(film.at.x, film.at.y, film.at.z) };
@@ -249,12 +252,13 @@ namespace PaidLeave.Core
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                var filmed = outside != null && OutsideMe;
+                var filmed = outside != null && (dressed ? dresser : OutsideMe);
                 me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
                 if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
-                    me.Root.rotation.y = own.yaw + Math.PI;
+                    // (All of it: a fall leaves the whole body tilted.)
+                    me.Root.rotation.Set(0, own.yaw + Math.PI, 0);
                     using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
                 }
             }
@@ -318,7 +322,7 @@ namespace PaidLeave.Core
                     : w.officer.alive || mate != null || outside != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
             };
             d.renderer?.Render(views.Scene, cam, lastPost, dt);
-            if (outside != null) return;
+            if (outside != null && !dressed) return;
             using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }
 
@@ -393,7 +397,7 @@ namespace PaidLeave.Core
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
             if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
-            if (Outside != null) chest?.NoHands();
+            if (Outside != null || dressing) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {

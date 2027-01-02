@@ -1189,6 +1189,7 @@ namespace PaidLeave.Sim
                 return;
             }
             var part1 = shift.rng.Pick(pool);
+            if (Protest.Due(shift) && options.Find(o => Protest.IsCall(o.inc.id)) is { } march) part1 = march;
             var inc1 = part1.inc;
             var siteId = part1.siteId;
             var site1 = shift.level.sites.Find(s => s.id == siteId);
@@ -1206,6 +1207,7 @@ namespace PaidLeave.Sim
                 at = new Vec3(at),
                 big = ShiftShape.BigNext(shift) ? true : (bool?)null,
             };
+            if (Protest.IsCall(inc1.id)) Protest.Sent(call);
             if (opening && inc1.id == FIRST_SHIFT_INCIDENT)
             {
                 var known = FIRST_SHIFT_PERSONALITIES.FindAll(
@@ -1226,7 +1228,7 @@ namespace PaidLeave.Sim
             var first = inc1.dispatch.At(0)?.text;
             if (first?.Contains("{address}") == true && call.told == null && shift.opts.tutorial == null)
             {
-                var text = first.Replace1("{address}", site1.address ?? "your location");
+                var text = first.Replace1("{address}", Protest.IsCall(inc1.id) ? call.address : site1.address ?? "your location");
                 if (!text.Contains("{")) call.brief = text;
             }
             shift.calls.Add(call);
@@ -1339,6 +1341,10 @@ namespace PaidLeave.Sim
                     if (NoAsking(shift)) {
                         o1.k9Ask = false;
                     }
+                    if (Protest.IsCall(c.incidentId)) {
+                        Protest.Opts(o1);
+                        (o1.time, o1.k9, o1.k9Ask) = (shift.time, false, false);
+                    }
                 })
             );
             // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
@@ -1354,6 +1360,7 @@ namespace PaidLeave.Sim
                     if (staged) to.pos = at;
                 }
             );
+            if (Protest.On(w)) Protest.Arrived(w);
             if (!staged)
             {
                 w.cars = UnitCars(shift).ConvertAll(
@@ -1395,8 +1402,10 @@ namespace PaidLeave.Sim
         {
             var w = shift.call;
             var c = shift.calls.Find(x => x.state == "onScene");
-            var recording = Recorder.ToRecording(w);
-            var review = ReviewRules.ComputeReview(recording);
+            // (A march keeps only its last seconds on film, and nobody is arrested: no video of it, and its own words.)
+            var march = Protest.On(w);
+            var recording = march ? null : Recorder.ToRecording(w);
+            var review = march ? null : ReviewRules.ComputeReview(recording);
             c.exchange = null;
             c.state = "done";
             c.endedAt = shift.t;
@@ -1416,7 +1425,7 @@ namespace PaidLeave.Sim
             // He never got round to it: the next one may.
             var from = shift.calls.Find(x => x.n == w.opts.heardOf?.n);
             if (from != null && w.scene?.heard != null) from.broughtUp = true;
-            c.result = new ShiftCallResult {
+            c.result = march ? Protest.Result(w) : new ShiftCallResult {
                 grade = review.grade,
                 score = review.score,
                 outcome = review.outcome,
@@ -1437,7 +1446,12 @@ namespace PaidLeave.Sim
                 }
             );
             // Anyone who went down is back for the next call (medical leave is short, and fully paid).
-            foreach (var o in shift.patrol.officers.Each()) OfficerDown.BackOnDuty(o, 100);
+            foreach (var o in shift.patrol.officers.Each())
+            {
+                OfficerDown.BackOnDuty(o, 100);
+                // The big can goes back in the trunk.
+                if (march) (o.pepper, o.weapon) = (EquipmentRules.DEFAULT_EQUIPMENT.pepper.charges, 0);
+            }
             var traffic = shift.patrol.cars.FindAll(car => car.ai != null);
             // Long guns go back in the trunk at the end of every call (plan 08, L2).
             foreach (var car in w.cars.Each()) car.guns = null;

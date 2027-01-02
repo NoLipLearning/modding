@@ -407,8 +407,8 @@ namespace PaidLeave.Replay
         /// Goes on by `dt` real seconds.
         public void Tick(double dt)
         {
-            if (plan == null || rec == null) return;
             if (show != null) { TickShow(show, dt); return; }
+            if (plan == null || rec == null) return;
             if (!paused) Advance(dt);
             var on = active && !paused && phase == "play" && frozen == null && !FromRules.DarkAt(rec.events, t);
             var speed = FromRules.SpeedAt(plan, t);

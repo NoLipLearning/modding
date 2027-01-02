@@ -65,6 +65,8 @@ namespace PaidLeave.Replay
 
         // ---- The call ----
 
+        public string TitleOf(string incidentId) => book.IncidentOf(incidentId).title;
+
         public VideoCall Open(Recording r)
         {
             var film = Film(r);

@@ -973,6 +973,28 @@ static partial class Program
                 var black = plan.ConvertAll(_ => 0);
                 var (ended, held, clear) = (false, new List<string>(), 0.0);
                 app.Desk.Mode = "video";
+                // As a shift ends the last call's footage has only just begun to be written out: the card comes up meanwhile, in real time, and can be skipped.
+                var fresher = plan.ConvertAll(b => Json.Object(("rec", app.Video.Videos.Keep(new Sim.Recording(finished[(int)b.index].recording), Sim.ReviewRules.ComputeReview(finished[(int)b.index].recording))),
+                    ("review", Json.Object()), ("start", b.start), ("end", b.end), ("label", b.label)));
+                var (since, skipped) = (Stopwatch.StartNew(), false);
+                app.Video.Videos.PlayBest(fresher, 0, () => skipped = true);
+                while (reel.Seen < 0.9 && since.ElapsedMilliseconds < 9000) { Turn(1 / 60.0); System.Threading.Thread.Sleep(8); }
+                Want(since.ElapsedMilliseconds < 600, $"the card of the best moments is up after {since.ElapsedMilliseconds} ms, though the footage is still being written out");
+                app.Video.Videos.Exit();
+                Want(skipped, "and it can be skipped while it waits");
+                since.Restart();
+                app.Video.Videos.PlayBest(fresher, 0, () => ended = true);
+                while (reel.Showing is { card: true } && since.ElapsedMilliseconds < 20000)
+                {
+                    (worst, n2) = (0, 0);
+                    Turn(1 / 31.0);
+                    if (worst > 120) Want(clear > 0.9, $"the card that waits for its footage: {worst:0} ms with {clear:0.00} of it to be seen meanwhile");
+                    clear = reel.Seen;
+                    System.Threading.Thread.Sleep(8);
+                }
+                Want(reel.Showing is { card: false }, $"and the footage follows by itself, {since.ElapsedMilliseconds} ms after the shift ended");
+                app.Video.Videos.Exit();
+                (ended, clear) = (false, 0);
                 app.Video.Videos.PlayBest(best, 0, () => ended = true);
                 for (var i = 0; i < 900 && !ended; i++)
                 {
@@ -1269,6 +1291,45 @@ static partial class Program
             app.Alone("hot-air", 12);
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
+            // Seen from outside while they get dressed (Eric, Jan 2, #710), then through their own camera again; whoever walks off undressed as well.
+            app.Alone("hot-air:suit", 12);
+            Turn(3.3);
+            Want(app.Play.Dressing && Hud().Contains("press F") && app.Play.DisplayReads().Length > 0, "getting dressed is seen from outside, with the key to press: " + Hud());
+            Look("suit-up");
+            Turn(5, () => !app.Play.Dressing);
+            Want(!app.Play.Dressing && app.Play.World.officer.gear.Count == Sim.Protest.GEAR.Length && app.Play.World.t is > 6.5 and < 8.5, $"then it is the bodycam again, at {app.Play.World.t:0.0} s");
+            app.Alone("hot-air", 12);
+            app.Play.TestInput = i => i.move = new Sim.XZ { x = 0, z = 1 };
+            Turn(0.3);
+            Want(app.Play.Dressing, "it begins outside");
+            Turn(2);
+            Want(!app.Play.Dressing && (app.Play.World.officer.gear?.Count ?? 0) == 0, "walking off undressed is seen through the bodycam");
+            Sim.Protest.SuitUp = false;
+            // And as a call in the middle of a shift, to its end and on with the shift.
+            app.Alone("shift:hot-air", 12);
+            var street = app.Play.World;
+            Want(Sim.Protest.On(street) && app.Play.Shift?.call == street, "the radio sends you there in a shift");
+            var told = new List<string>();
+            void Strip() { foreach (var (who, text) in app.Play.Captions()) if (who == "DISPATCH" && !told.Contains(text)) told.Add(text); }
+            Turn(1.5);
+            Strip();
+            Want(told.Count == 1 && told[0].Contains("that's them"), "dispatch says at once what this is, and nothing of another call: " + string.Join(" / ", told));
+            Look("shift-gear");
+            for (var i = 0; i < 28; i++) { Turn(0.5); Strip(); }
+            Want(told.Exists(x => x.Contains("fan")), "and about the fans before they are all around you");
+            Look("shift-march");
+            Want(street.civilians.Count(c => c.suit != null && c.state != "gone") > 8 && Hud().Length > 0, $"{street.civilians.Count(c => c.suit != null && c.state != "gone")} of them, and the same words on the screen: {Hud()}");
+            Turn(300, () => app.Play.World != street);
+            Turn(1);
+            Want(app.Play.Shift?.call == null && app.Play.World == app.Play.Shift?.patrol, $"over after {street.t:0} s, and back on patrol");
+            Look("shift-after");
+            Want(Doc.ById("hotAirHud").Style["display"] == "none", "without the march's words");
+            Want(app.Play.World.officer.gear == null && app.Play.World.officer.pepper <= 5, "and without the riot gear");
+            Turn(20);
+            app.Play.Shift.t = app.Play.Shift.length + 600;
+            Turn(25, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
+            Want(Doc.ById("review")?.TextContent.Contains("Protest in the road") == true, "it is in the report of the shift: " + Doc.ById("review")?.TextContent);
+            Look("shift-report");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }

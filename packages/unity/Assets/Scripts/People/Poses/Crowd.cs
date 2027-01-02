@@ -19,6 +19,8 @@ namespace PaidLeave.People
         public string blow;
         /// What is in that hand meanwhile.
         public string holds;
+        /// The piece of riot gear they are putting on.
+        public string piece;
 
         static readonly HashSet<string> points = new HashSet<string>(
             "point pointHip pointDown pointAway thumbBack outThere thumb stop stopBoth handsUp turnRound wag watching beckon crook shoo dropIt hello".Split(' '));
@@ -44,9 +46,10 @@ namespace PaidLeave.People
             new OfficerAct { kind = blow == "jab" || blow == "cross" ? windup ? "guard" : blow : windup ? "windup" : "hook", hand = hand, t = t, fists = blow != null, blow = blow };
 
         /// The act any other kind of event starts for the officer it names, or null. Getting up by yourself is none; `petting`: a dog that was petted.
-        public static OfficerAct Of(string type, double t, bool bySelf = false, bool petting = false)
+        public static OfficerAct Of(string type, double t, bool bySelf = false, bool petting = false, string piece = null)
         {
             if (type == "officerUp" && bySelf) return null;
+            if (type == "riotGear") return Sim.Protest.SuitUp && SuitUpMoves.Has(piece) ? new OfficerAct { kind = "wear", hand = "L", t = t, piece = piece } : null;
             if (type == "shove" || type == "jump") return new OfficerAct { kind = type, hand = "R", t = t };
             return handsOn.Contains(type) || type == "k9" && petting ? new OfficerAct { kind = "reach", hand = "R", t = t } : null;
         }
@@ -70,6 +73,7 @@ namespace PaidLeave.People
             {
                 switch (kind)
                 {
+                    case "wear": return SuitUpMoves.Long(piece);
                     case "windup": return 0.6;
                     case "hook": return 0.45;
                     case "guard": return 0.5;
@@ -108,8 +112,8 @@ namespace PaidLeave.People
             if (act == null) return pose;
             double k = now - act.t, len = act.Long;
             if (k < 0 || k > len) return pose;
-            var w = Math.Min(1, Math.Min(k / 0.08, (len - k) / (len * 0.2)));
-            var to = act.Target();
+            var w = Math.Min(1, Math.Min(k / (act.kind == "wear" ? 0.14 : 0.08), (len - k) / (len * 0.2)));
+            var to = act.kind == "wear" ? SuitUpMoves.At(act.piece, k) : act.Target();
             if (act.fists)
             {
                 // Out, there for a blink, and back to the guard, which stays up for the next one.
@@ -303,6 +307,8 @@ namespace PaidLeave.People
         public static bool Up(OfficerFrame o) => o.alive && o.lying != true;
 
         /// What they hold up for somebody to see, or null.
+        /// What they have hold of but not on yet, or null.
+        public string NotYet(int i, double t) => acts.TryGetValue(i, out var arm) && arm.kind == "wear" && t >= arm.t && t - arm.t < SuitUpMoves.ON ? arm.piece : null;
         public string Shown(int i, OfficerFrame o, double t) =>
             Up(o) && acts.TryGetValue(i, out var arm) && arm.holds != null && t - arm.t < arm.Long ? arm.holds : null;
 
