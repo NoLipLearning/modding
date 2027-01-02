@@ -21,6 +21,8 @@ using Sim = PaidLeave.Sim;
 /// ALONE=fixed        faults that were found and mended, each looked at once so that it stays away
 /// ALONE=still        what stands still in the town and is changed all the same says so (windows shot out, rough play); CALLS=a,b: in these calls
 /// ALONE=reported     what Eric reported from playing, each fault looked at once (Reported.cs)
+/// ALONE=ontime       recordings that take a moment to read: is every line heard from its first word, and what the call is at the start of it? (Talking.cs)
+/// ALONE=talk:0/3     the same for every third call, told line by line with somebody who walks up and talks; talk:bar-fight: that one, TOLD=1: every line
 /// SEED=5             another run of the same
 static partial class Sweep
 {

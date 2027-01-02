@@ -87,11 +87,19 @@ static partial class Program
         {
             var there = File.ReadAllLines(made + "/recordings.txt").ToHashSet();
             var tone = Enumerable.Range(0, 36000).Select(i => (float)(0.3 * Math.Sin(i * 0.03))).ToArray();
+            // ALONE=talk or ontime: as long as the real ones, and it takes a moment to read them.
+            if (Environment.GetEnvironmentVariable("ALONE") is { } slow && (slow.StartsWith("talk") || slow == "ontime")) Sweep.Slow = new Sweep.SlowShelf(made);
             card.Shelf.Open = f =>
             {
                 Sweep.Unpacked.AddOrUpdate(f, 1, (_, n) => n + 1);
                 var bare = f.StartsWith("voice/") ? f[6..] : f;
-                if (there.Contains(bare[..bare.LastIndexOf('.')])) return (new[] { tone }, 24000);
+                if (there.Contains(bare[..bare.LastIndexOf('.')]))
+                {
+                    if (Sweep.Slow == null) return (new[] { tone }, 24000);
+                    Sweep.Slow.Read();
+                    var n = (int)(Sweep.Slow.Of(bare[..bare.LastIndexOf('.')]) * 48000);
+                    return (new[] { Enumerable.Range(0, n).Select(i => (float)(0.3 * Math.Sin(i * 0.015))).ToArray() }, 48000);
+                }
                 Missed("recording " + f);
                 return null;
             };
@@ -232,6 +240,7 @@ static partial class Program
                 var heard = new float[3200];
                 // Unity mixes on a thread of its own, but whoever starts a sound waits for it.
                 using (PaidLeave.Core.Timed.Of("mixing the sound (beside the game)")) if (!mute) card.Mixer.Fill(heard, 2);
+                Sweep.Slow?.Turn(clock / 1000);
                 foreach (var v in heard) loud = Math.Max(loud, Math.Abs(v));
             }
         }
@@ -254,7 +263,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu" or "ratio")
+        if (alone.StartsWith("calls:") || alone.StartsWith("talk:") || alone == "ontime" || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu" or "ratio")
         {
             double Row(string text)
             {
@@ -286,6 +295,8 @@ static partial class Program
             else if (alone == "fixed") Sweep.Fixed(kit);
             else if (alone == "reported") Sweep.Reported(kit);
             else if (alone == "still") Sweep.Still(kit);
+            else if (alone == "ontime") Sweep.OnTime(kit);
+            else if (alone.StartsWith("talk:")) Sweep.Talk(kit, alone[5..]);
             else if (alone == "ratio") Sweep.Ratio(kit, sheet);
             else if (alone == "menu") Sweep.Menu(kit, sheet, () => drawn, () => behindFilm);
             else

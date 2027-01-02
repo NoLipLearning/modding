@@ -15,6 +15,9 @@ namespace PaidLeave.GameSound
         const double Duck = 0.35;
         /// A recording that arrives later than this share of its line is left out: the murmur goes on.
         const double LateJoin = 0.5;
+        /// A recording that isn't read yet is waited for this long (s) before the murmur begins, and is then heard from its first word. Most are in
+        /// after a tenth of a second: the murmur ate the first words, and of "Okay." there was nothing left.
+        const double Patience = 0.35;
 
         readonly Engine all;
         readonly SpeechQueue queue;
@@ -87,16 +90,18 @@ namespace PaidLeave.GameSound
                         var seconds = take != null ? TakeSeconds(take) : CaptionTime.LineSeconds(text);
                         var called = false;
                         var began = all.Ms;
+                        // Room for a recording that comes in a moment late and is still said from its first word.
+                        loading = true;
                         if (radio) all.Sfx.RadioBed(true);
                         stopNow = () => called = true;
                         Clips.Soon(text, voice, slot, null, ok =>
                         {
                             var gone = (all.Ms - began) / 1000;
                             if (!ok || called || gone > seconds * LateJoin) return;
-                            var late = Clips.Play(text, voice, vol, cutoff, 1, from, gone, slot);
+                            var late = Clips.Play(text, voice, vol, cutoff, 1, from, gone <= Patience ? 0 : gone, slot);
                             if (late != null) stopNow = late.Stop;
                         });
-                        return new Spoken { Seconds = seconds };
+                        return new Spoken { Seconds = seconds + Patience };
                     }
                     all.Ledger.Note(new Ledger.Entry { kind = "mumble", speaker = voice, text = text, key = VoiceCast.LineKey(text), bus = radio ? "radio" : "sfx" });
                     return new Spoken { Seconds = Static(text) };
@@ -146,34 +151,46 @@ namespace PaidLeave.GameSound
             var me = new Cue();
             // A man who says a line recorded by a woman is played lower and so slower: he may run into the breath after the line,
             // and no further, so his last word is never cut off.
-            Playing Recording(double skip) => Clips.Play(text, voice, vol, cutoff, rate, from, skip, slot, null, how, seconds + SpeechQueue.VoiceGap);
+            Playing Recording(double skip, double waited = 0) => Clips.Play(text, voice, vol, cutoff, rate, from, skip, slot, null, how, Math.Max(0.2, seconds + SpeechQueue.VoiceGap - waited));
             var c = (mic is { } m ? Clips.Pcm(m.pcm, m.rate, vol, text) : null) ?? Recording(0);
             var actor = all.Cast.Actor(slot);
+            var until = Math.Max(seconds, c?.Seconds ?? 0);
+            var began = all.Wall;
             if (c != null) stop = c.Stop;
             else if (!radio || actor != null)
             {
-                var mumble = actor != null || captionOnly ? null : Clips.Mumble(voice, seconds, vol, from?.At, text, cutoff != null && cutoff != 0);
-                if (all.Cast.Take(slot, voice, VoiceCast.LineKey(text)) == null && captionOnly && !Clips.Soon(text, voice, slot, how)) NoRecording(text, voice, slot);
-                if (mumble != null) stop = mumble;
-                var mouth = slot ?? (voice == "officer" ? Mouths.Officer : null);
-                if (!string.IsNullOrEmpty(mouth))
+                Action mumble = null;
+                var joined = false;
+                void Murmur(double left)
                 {
+                    mumble = actor != null || captionOnly ? null : Clips.Mumble(voice, left, vol, from?.At, text, cutoff != null && cutoff != 0);
+                    if (mumble != null) stop = mumble;
+                    var mouth = slot ?? (voice == "officer" ? Mouths.Officer : null);
+                    if (string.IsNullOrEmpty(mouth)) return;
                     var quiet = stop;
-                    var still = all.Mouths.Mime(mouth, text, seconds, () => all.Wall);
+                    var still = all.Mouths.Mime(mouth, text, left, () => all.Wall);
                     stop = () => { quiet(); still(); };
                 }
-                // The recording may only not be read yet: when it is in while the line still has a while to run, the real voice takes
-                // over from the murmur, where the line has got to.
-                var began = all.Wall;
-                Clips.Soon(text, voice, slot, how, ok =>
+                // The recording may only not be read yet. In within a moment it is heard whole; later, while the line still has a while to run, the
+                // real voice takes over from the murmur, where the line has got to.
+                var coming = Clips.Soon(text, voice, slot, how, ok =>
                 {
                     var gone = all.Wall - began;
-                    if (!ok || On(radio) != me || gone > seconds * LateJoin) return;
-                    var late = Recording(gone);
+                    if (!ok || On(radio) != me || gone > Math.Max(Patience, seconds * LateJoin)) return;
+                    var whole = gone <= Patience && mumble == null;
+                    var late = Recording(whole ? 0 : gone, gone);
                     if (late == null) return;
+                    joined = true;
                     mumble?.Invoke();
                     stop = late.Stop;
+                    until = Math.Max(until, gone + late.Seconds);
                 });
+                if (!coming)
+                {
+                    if (captionOnly && all.Cast.Take(slot, voice, VoiceCast.LineKey(text)) == null) NoRecording(text, voice, slot);
+                    Murmur(seconds);
+                }
+                else all.After(Patience * 1000, () => { if (!joined && On(radio) == me && seconds > Patience) Murmur(seconds - Patience); });
             }
             else
             {
@@ -190,7 +207,14 @@ namespace PaidLeave.GameSound
             };
             me.Stop = () => { stop(); me.Done(); };
             Set(radio, me);
-            all.After(Math.Max(seconds, c?.Seconds ?? 0) * 1000, () => { if (!over) me.Stop(); });
+            void End()
+            {
+                if (over) return;
+                var left = until - (all.Wall - began);
+                if (left > 0.005) all.After(left * 1000, End);
+                else me.Stop();
+            }
+            all.After(until * 1000, End);
         }
         /// What the player says into the microphone.
         public void Mic(string text, float[] pcm, double rate) => OnCue(text, "officer", pcm.Length / rate, mic: (pcm, rate));
