@@ -418,7 +418,7 @@ namespace PaidLeave.People
             return to;
         }
         /// Round something as thick as a sleeve: half way between reaching and holding a bar.
-        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.55);
+        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.3);
 
         /// That hand before his lens, `i` 0 his left one. `t`: now; `drop`: still so far below (m); `open`: its fingers before they shut.
         internal static HandPose HandOn(OnArm h, int i, Object3D cam, double t, double drop, string open = "reach", string holds = null)
@@ -450,7 +450,7 @@ namespace PaidLeave.People
                 _y.CrossVectors(_z, _x);
             }
             _to.SetFromRotationMatrix(_m.MakeBasis(_x, _y, _z));
-            _v.Copy(h.p).AddScaledVector(_y, -0.06).AddScaledVector(_z, -0.068 * (0.4 + 0.6 * h.close));
+            _v.Copy(h.p).AddScaledVector(_y, -0.07).AddScaledVector(_z, -0.075 * (0.4 + 0.6 * h.close));
             cam.WorldToLocal(_v).MultiplyScalar(1 / Sleeve.ARMS_SCALE);
             _v.y -= drop;
             _to.Premultiply(_qi);

@@ -170,12 +170,11 @@ namespace PaidLeave.Sim
             d.pos.y = SharedTerrain.HeightAt(world.level, to.x, to.z);
         }
 
-        /// <summary>The officer has him: off his feet and onto the ground, hands behind him.</summary>
+        /// <summary>The officer has him: the second cuff clicks shut and he goes off his feet and onto the ground.</summary>
         static void Down(World world, ScuffleState g)
         {
             var (o, d) = (world.officer, world.driver);
             world.scuffle = null;
-            o.cuffProg = 0;
             o.lastInteract = true;
             d.stayKneel = false;
             RagdollControl.StartRagdoll(world, "takedown");
@@ -183,11 +182,10 @@ namespace PaidLeave.Sim
             var v = V8.Hypot(g.vx, g.vz);
             if (v > 0.1) RagdollForces.PushBody(d.ragdoll, new Vec3 { x = g.vx / v, y = 0, z = g.vz / v }, Math.Min(2, v));
             d.handsBehind = true;
-            DriverActions.SetState(world, "prone");
-            d.handsBehind = true;
             d.compliance = 100;
             Event(world, "win");
-            DriverActions.DriverSay(world, world.rng.Pick(DriverYelps.GIVE_UP_LINES), true);
+            Interactions.InCustody(world, false);
+            d.handsBehind = true;
         }
 
         /// <summary>He is loose: the officer staggers back, and he runs or squares up.</summary>

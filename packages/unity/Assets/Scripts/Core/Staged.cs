@@ -66,8 +66,8 @@ namespace PaidLeave.Core
                     break;
                 case "cuffs":
                     // On the road outside, two people close enough to be bumped.
-                    Person(1.5, 21.4, -2.4);
-                    Person(-1.5, 21.6, 2.4);
+                    Person(0.8, 21.5, -2.4);
+                    Person(-0.85, 21.6, 2.4);
                     break;
                 default:
                     Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, panes, Person, ways);
@@ -97,7 +97,12 @@ namespace PaidLeave.Core
                         who.react = new Reaction { mode = n % 3 == 0 ? "freeze" : "flee", t = 6, then = 4, speed = 3.4 + n % 3 * 0.4, from = from, why = "fight" };
                         continue;
                     }
-                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who)))) continue;
+                    if (who.down == true || CarHit.Reeling(w, Raycast.WalkerId(w.walkers.IndexOf(who))))
+                    {
+                        // Bumped aside by the two with the handcuffs: he doesn't go back to where he stood.
+                        if (name == "cuffs") awake.Add(who);
+                        continue;
+                    }
                     (who.pos.x, who.pos.z, who.yaw, who.react, who.waitT) = (x, z, yaw, null, 1);
                 }
                 if (tumbles)
@@ -135,7 +140,10 @@ namespace PaidLeave.Core
                         w.scuffled = null;
                         if (!w.twists.Contains("pullAway")) w.twists.Add("pullAway");
                     }
-                    (i.yaw, i.pitch) = (Math.PI, -0.35);
+                    // He keeps looking at him, also when he lies there.
+                    double dx = d.pos.x - o.pos.x, dz = d.pos.z - o.pos.z;
+                    (i.yaw, i.pitch) = w.t < 2 || V8.Hypot(dx, dz) < 0.2 ? (Math.PI, -0.35) : (V8.Atan2(-dx, -dz), d.ragdoll != null ? -0.85 : -0.35);
+                    play.Input.ShowHelp = false;
                     i.interact = w.t > 2 && (w.scuffle == null || (int)(w.t * 9) % 2 == 0);
                     return;
                 }
