@@ -85,7 +85,15 @@ static partial class Program
                 if (x.call == null)
                 {
                     // (Put down a little way off, as if they had driven.)
-                    if (c?.state == "enRoute" && x.t > c.acceptedAt + 12) foreach (var (o, i) in x.patrol.officers.Select((o, i) => (o, i))) o.pos = new Vec3 { x = c.at.x + 13 + i * 9, y = 0, z = c.at.z };
+                    if (c?.state == "enRoute" && x.t > c.acceptedAt + 12) foreach (var (o, i) in x.patrol.officers.Select((o, i) => (o, i))) 
+                    {
+                        o.pos = new Vec3 { x = c.at.x + 13 + i * 9, y = 0, z = c.at.z };
+                        // (One of them in the car, at speed.)
+                        if (seed != 5 || i != 0) continue;
+                        var car = x.patrol.cars[0];
+                        (car.pos, car.yaw, car.speed, car.seats[0]) = (new Vec3(o.pos), Math.PI / 2, 12, 0);
+                        o.seated = true;
+                    }
                     ShiftRules.StepShift(x, x.patrol.officers.Select(o => new PlayerInput { move = new XZ(), yaw = o.yaw, answer = c?.state == "offered" }).ToList());
                 }
                 else ShiftRules.StepShift(x, x.call.officers.Select((_, i) => PaidLeave.Core.MarchBot.Input(x.call, i)).ToList());

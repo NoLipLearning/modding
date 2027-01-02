@@ -1259,6 +1259,26 @@ static partial class Program
             app.Alone("hot-air", 12);
             Turn(10);
             Want(app.Play.World.officer.gear?.Count == Sim.Protest.GEAR.Length, "a film of it dresses itself");
+            // And as a call in the middle of a shift, to its end and on with the shift.
+            app.Alone("shift:hot-air", 12);
+            var street = app.Play.World;
+            Want(Sim.Protest.On(street) && app.Play.Shift?.call == street, "the radio sends you there in a shift");
+            Turn(1.5);
+            Look("shift-gear");
+            Turn(14);
+            Look("shift-march");
+            Want(street.civilians.Count(c => c.suit != null && c.state != "gone") > 8 && Hud().Length > 0, $"{street.civilians.Count(c => c.suit != null && c.state != "gone")} of them, and the same words on the screen: {Hud()}");
+            Turn(300, () => app.Play.World != street);
+            Turn(1);
+            Want(app.Play.Shift?.call == null && app.Play.World == app.Play.Shift?.patrol, $"over after {street.t:0} s, and back on patrol");
+            Look("shift-after");
+            Want(Doc.ById("hotAirHud").Style["display"] == "none", "without the march's words");
+            Want(app.Play.World.officer.gear == null && app.Play.World.officer.pepper <= 5, "and without the riot gear");
+            Turn(20);
+            app.Play.Shift.t = app.Play.Shift.length + 600;
+            Turn(25, () => Doc.ById("review")?.TextContent.Contains("Protest in the road") == true);
+            Want(Doc.ById("review")?.TextContent.Contains("Protest in the road") == true, "it is in the report of the shift: " + Doc.ById("review")?.TextContent);
+            Look("shift-report");
             Want(faults == 0, $"{faults} faults in all");
             return faults;
         }
