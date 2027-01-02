@@ -1,10 +1,10 @@
-// Water on the ground (WaterUnity.cs): one smooth sheet in the three steps of light and the haze of Paint.shader, cut to a round lumpy
+// Water on the ground (WaterUnity.cs): one smooth wet film, see-through so the road shows, in the three steps of light and the haze of Paint.shader, cut to a round lumpy
 // edge by how deep it is there (water/waterSurface.ts).
 Shader "PaidLeave/Water"
 {
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent-100" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
@@ -25,10 +25,13 @@ Shader "PaidLeave/Water"
                 lerp(_PdDepths.SampleLevel(sampler_PdDepths, lo, 0).r, _PdDepths.SampleLevel(sampler_PdDepths, float2(hi.x, lo.y), 0).r, k.x),
                 lerp(_PdDepths.SampleLevel(sampler_PdDepths, float2(lo.x, hi.y), 0).r, _PdDepths.SampleLevel(sampler_PdDepths, hi, 0).r, k.x), k.y);
         }
-        void Cut(float2 cell)
+        // How much of it there is: nothing at the edge, all of it a little way in.
+        float Cut(float2 cell)
         {
             float lobes = 1 + 0.22 * sin(cell.x * 1.9 + sin(cell.y * 1.3)) + 0.22 * sin(cell.y * 2.1 + sin(cell.x * 1.1));
-            clip(Depth(cell, _Cells) - 0.0042 * lobes);
+            float deep = Depth(cell, _Cells) - 0.0042 * lobes;
+            clip(deep);
+            return smoothstep(0, 0.0035, deep);
         }
         Mid Put(In i)
         {
@@ -47,7 +50,7 @@ Shader "PaidLeave/Water"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
-            Cull Back ZWrite On
+            Cull Back Blend SrcAlpha OneMinusSrcAlpha ZWrite Off
             HLSLPROGRAM
             #pragma target 4.5
             #pragma vertex Put
@@ -67,7 +70,7 @@ Shader "PaidLeave/Water"
             }
             float4 Paint(Mid i) : SV_Target
             {
-                Cut(i.cell);
+                float much = Cut(i.cell);
                 float d = distance(_WorldSpaceCameraPos, i.ws);
                 float f = 1 - exp(-_Haze.a * _Haze.a * d * d);
                 float3 n = normalize(i.n);
@@ -95,19 +98,11 @@ Shader "PaidLeave/Water"
                     sum += Lamp(l, n);
                 LIGHT_LOOP_END
                 #endif
-                return float4(lerp(_Colour.rgb * sum / PI, _Haze.rgb, f), 1);
+                // Looking down you see the wet road, along it the sky.
+                float sky = pow(1 - saturate(dot(n, normalize(_WorldSpaceCameraPos - i.ws))), 3);
+                float3 c = lerp(_Colour.rgb * 2.2 * sum, _HemiSky.rgb * 0.8, sky) / PI;
+                return float4(lerp(c, _Haze.rgb, f), much * lerp(0.34, 0.6, sky));
             }
-            ENDHLSL
-        }
-        Pass
-        {
-            Name "DepthOnly" Tags { "LightMode"="DepthOnly" }
-            Cull Back ZWrite On ColorMask R
-            HLSLPROGRAM
-            #pragma target 4.5
-            #pragma vertex Put
-            #pragma fragment Deep
-            float Deep(Mid i) : SV_Target { Cut(i.cell); return i.cs.z; }
             ENDHLSL
         }
     }

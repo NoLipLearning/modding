@@ -1066,6 +1066,29 @@ namespace PaidLeave.Sim
                     Solid(world, a);
                     Solid(world, b);
                 }
+            // Nobody stands in the middle of somebody who is lying there.
+            foreach (var l in all)
+            {
+                if (l.state != "down" || !(world.bodies?[l.id]?.rd is { } rd)) continue;
+                int head = (int)RagdollBody.P.head * 3, footL = (int)RagdollBody.P.footL * 3, footR = (int)RagdollBody.P.footR * 3;
+                double hx = rd.pos[head], hz = rd.pos[head + 2], fx = (rd.pos[footL] + rd.pos[footR]) / 2 - hx, fz = (rd.pos[footL + 2] + rd.pos[footR + 2]) / 2 - hz, long2 = Math.Max(1e-4, fx * fx + fz * fz);
+                foreach (var c in all)
+                {
+                    if (!Up(c) || c.suit.act is "fly" or "loose" or "charge" or "press" || world.rising?[c.id] != null) continue;
+                    var k = Math.Min(1, Math.Max(0, ((c.pos.x - hx) * fx + (c.pos.z - hz) * fz) / long2));
+                    double x = c.pos.x - hx - fx * k, z = c.pos.z - hz - fz * k, d = V8.Hypot(x, z), room = (l.suit.size + c.suit.size) * 0.42;
+                    if (d >= room) continue;
+                    // Off to the side, whichever side they are on; and if there is a wall there, over to the other one.
+                    double lng = Math.Sqrt(long2), side = (c.pos.x - hx) * -fz + (c.pos.z - hz) * fx >= 0 ? 1 : -1;
+                    if (d < 0.08) (x, z, d) = (-fz / lng * side, fx / lng * side, 1);
+                    double wx = c.pos.x, wz = c.pos.z, step = Math.Min(room - d * (d >= 0.08 && d < 1 ? 1 : 0) + 0.01, 0.1);
+                    (c.pos.x, c.pos.z) = (wx + x / d * step, wz + z / d * step);
+                    Solid(world, c);
+                    if (V8.Hypot(c.pos.x - wx, c.pos.z - wz) > step * 0.5) continue;
+                    (c.pos.x, c.pos.z) = (wx + fz / lng * side * step, wz - fx / lng * side * step);
+                    Solid(world, c);
+                }
+            }
             // And an arm's length off an officer, or the bodycam looks at the inside of a duck.
             foreach (var o in world.officers)
             {

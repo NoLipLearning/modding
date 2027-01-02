@@ -618,13 +618,14 @@ namespace PaidLeave.Items
             double t = (double)stage / STAGES, hit = Math.Min(1, 0.45 + t / 0.3), slide = Bits.Smooth(t, 0.2, 1);
             var drops = new List<(double x, double y, double r, double tall)>();
             void Drop(double x, double y, double r, double tall = 1) => drops.Add((x, y, r, tall));
-            Drop(0.01, 0.01 - slide * 0.07, 0.115 * hit, 1 + slide * 0.25);
+            // No lid over the whole face: a small splat in the middle that runs out, and light between the fingers.
+            Drop(0.01, 0.01 - slide * 0.07, (0.085 - 0.03 * slide) * hit, 1 + slide * 0.25);
             for (var i = 0; i < 17; i++)
             {
                 // Long thin fingers and short fat ones, and a few drops that flew on by themselves.
                 double a = i * Math.PI * 2 / 17 + 0.25 * Math.Sin(i * 5.1), wild = Math.Abs(Math.Sin(i * 2.7 + 0.6)), far = (0.1 + 0.11 * wild) * hit, r = 0.034 - 0.016 * wild;
                 double x = Math.Sin(a) * far, y = Math.Cos(a) * far * 1.1 - slide * 0.05;
-                Drop(x * 0.72, y * 0.72, r * 1.15);
+                Drop(x * 0.72, y * 0.72, r * 0.95);
                 Drop(x, y, r);
                 if (i % 4 == 1) Drop(x * 1.5, y * 1.5, r * 0.6);
             }
@@ -844,7 +845,7 @@ namespace PaidLeave.Items
         static MeshBasicMaterial clear, shine, film;
         static void Window(Group g, Piece p)
         {
-            film ??= new MeshBasicMaterial { vertexColors = true, transparent = true, opacity = 0.55, depthWrite = false, side = PaidLeave.Three.Side.Double };
+            film ??= new MeshBasicMaterial { vertexColors = true, transparent = true, opacity = 0.36, depthWrite = false, side = PaidLeave.Three.Side.Double };
             clear ??= new MeshBasicMaterial { color = new Color(0xdcecf4), transparent = true, opacity = 0.1, depthWrite = false, side = PaidLeave.Three.Side.Double };
             shine ??= new MeshBasicMaterial { color = new Color(0xffffff), transparent = true, opacity = 0.4, depthWrite = false, side = PaidLeave.Three.Side.Double };
             p.glass = new Group { name = "window" };

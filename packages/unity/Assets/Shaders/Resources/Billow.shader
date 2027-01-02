@@ -2,12 +2,13 @@
 // its ink line, which the lens draws from the depth. Up to 64 lumps in one go; which one a corner belongs to is in its uv.
 Shader "PaidLeave/Billow"
 {
+    Properties { _Src ("Src", Float) = 1 _Dst ("Dst", Float) = 0 _ZWrite ("ZWrite", Float) = 1 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-        // Five for each lump: three rows of where it lies; its colour and what it is (0 smoke, 1 fire, 2 water); its seed, its age, how much a fire lights it.
+        // Five for each lump: three rows of where it lies; its colour and what it is (0 smoke, 1 fire, 2 torn lumps, 3 water); its seed, its age, how much a fire lights it.
         float4 _Lumps[320];
         struct In { float3 at : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
         struct Mid { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float heat : TEXCOORD3; };
@@ -33,7 +34,7 @@ Shader "PaidLeave/Billow"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
-            Cull Back ZWrite On
+            Cull Back Blend [_Src] [_Dst] ZWrite [_ZWrite]
             HLSLPROGRAM
             #pragma target 4.5
             #pragma vertex Put
@@ -90,6 +91,12 @@ Shader "PaidLeave/Billow"
                     lit += float3(0.0252, 0.0273, 0.0319);
                     float below = saturate(i.heat) * saturate(0.55 - n.y * 0.6);
                     lit += float3(1, 0.24, 0.03) * (0.065 * smoothstep(0.1, 0.22, below) + 0.125 * smoothstep(0.36, 0.54, below));
+                }
+                if (i.c.w > 2.5)
+                {
+                    // Water: clear in the middle and white round the rim. Many drops over each other are a white jet.
+                    float rim = 1 - saturate(dot(n, normalize(_WorldSpaceCameraPos - i.ws)));
+                    return float4(lerp(lit * (1 + 0.6 * rim), _Haze.rgb, f), 0.16 + 0.5 * rim * rim);
                 }
                 return float4(lerp(lit, _Haze.rgb, f), 1);
             }

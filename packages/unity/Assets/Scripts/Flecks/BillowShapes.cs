@@ -9,7 +9,7 @@ namespace PaidLeave
     {
         public sealed class Shape { public Vector3[] at, n; public float[] ball; public int[] ix; }
 
-        /// In the order of Billows.Cloud, Lick, Ball and Torn.
+        /// In the order of Billows.Cloud, Lick, Ball, Torn and InAir.
         public static Shape[] All()
         {
             // A handful of balls run together, like a cloud in a comic.
@@ -25,7 +25,7 @@ namespace PaidLeave
                 var (k, up) = (1 + 0.16f * MathF.Sin(p.X * 11 + p.Z * 5) * MathF.Cos(p.Y * 9 + p.X * 4), MathF.Max(0, p.Y) * 2);
                 return new(p.X * k * (1 - 0.45f * up) + 0.1f * up * up, p.Y * k * (1 + 0.75f * up), p.Z * k * (1 - 0.45f * up));
             });
-            return new[] { cloud, lick, Round(2, p => p), Gob() };
+            return new[] { cloud, lick, Round(2, p => p), Gob(), Round(2, p => p) };
         }
 
         /// A torn lump (lumps.ts): twelve flat sides of five corners, 2 cm from the middle to a corner.

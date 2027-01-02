@@ -23,8 +23,8 @@ namespace PaidLeave.People
         /// The one arm out, the other hand on it.
         static List<double> Strap(bool left) => P((SpineX, 0.08), (SpineY, left ? 0.2 : -0.2), (HeadX, 0.25), (HeadY, left ? 0.35 : -0.35),
             (left ? ShLx : ShRx, -1.2), (left ? ShLz : ShRz, left ? 0.1 : -0.1), (left ? ElL : ElR, -0.35), (left ? ShRx : ShLx, -1.0), (left ? ShRz : ShLz, left ? 0.55 : -0.55), (left ? ElR : ElL, -0.75));
-        static List<double> Face(double nod, double up = 0) => P((SpineX, nod * 0.4), (HeadX, nod), (ShLx, -1.45 - up), (ShLz, -0.24), (ElL, -1.75), (ShRx, -1.45 - up), (ShRz, 0.24), (ElR, -1.75));
-        static readonly List<double> CROWN = P((SpineX, -0.05), (HeadX, -0.05), (ShLx, -2.5), (ShLz, 0.0), (ElL, -1.0), (ShRx, -2.5), (ShRz, 0.0), (ElR, -1.0));
+        static List<double> Face(double nod, double up = 0) => P((SpineX, nod * 0.4), (HeadX, nod), (ShLx, -1.45 - up), (ShLz, 0.1), (ElL, -1.75), (ShRx, -1.45 - up), (ShRz, -0.1), (ElR, -1.75));
+        static readonly List<double> CROWN = P((SpineX, -0.05), (HeadX, -0.05), (ShLx, -2.5), (ShLz, 0.28), (ElL, -1.0), (ShRx, -2.5), (ShRz, -0.28), (ElR, -1.0));
         static List<double> Shake(double turn) => P((HeadX, 0.12), (HeadY, turn), (ShLx, 0.1), (ShLz, 0.3), (ElL, -0.3), (ShRx, 0.1), (ShRz, -0.3), (ElR, -0.3));
         /// The shield up, and the other fist on it.
         static List<double> Knock(bool hit) => P((SpineX, 0.06), (SpineY, hit ? 0.18 : -0.12), (HeadX, -0.05), (ShLx, -0.3), (ShLz, 0.05), (ElL, -1.25), (ShRx, hit ? -0.55 : 0.15), (ShRz, hit ? 0.4 : -0.25), (ElR, hit ? -0.95 : -1.1),

@@ -17,9 +17,9 @@ namespace PaidLeave
         /// to live and colour; for a drop how fat, seconds until it hits something, and 1 for spray.
         public const int PuffNumbers = 12, DropNumbers = 9;
         /// The shapes, as BillowsUnity makes them.
-        public const int Cloud = 0, Lick = 1, Ball = 2, Torn = 3, Shapes = 4;
+        public const int Cloud = 0, Lick = 1, Ball = 2, Torn = 3, InAir = 4, Shapes = 5;
 
-        /// One lump as the shader takes it: three rows of where it lies, its colour and what it is (0 smoke, 1 fire, 2 water),
+        /// One lump as the shader takes it: three rows of where it lies, its colour and what it is (0 smoke, 1 fire, 2 torn lumps, 3 water),
         /// then its seed, its age and how much a fire below lights it.
         public struct Lump { public Vector4 x, y, z, color, more; }
 
@@ -48,7 +48,7 @@ namespace PaidLeave
         /// Every water that goes through a fire in this picture; `wetFrom` on is what the next fires stand in.
         Cut[] wets = new Cut[64], now = new Cut[64];
         int wet, wetFrom;
-        public readonly Lump[][] Lumps = { new Lump[256], new Lump[256], new Lump[256], new Lump[256] };
+        public readonly Lump[][] Lumps = { new Lump[256], new Lump[256], new Lump[256], new Lump[256], new Lump[256] };
         public readonly int[] Many = new int[Shapes];
 
         /// `place`: what stands fast here is known there.
@@ -314,7 +314,7 @@ namespace PaidLeave
                 p.seen = false;
                 for (var i = 0; i < p.many; i++) if (p.puffs != null) Show(p.puffs[i], p.left, eye); else Show(p.drops[i], p.left, eye);
             }
-            return Many[Cloud] + Many[Lick] + Many[Ball] + Many[Torn];
+            return Many[Cloud] + Many[Lick] + Many[Ball] + Many[Torn] + Many[InAir];
         }
 
         void Put(int shape, Vector3 at, Vector3 x, Vector3 y, Vector3 z, Vector3 color, float what, float seed, float age, float heat) => Put(shape, Made(at, x, y, z, color, what, seed, age, heat));
@@ -358,7 +358,7 @@ namespace PaidLeave
             var z = fast > 1e-3f ? v / fast : Vector3.UnitZ;
             var x = Vector3.Normalize(MathF.Abs(z.Y) < 0.95f ? Vector3.Cross(Vector3.UnitY, z) : Vector3.Cross(Vector3.UnitX, z));
             // Drawn out along the way it is going, so a stream has no gaps in it.
-            Put(Ball, at, x * r, Vector3.Cross(z, x) * r, z * (r + near * a.r * fast * MathF.Max(0.2f, 0.34f - age * 0.3f)), Water_, 2, 0, age, 0);
+            Put(InAir, at, x * r, Vector3.Cross(z, x) * r, z * (r + near * a.r * fast * MathF.Max(0.2f, 0.34f - age * 0.3f)), Water_, 3, 0, age, 0);
         }
 
         // ---- Fire: a function of the time alone, as in flames.ts ----
@@ -381,7 +381,7 @@ namespace PaidLeave
             return new(L(hex >> 16 & 255), L(hex >> 8 & 255), L(hex & 255));
         }
         static readonly Vector3[] Hot = { Light(0xfff3b0), Light(0xffc933), Light(0xff8a12), Light(0xf0480a), Light(0xa81c06) };
-        static readonly Vector3 Ember = Light(0xffb52e), Water_ = Light(0x226a8c);
+        static readonly Vector3 Ember = Light(0xffb52e), Water_ = Light(0xb9dff0);
 
         // ---- A fire that runs along the ground, and burning hats, tyres and embers: the same fat balls, low and close together ----
 

@@ -236,7 +236,22 @@ namespace PaidLeave.Items
             k2.Add(Paint(0x0e0f13, 0.2), Tin(new CylinderGeometry(0.021, 0.021, 0.004, 18).RotateX(H), 0.036), (0, 0, 0));
             // A black hood down into the collar: no bare neck between the chin and the vest.
             k2.Add(Toon(PAD, new ToonOpts { side = Side.Double }), new CylinderGeometry(0.118, 0.13, 0.13, 24, 1, true).Scale(1, 1, 1.02), (0, -0.005, -0.012));
+            // And up over the jaw and the ears, as far as the edge of the mask: from the side there was skin between the straps.
+            (at, index) = (new List<double>(), new List<double>());
+            const int BACK = 30, UP = 8;
+            for (var i = 0; i <= BACK; i++)
+                for (var j = 0; j <= UP; j++)
+                {
+                    double way = 1.0 + i * (Math.PI * 2 - 2.0) / BACK, y = -0.01 + j * 0.021;
+                    var p = At3(way, y, Math.Max(0.112, Math.Max(Reach(fit, way, y, 0.002), Math.Max(Reach(fit, way, y - 0.01, 0.002), Reach(fit, way, y + 0.01, 0.002)))) + 0.002);
+                    at.AddRange(new[] { p.x, p.y, p.z });
+                    if (i == BACK || j == UP) continue;
+                    int a = i * (UP + 1) + j, c = a + UP + 1;
+                    index.AddRange(new double[] { a, c, a + 1, a + 1, c, c + 1 });
+                }
+            var hood = new Mesh(Shape(at, index), Toon(PAD, new ToonOpts { side = Side.Double }));
             var g = k2.Build("wear:riotMask");
+            g.Add(hood);
             g.Add(skin);
             // The glass: from the middle of the lens out to its frame.
             (at, index) = (new List<double>(), new List<double>());
@@ -501,6 +516,7 @@ namespace PaidLeave.Items
         }
         static readonly Quaternion _q = new Quaternion();
         static readonly Euler _e = new Euler(0, 0, 0, "YXZ");
+        const double BESIDE = 0.85;
         /// After the pose: keeps the shield upright and facing ahead, whatever the arm is doing. `yaw`:
         /// which way its owner faces.
         public static void Steady(Dressed on, double yaw)
@@ -511,7 +527,23 @@ namespace PaidLeave.Items
                 g.parent.UpdateWorldMatrix(true, false);
                 g.parent.matrixWorld.Decompose(new Vector3(), _q, new Vector3());
                 _e.Set(0, yaw, 0, "YXZ");
-                g.quaternion.Copy(_q.Invert()).Multiply(new Quaternion().SetFromEuler(_e));
+                g.position.Set(0, Grips.HELD_AT.Item2, Grips.HELD_AT.Item3);
+                // Somebody on the ground has let go of it: it lies on its face on the road beside them, or it would stand in their chest.
+                on.Spine.UpdateWorldMatrix(true, false);
+                var m = on.Spine.matrixWorld.elements;
+                double ax = m[4], az = m[6], flat = Math.Sqrt(ax * ax + az * az), down = flat < 1e-3 ? 0 : 1 - Bits.Smooth(m[5] / Math.Sqrt(flat * flat + m[5] * m[5]), 0.3, 0.65);
+                var turn = new Quaternion().SetFromEuler(_e);
+                if (down > 0)
+                {
+                    (ax, az) = (ax / flat, az / flat);
+                    var hand = g.parent.LocalToWorld(g.position.Clone());
+                    var side = (hand.x - m[12]) * az - (hand.z - m[14]) * ax >= 0 ? 1 : -1;
+                    double x = m[12] + az * side * BESIDE, z = m[14] - ax * side * BESIDE;
+                    hand.Lerp(new Vector3(x, Town.Terrain.GroundY(x, z) + 0.16, z), down);
+                    g.position.Copy(g.parent.WorldToLocal(hand));
+                    turn.Slerp(new Quaternion().SetFromEuler(_e.Set(Math.PI / 2, Math.Atan2(ax, az), 0, "YXZ")), down);
+                }
+                g.quaternion.Copy(_q.Invert()).Multiply(turn);
             }
         }
 

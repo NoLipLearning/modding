@@ -195,7 +195,8 @@ namespace PaidLeave.Views
             root.Add(fruit);
             surface = airFx?.Water(grid, 0.022, new Color(Liquid.LIQUID.water.pool)) ?? new WaterSurface(grid);
             drops = airFx?.Drops(640, Landed) ?? new WaterDrops(640, Landed);
-            core = new Mesh(new CylinderGeometry(0.2, 0.085, 1, 10, 5).Translate(0, 0.5, 0), Liquid.LiquidMaterial(new Color(Liquid.LIQUID.water.air), true));
+            core = new Mesh(new CylinderGeometry(0.2, 0.085, 1, 10, 5).Translate(0, 0.5, 0), 
+                ToonUnique(new ToonOpts { color = new Color(0xcfeaf5), raw = true, smooth = true, transparent = true, opacity = 0.3, depthWrite = false })) { castShadow = false };
             core.visible = false;
             root.Add(surface.Mesh);
             root.Add(drops.Mesh);
@@ -211,7 +212,7 @@ namespace PaidLeave.Views
         void Landed(double x, double y, double z, double r)
         {
             grid.Add(x, z, 0.08, 0.2);
-            if (r > 0.05 && y < 0.2 && Rand() < 0.4) drops.Burst(x, 0.05, z, 2, 1.6, 0.024);
+            if (r > 0.035 && y < 0.2 && Rand() < 0.4) drops.Burst(x, 0.05, z, 2, 1.6, 0.024);
         }
 
         void GoodsOf(FrameMess d, Stand s)
@@ -408,7 +409,7 @@ namespace PaidLeave.Views
             if (dt > 0 && on > 0.02)
             {
                 grid.Add(d.x + sin * 1.4, d.z + cos * 1.4, (d.age < mess.spreads + 2 ? POURS_FILLING : POURS_FULL) * dt * on, 0.7);
-                owed += 260 * dt * on;
+                owed += 330 * dt * on;
                 for (; owed >= 1; owed--)
                 {
                     var a = Rand() * Math.PI * 2;
@@ -416,7 +417,7 @@ namespace PaidLeave.Views
                     var px = d.x + Math.Cos(a) * 0.1;
                     var py = 0.5 + Rand() * 1.1;
                     var vy = (6.3 + Rand() * 1.6) * (0.4 + on * 0.6);
-                    var r = 0.035 + Rand() * 0.06;
+                    var r = 0.024 + Rand() * 0.042;
                     // It leans out over the road, the way it was hit.
                     drops.Throw(px, py, d.z + Math.Sin(a) * 0.1, Math.Cos(a) * v + sin * 0.7, vy, Math.Sin(a) * v + cos * 0.7, r);
                 }

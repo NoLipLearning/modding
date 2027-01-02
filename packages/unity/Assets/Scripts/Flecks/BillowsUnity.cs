@@ -15,7 +15,7 @@ namespace PaidLeave
         const int Batch = 64;
         public readonly Billows billows;
         readonly Flecks place;
-        readonly Material paint;
+        readonly Material paint, wet;
         readonly Mesh[] shapes;
         readonly List<MaterialPropertyBlock> blocks = new();
         readonly Vector4[] rows = new Vector4[Batch * 5];
@@ -39,6 +39,11 @@ namespace PaidLeave
             this.place = place;
             billows = new Billows(place);
             paint = new Material(Shader.Find("PaidLeave/Billow")) { name = "Billows" };
+            // Water in the air is seen through, and leaves no depth: so the lens draws no ink round every drop of it.
+            wet = new Material(paint) { name = "Water in the air", renderQueue = (int)RenderQueue.Transparent - 50 };
+            wet.SetFloat("_Src", (float)BlendMode.SrcAlpha);
+            wet.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha);
+            wet.SetFloat("_ZWrite", 0);
             shapes = Array.ConvertAll(BillowShapes.All(), s => Many(s.at, s.n, s.ball, s.ix));
         }
 
@@ -195,7 +200,7 @@ namespace PaidLeave
                     if (block == blocks.Count) blocks.Add(new MaterialPropertyBlock());
                     var b = blocks[block++];
                     b.SetVectorArray(Rows, rows);
-                    Graphics.RenderMesh(new RenderParams(paint) { matProps = b, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = Anywhere }, shapes[s], 0, Matrix4x4.identity);
+                    Graphics.RenderMesh(new RenderParams(s == Billows.InAir ? wet : paint) { matProps = b, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, worldBounds = Anywhere }, shapes[s], 0, Matrix4x4.identity);
                 }
             time += (Stopwatch.GetTimestamp() - from) * 1000d / Stopwatch.Frequency;
             if (all > 0) { busy++; spent += time; worst = Math.Max(worst, time); most = Math.Max(most, all); }
@@ -208,6 +213,7 @@ namespace PaidLeave
         {
             foreach (var m in shapes) UnityEngine.Object.Destroy(m);
             UnityEngine.Object.Destroy(paint);
+            UnityEngine.Object.Destroy(wet);
         }
     }
 }
