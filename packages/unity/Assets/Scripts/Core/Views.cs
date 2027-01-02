@@ -836,7 +836,7 @@ namespace PaidLeave.Core
             if (e.type == "pulled" && Holds.haul != null) return;
             if (e.type == "punch" && e.by as string != "officer") return;
             var by = e.type == "officerUp" ? e.by is double d ? (int)d : 0 : (int)(e.oi ?? 0);
-            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
+            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t, e.kind as string)
                 : e.type == "beat" ? PaidLeave.People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
                 : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet"));
         }
@@ -880,7 +880,7 @@ namespace PaidLeave.Core
                 if (h == null) return;
                 var oi = (int)(e.oi ?? 0);
                 var mate = oi < mates.Count ? mates[oi] : null;
-                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3, e.hand == "L" ? -0.1 : 0.1);
+                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3 * Combo.Weight(e.kind as string), e.hand == "L" ? -0.1 : 0.1);
             }
         }
 

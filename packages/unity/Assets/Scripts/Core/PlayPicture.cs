@@ -365,7 +365,7 @@ namespace PaidLeave.Core
                 chest.LongGunLook(o.longGun?.id);
                 chest.Set(weapon, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl && own.seated != true, reload, still, w.tick);
                 if (camOff is { } off) chest.CamOff(off.lower, off.reach, off.press);
-                chest.Punch(fistAt is { } fist ? w.t - fist.t : -1, fistAt?.hand ?? "R");
+                chest.Punch(fistAt is { } fist ? w.t - fist.t : -1, fistAt?.hand ?? "R", fistAt?.blow);
                 chest.Shove(shoveAt >= 0 ? w.t - shoveAt : -1);
                 var g = w.grab;
                 var tugging = g != null && g.phase == "struggle" && g.oi == w.officers.IndexOf(o);

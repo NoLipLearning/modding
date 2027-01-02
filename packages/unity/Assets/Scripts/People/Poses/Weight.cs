@@ -48,6 +48,8 @@ namespace PaidLeave.People
             /// Who the punch landed on, or null: not a punch.
             public string who;
             public double side;
+            /// How hard it was: 1 the old hook.
+            public double hard;
             public int oi;
             public int? yank;
             /// Whose yank it was: a suspect's number.
@@ -155,7 +157,7 @@ namespace PaidLeave.People
                 if (e.type == "grab" && e.phase == "yank") told.Add(new Told { t = e.t, yank = (int)(e.oi ?? 0) });
                 if (e.type == "scuffle" && e.phase == "yank") told.Add(new Told { t = e.t, yank = (int)(e.oi ?? 0), si = (int)(e.si ?? 0) });
                 if (e.type == "punch" && e.phase == "land" && Js.Truthy(e.hit) && e.by as string == "officer" && Js.Truthy(e.target))
-                    told.Add(new Told { t = e.t, who = e.target == "driver" ? "suspect:" + Js.Str(e.si ?? 0) : e.target, side = e.hand == "L" ? -0.1 : 0.1, oi = (int)(e.oi ?? 0) });
+                    told.Add(new Told { t = e.t, hard = Combo.Weight(e.kind as string), who = e.target == "driver" ? "suspect:" + Js.Str(e.si ?? 0) : e.target, side = e.hand == "L" ? -0.1 : 0.1, oi = (int)(e.oi ?? 0) });
             }
             heard = now;
             told.RemoveAll(x => !(x.t > now - LATE));
@@ -276,7 +278,7 @@ namespace PaidLeave.People
                     var o = e.oi != 0 ? Other(frame, e.oi) : frame.officer;
                     double dx = o != null ? now[0] - o.pos.x : 0, dz = o != null ? now[1] - o.pos.z : 0;
                     var l = Js.Or(V8.Hypot(dx, dz), 1);
-                    blows.Add(new Blow { t = e.t, k = 1.3, dx = dx / l, dz = dz / l, up = 1.5, side = e.side });
+                    blows.Add(new Blow { t = e.t, k = 1.3 * e.hard, dx = dx / l, dz = dz / l, up = 1.5, side = e.side });
                 }
             }
             var starts = new List<(double s, double k, double dx, double dz)>();

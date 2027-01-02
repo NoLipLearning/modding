@@ -10,7 +10,7 @@ namespace PaidLeave.Core
     public sealed partial class Play
     {
         /// Our own last punch (wind-up time and hand) and shove, for the chest camera.
-        (double t, string hand)? fistAt;
+        (double t, string hand, string blow)? fistAt;
         double shoveAt = -1;
         /// The fight for the gun (Dec 18): when he last yanked it and which way.
         double yankAt = -1, yankSide = 1;

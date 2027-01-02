@@ -299,6 +299,62 @@ static partial class Program
                 Say(up == all && gun == all && (kind == "calm" ? no == 0 : no == all) && how.Count >= 4, $"bystanders who are \"{kind}\": {no} of {all} refuse at first, {up} give in, {gun} put them up at once with a gun on them ({string.Join(", ", how.Select(x => $"{x.Value} {x.Key}"))})");
             }
         }
+        if (Do("punches"))
+        {
+            var (kinds, falls, lands) = (new Dictionary<string, int>(), new Dictionary<string, int>(), new Dictionary<string, int>());
+            void Count(Dictionary<string, int> d, string k) => d[k] = d.TryGetValue(k, out var c) ? c + 1 : 1;
+            int N(Dictionary<string, int> d, string k) => d.TryGetValue(k, out var c) ? c : 0;
+            var order = true;
+            var same = 0;
+            for (var seed = 1; seed <= 40; seed++)
+            {
+                var w = WorldRules.CreateWorld(book.Level("route9"), book.Incident("traffic-stop"), new WorldOpts { seed = seed, driverMode = "comply", twists = "none", handsOn = true, time = "day" });
+                World twin = null;
+                string last = null;
+                for (var n = 0; n < 30 * 5; n++)
+                {
+                    if (w.t < 1) { Put(w, "standing", 0.9); w.driver.compliance = 20; }
+                    var keys = WorldRules.EmptyInput(w);
+                    (keys.yaw, keys.fire) = (0, w.t > 1 && n % 4 < 2);
+                    var had = w.events.Count;
+                    WorldRules.Step(w, keys);
+                    if (twin != null) WorldRules.Step(twin, keys);
+                    if (twin == null && w.t > 1.5) twin = SnapshotRules.Restore(book.Level("route9"), book.Incident("traffic-stop"), SnapshotRules.Snapshot(w));
+                    foreach (var e in w.events.Skip(had).Where(e => e.type == "punch" && e.by as string == "officer"))
+                    {
+                        if (e.phase == "windup")
+                        {
+                            Count(kinds, e.kind as string);
+                            if (e.kind as string == "cross" && last != "jab" || e.kind as string == "haymaker" && last != "cross" || e.kind as string == "jab" && e.hand != "L" || e.kind as string == "cross" && e.hand != "R") order = false;
+                            last = e.kind as string;
+                        }
+                        else if (e.hit is true) { Count(lands, e.kind as string); if (e.down == true) Count(falls, e.kind as string); }
+                    }
+                }
+                if (w.driver.hp == twin.driver.hp && w.rng.State().Equals(twin.rng.State()) && w.driver.pos.x == twin.driver.pos.x) same++;
+            }
+            Say(order && N(lands, "jab") > 30 && N(lands, "haymaker") > 10 && N(falls, "haymaker") * 1.0 / N(lands, "haymaker") > 0.5 && N(falls, "jab") * 5 < N(lands, "jab") && same == 40,
+                $"punches: {string.Join(", ", new[] { "jab", "cross", "haymaker" }.Select(k => $"{k} {N(lands, k)} land, {N(falls, k)} floor him"))}; in order {order}; {same} of 40 the same from a copy");
+            foreach (var outside in new[] { false, true })
+            {
+                var t = new Desk3(book, content, "traffic-stop", "route9", new WorldOpts { seed = 4, driverMode = "comply", twists = "none", handsOn = true, time = "day" });
+                var at = -1.0;
+                t.play.TestInput = i => { (i.yaw, i.pitch) = (0, -0.12); i.fire = t.w.t > 1.5 && (int)(t.w.t * 15) % 2 == 0 && t.w.events.Count(e => e.type == "punch" && e.phase == "windup") < 3; };
+                // And once from beside, where the officer is somebody in the picture.
+                if (outside) t.play.OutsideMe = true;
+                if (outside) t.play.Outside = _ => (new Vec3 { x = 6.9, y = t.w.officer.pos.y + 1.2, z = -6.6 }, new Vec3 { x = 4.5, y = t.w.officer.pos.y + 0.8, z = -6.6 }, 32);
+                t.before = () => { if (t.w.t < 1.5) { Put(t.w, "standing", 1.0); t.w.driver.compliance = 20; } };
+                for (var n = 0; n < 60 * 5 && (at < 0 || t.w.t < at + 2.4); n++)
+                {
+                    t.Frame();
+                    if (at < 0 && t.w.events.Exists(e => e.type == "punch")) at = t.w.t;
+                    if (at < 0 || n % 3 != 0) continue;
+                    t.Shot($"punch-{(outside ? "out-" : "")}{n:000}-eye");
+                    if (!outside) t.Beside($"punch-{n:000}-side", t.views.driver.Bones, 1.4);
+                }
+                t.play.Stop();
+            }
+        }
         if (Do("off"))
         {
             // Somebody in the street in handcuffs, and the key held: the same hands, the bracelets open one by one, his back turned.

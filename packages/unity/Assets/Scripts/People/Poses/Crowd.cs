@@ -13,6 +13,10 @@ namespace PaidLeave.People
         /// L or R.
         public string hand;
         public double t;
+        /// One of a run of punches (Combo.cs): the fists stay up in between. `run`: they were up already.
+        public bool fists, run;
+        /// Which of them (jab, cross, haymaker).
+        public string blow;
         /// What is in that hand meanwhile.
         public string holds;
 
@@ -36,7 +40,8 @@ namespace PaidLeave.People
         }
 
         /// The act an officer's own punch starts. `hand`: L or R.
-        public static OfficerAct OfPunch(bool windup, string hand, double t) => new OfficerAct { kind = windup ? "windup" : "hook", hand = hand, t = t };
+        public static OfficerAct OfPunch(bool windup, string hand, double t, string blow = null) =>
+            new OfficerAct { kind = blow == "jab" || blow == "cross" ? windup ? "guard" : blow : windup ? "windup" : "hook", hand = hand, t = t, fists = blow != null, blow = blow };
 
         /// The act any other kind of event starts for the officer it names, or null. Getting up by yourself is none; `petting`: a dog that was petted.
         public static OfficerAct Of(string type, double t, bool bySelf = false, bool petting = false)
@@ -67,6 +72,8 @@ namespace PaidLeave.People
                 {
                     case "windup": return 0.6;
                     case "hook": return 0.45;
+                    case "guard": return 0.5;
+                    case "jab": case "cross": return 0.95;
                     case "shove": return 0.5;
                     case "reach": return 1.1;
                     case "jump": return 0.45;
@@ -83,6 +90,7 @@ namespace PaidLeave.People
             {
                 case "windup": return SkeletonRules.POSES[hand == "R" ? "hookWindR" : "hookWindL"];
                 case "hook": return SkeletonRules.POSES[hand == "R" ? "hookR" : "hookL"];
+                case "guard": case "jab": case "cross": return SkeletonRules.POSES[kind];
                 case "shove": return SHOVE;
                 case "jump": return JUMP;
                 case "point": return POINT;
@@ -92,6 +100,8 @@ namespace PaidLeave.People
             }
         }
 
+        const double OUT = 0.04;
+
         /// The base pose with the act blended in: in fast, held, out over the last fifth. Changes `pose`.
         public static List<double> Lay(List<double> pose, OfficerAct act, double now)
         {
@@ -100,6 +110,27 @@ namespace PaidLeave.People
             if (k < 0 || k > len) return pose;
             var w = Math.Min(1, Math.Min(k / 0.08, (len - k) / (len * 0.2)));
             var to = act.Target();
+            if (act.fists)
+            {
+                // Out, there for a blink, and back to the guard, which stays up for the next one.
+                var guard = SkeletonRules.POSES["guard"];
+                var up = act.run ? 1 : Math.Min(1, k / 0.08);
+                up = Math.Min(up, (len - k) / (act.kind == "windup" || act.kind == "guard" ? 0.05 : 0.2));
+                // The fist sets off just before it lands, so that it is there when his head goes back.
+                var go = SharedMath.Clamp((k - Sim.Combo.Like(act.blow).windup + OUT) / OUT, 0, 1);
+                var hook = act.blow == "haymaker";
+                var home = hook ? SkeletonRules.POSES[act.hand == "R" ? "hookR" : "hookL"] : SkeletonRules.POSES[act.blow];
+                var back = act.kind == "windup" ? to : guard;
+                double cocked = act.kind == "windup" ? Math.Min(1, k / 0.14) : 0;
+                var hit = act.kind == "windup" || act.kind == "guard" ? go : hook ? 1 : 1 - SharedMath.Clamp((k - 0.1) / 0.14, 0, 1);
+                for (var i = 0; i < pose.Count; i++)
+                {
+                    if (i >= to.Count) break;
+                    var at = guard[i] + (back[i] - guard[i]) * cocked;
+                    pose[i] += (at + (home[i] - at) * hit - pose[i]) * up;
+                }
+                return pose;
+            }
             for (var i = 0; i < pose.Count; i++) if (i < to.Count) pose[i] += (to[i] - pose[i]) * w;
             return pose;
         }
@@ -259,7 +290,12 @@ namespace PaidLeave.People
         /// Every event as it happens: who begins to lift something.
         public void Note(SimEvent e) => lifting.Note(e, i => stood.TryGetValue(i, out var at) ? at : null);
         /// What officer `i` begins to do with their arms.
-        public void Act(int i, OfficerAct act) { if (act != null) acts[i] = act; }
+        public void Act(int i, OfficerAct act) 
+        {
+            if (act == null) return;
+            act.run = act.fists && acts.TryGetValue(i, out var last) && last.fists && act.t - last.t < last.Long;
+            acts[i] = act;
+        }
 
         /// Which way the last one posed on foot faces.
         public double Yaw { get; private set; }

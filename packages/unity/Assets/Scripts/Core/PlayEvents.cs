@@ -698,15 +698,17 @@ namespace PaidLeave.Core
         {
             var ours = e.by as string == "officer";
             // Our own hook is drawn from the chest camera; a fist that lands is heard, and felt.
-            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand);
+            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand, e.kind as string);
             if (!ours && e.phase == "windup") Reaction(w, e, "gasp", p => QuietVoice(new[] { "punch_effort" }, DriverAt(w, e), 0.9, 0, p));
             Moments?.Fist(happening, SwungFrom(w, e), PlaySounds.PunchedAt(w, e, SuspectOf(w, e).pos));
             d.views.Jolt(e);
             if (e.phase != "land" || !Js.Truthy(e.hit) || !ours) return;
             if (mine)
             {
-                Kick(0.03 * d.settings.CamFx, (e.hand == "L" ? -1 : 1) * 0.045 * d.settings.CamFx);
-                d.chest?.Rattle(0.55);
+                var hard = Combo.Weight(e.kind as string) * d.settings.CamFx;
+                Kick(0.03 * hard, (e.hand == "L" ? -1 : 1) * 0.045 * hard);
+                if (e.kind as string == "haymaker") Shake(0.02, 0.12);
+                d.chest?.Rattle(e.kind as string == "jab" ? 0.3 : 0.55);
             }
             // Only the suspect grunts here: a bystander has words for it (`civSay`), and it isn't his face.
             if (e.target == "driver" && SuspectOf(w, e).hp > 0) Reaction(w, e, "yelp", p => QuietVoice(HitVoices, DriverAt(w, e), 0.9, 0.05, p));

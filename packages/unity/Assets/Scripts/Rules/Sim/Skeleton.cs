@@ -711,6 +711,16 @@ namespace PaidLeave.Sim
                     ["spineX"] = 0.1,
                 }
             ),
+            // The officer's quick ones (Combo.cs): the guard, a jab with the left, a straight right.
+            ["guard"] = Pose(
+                new Table<double?> { ["hipsY"] = 0.94, ["spineX"] = 0.16, ["spineY"] = -0.3, ["headY"] = 0.25, ["shLx"] = -1.05, ["shLz"] = -0.1, ["elL"] = -1.4, ["shRx"] = -0.75, ["shRz"] = 0.0, ["elR"] = -1.75, ["kneeL"] = 0.3, ["hipLx"] = -0.3, ["kneeR"] = 0.3 }
+            ),
+            ["jab"] = Pose(
+                new Table<double?> { ["hipsY"] = 0.93, ["spineX"] = 0.2, ["spineY"] = -0.55, ["headY"] = 0.45, ["shLx"] = -1.9, ["shLz"] = 0.4, ["elL"] = -0.05, ["shRx"] = -0.75, ["shRz"] = 0.0, ["elR"] = -1.75, ["kneeL"] = 0.4, ["hipLx"] = -0.5, ["kneeR"] = 0.3 }
+            ),
+            ["cross"] = Pose(
+                new Table<double?> { ["hipsY"] = 0.92, ["spineX"] = 0.3, ["spineY"] = 0.8, ["headY"] = -0.55, ["shLx"] = -0.75, ["shLz"] = 0, ["elL"] = -1.75, ["shRx"] = -1.95, ["shRz"] = -0.6, ["elR"] = -0.05, ["kneeL"] = 0.45, ["hipLx"] = -0.5, ["kneeR"] = 0.25, ["hipRx"] = 0.1 }
+            ),
             ["hookWindR"] = Pose(
                 new Table<double?> {
                     ["hipsY"] = 0.9,
