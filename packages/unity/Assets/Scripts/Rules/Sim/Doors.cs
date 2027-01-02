@@ -156,8 +156,9 @@ namespace PaidLeave.Sim
             double best = -1;
             var bestD = USE_RANGE;
             (world.level.doors ?? new List<Door>()).ForAll(
-                (_, i) =>
+                (def, i) =>
                 {
+                    if (DoorFar(def, world.officer.pos, bestD)) return;
                     var d = DoorDistance(world, i, world.officer.pos);
                     if (d < bestD)
                     {

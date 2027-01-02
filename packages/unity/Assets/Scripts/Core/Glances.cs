@@ -33,6 +33,8 @@ namespace PaidLeave.Core
         int making;
         /// How much smaller things look than through a lens of 70 degrees.
         double lens;
+        /// The same for distances squared, and never more than 1: through the wide chest camera nobody is posed less often for it.
+        double zoom = 1;
 
         /// How long a pose may stand (s), a little under 1/30, 1/20, 1/12 and 1/4.
         /// Whoever keeps still can wait longer than whoever moves (`Still`), and only this many of them are so near that they are posed every time.
@@ -41,7 +43,9 @@ namespace PaidLeave.Core
 
         sealed class One
         {
-            public double t = double.NegativeInfinity, wall, far, gap;
+            public double t = double.NegativeInfinity, wall, gap;
+            /// How far off (m, squared), and how far off it looks: nearer through a zoom.
+            public double far, seen;
             public string pose;
             public bool phone;
             /// How they stood when they were posed last, in the rules' own angles.
@@ -91,6 +95,7 @@ namespace PaidLeave.Core
             Posed = strolled = 0;
             making = Making;
             lens = Math.Tan(camera.fov * Math.PI / 360) / Math.Tan(35 * Math.PI / 180);
+            zoom = Math.Min(1, lens * lens);
             wall = Clock();
             byDistance.Clear();
             var n = f.civilians?.Count ?? 0;
@@ -108,7 +113,7 @@ namespace PaidLeave.Core
                 s.still = Still(s, f.civilians[i], f);
                 var p = f.civilians[i].pos;
                 double dx = p.x - camera.position.x, dz = p.z - camera.position.z;
-                s.far = dx * dx + dz * dz;
+                s.seen = (s.far = dx * dx + dz * dz) * zoom;
                 // (Who swells, flies or has no air left is looked at like anybody else.)
                 s.suited = f.civilians[i].air is > 0.9 and < 1.1 && Items.Inflatable.KindOf(f.civilians[i].wear) != null;
                 byDistance.Add(s);
@@ -120,14 +125,14 @@ namespace PaidLeave.Core
             for (var k = 0; k < byDistance.Count; k++)
             {
                 var s = byDistance[k];
-                s.now = s.who == null || f.t < s.t || k < (s.suited ? SUITED : s.still ? STILL : NEAREST) && s.far < BESIDE * BESIDE;
+                s.now = s.who == null || f.t < s.t || k < (s.suited ? SUITED : s.still ? STILL : NEAREST) && s.seen < BESIDE * BESIDE;
                 if (s.now) continue;
                 s.unseen = Unseen.Is(s.who.Bones.root, s.who.Bones.neck);
                 // By the game's time and by the real one: a slowed down replay must not go in steps.
                 var old = Math.Max(f.t - s.t, wall - s.wall);
-                var wait = s.Away ? AWAY : s.unseen ? UNSEEN : s.far > (s.suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? LATER : s.far > NEAR * NEAR ? NEXT : SOON;
+                var wait = s.Away ? AWAY : s.unseen ? UNSEEN : s.seen > (s.suited ? SUIT_FAR * SUIT_FAR : FAR * FAR) ? LATER : s.seen > NEAR * NEAR ? NEXT : SOON;
                 // Only breathing, blinking and looking about is left to see of somebody who stands there: one step less often.
-                if (s.still && !s.suited && !s.unseen) wait = wait == LATER ? REST : wait == NEXT ? LATER : s.far > BESIDE * BESIDE ? NEXT : SOON;
+                if (s.still && !s.suited && !s.unseen) wait = wait == LATER ? REST : wait == NEXT ? LATER : s.seen > BESIDE * BESIDE ? NEXT : SOON;
                 s.due = old / wait;
                 if (s.due >= 1) waiting.Add(s);
             }
@@ -173,6 +178,7 @@ namespace PaidLeave.Core
             }
             double dx = w.pos.x - camera.position.x, dz = w.pos.z - camera.position.z;
             (s.far, s.i) = (dx * dx + dz * dz, i);
+            s.seen = s.far * zoom;
             Roughen(h, s);
             var plain = s.who == h && w.down != true && w.body == null && string.IsNullOrEmpty(w.who) && !s.Rises(f.t, w.down == true || w.body != null) && s.pose == w.pose;
             (s.who, s.pose) = (h, w.pose);
@@ -180,7 +186,7 @@ namespace PaidLeave.Core
             {
                 s.unseen = Unseen.Is(h.Bones.root, h.Bones.neck);
                 // Only so many of these in one picture as well, but nobody waits twice as long as they should.
-                var due = Math.Max(f.t - s.t, wall - s.wall) / (s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? LATER : s.far > NEAR * NEAR ? NEXT : s.far > BESIDE * BESIDE ? SOON : 1e-9);
+                var due = Math.Max(f.t - s.t, wall - s.wall) / (s.Away ? AWAY : s.unseen ? UNSEEN : s.seen > FAR * FAR ? LATER : s.seen > NEAR * NEAR ? NEXT : s.seen > BESIDE * BESIDE ? SOON : 1e-9);
                 if (due < 1 || due < 2 && strolled >= Most)
                 {
                     h.Bones.root.position.Set(w.pos.x, PaidLeave.People.Hills.Y(w.pos.x, w.pos.z) + (w.ride ?? w.up ?? 0), w.pos.z);
@@ -203,7 +209,7 @@ namespace PaidLeave.Core
             if (!On) return false;
             if (!passers.TryGetValue(h, out var s)) passers.Add(h, s = new One());
             double dx = x - eyeX, dz = z - eyeZ;
-            s.far = dx * dx + dz * dz;
+            s.seen = (s.far = dx * dx + dz * dz) * zoom;
             Roughen(h, s);
             var risen = !s.Rises(f.t, !plain);
             var same = plain && risen && s.who == h && s.pose == doing && f.t >= s.t;
@@ -214,8 +220,8 @@ namespace PaidLeave.Core
                 // Whoever stays where they are, and only works with their hands, can wait a step longer: no foot slides.
                 double mx = x - s.x, mz = z - s.z;
                 var stays = mx * mx + mz * mz < 0.0004 && Math.Abs(yaw - s.yaw) < 0.06;
-                var wait = s.Away ? AWAY : s.unseen ? UNSEEN : s.far > FAR * FAR ? stays ? REST : LATER : s.far > NEAR * NEAR ? stays ? LATER : NEXT
-                    : s.far > BESIDE * BESIDE ? stays ? NEXT : SOON : stays && s.far > CLOSE * CLOSE ? SOON : 1e-9;
+                var wait = s.Away ? AWAY : s.unseen ? UNSEEN : s.seen > FAR * FAR ? stays ? REST : LATER : s.seen > NEAR * NEAR ? stays ? LATER : NEXT
+                    : s.seen > BESIDE * BESIDE ? stays ? NEXT : SOON : stays && s.seen > CLOSE * CLOSE ? SOON : 1e-9;
                 var due = Math.Max(f.t - s.t, wall - s.wall) / wait;
                 if (due < 1 || due < 2 && strolled >= Most)
                 {

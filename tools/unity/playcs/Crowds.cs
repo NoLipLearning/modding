@@ -293,6 +293,39 @@ static partial class Program
         }
     }
 
+    /// A face that comes out as it is already is not handed over to be painted again; one that changes is, and so is one that creeps.
+    static void Repaint(Action<bool, string> check)
+    {
+        var face = new PaidLeave.Three.Page { width = 480, height = 576 };
+        var g = face.GetContext();
+        var tex = new PaidLeave.Three.CanvasTexture(face);
+        var scene = new PaidLeave.Three.Scene();
+        scene.Add(new PaidLeave.Three.Mesh(new PaidLeave.Three.BoxGeometry(1, 1, 1), new PaidLeave.Three.MeshBasicMaterial { map = tex }));
+        var eye = new PaidLeave.Three.PerspectiveCamera(70, 1, 0.1, 100);
+        eye.position.Set(0, 0, 5);
+        var host = new Counted();
+        long Painted(double x, string ink)
+        {
+            g.ClearRect(0, 0, 480, 576);
+            g.fillStyle = ink;
+            g.FillRect(x, 10, 20, 20);
+            tex.needsUpdate = true;
+            host.Draw(scene, eye);
+            return host.load.pictures;
+        }
+        Painted(100, "#000");
+        Painted(100, "#000");
+        long same = 0, creeps = 0;
+        for (var i = 0; i < 20; i++) same += Painted(100 + 1e-5 * (i % 2), "#000");
+        for (var i = 1; i <= 100; i++) creeps += Painted(100 + 0.001 * i, "#000");
+        long moved = Painted(103, "#000"), red = Painted(103, "#f00");
+        // (The sheet remembers the ink it was left with, so the first time after another colour is written down differently.)
+        Painted(103, "#f00");
+        var again = Painted(103, "#f00");
+        check(same == 0 && again == 0, $"a face that stays as it is is not painted again ({same} and {again} times)");
+        check(moved == 1 && red == 1 && creeps is >= 10 and <= 50, $"one that moves, changes its colour or creeps is (creeping a tenth of a dot: {creeps} times)");
+    }
+
     static int Crowds(PaidLeave.Replay.CallBook book, string only, string part = "0/1")
     {
         if (only == "calls") return CrowdCalls(book, part);
@@ -303,7 +336,7 @@ static partial class Program
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
 
-        if (only is "check" or "coat") Coat(Check);
+        if (only is "check" or "coat") { Coat(Check); Repaint(Check); }
         if (only == "coat") return bad > 0 ? 1 : 0;
         if (only == "film")
         {
