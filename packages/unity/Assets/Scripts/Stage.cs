@@ -368,18 +368,28 @@ namespace PaidLeave
             stamp++;
             drawn = 0;
             Shader.SetGlobalFloat("_PdSting", 0);
-            lamp = softs = 0;
-            Array.Clear(soft, 0, soft.Length);
+            LampsFrom();
             var tan = Mathf.Tan(nums[12] * Mathf.Deg2Rad / 2);
             Listed(13, now, eye, tan);
             Ours(now, eye, tan);
-            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
-            Shader.SetGlobalVectorArray("_SoftAt", soft);
+            LampsTo();
             foreach (var k in kept.Values)
             {
                 drawn += k.shown.Count;
                 foreach (var (how, form, part, at) in k.drawn) Put(how, form, part, at);
             }
+        }
+
+        /// Around the lists of a picture, here and in `Show`: no lamp yet, and then the ones left over go out.
+        void LampsFrom()
+        {
+            lamp = softs = 0;
+            Array.Clear(soft, 0, soft.Length);
+        }
+        void LampsTo()
+        {
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            Shader.SetGlobalVectorArray("_SoftAt", soft);
         }
 
         /// Draws one list, from its number `i` on.
