@@ -7,6 +7,7 @@ namespace PaidLeave.Core
     /// `--call=move:wheel --seconds=16`: the officer gets in, drives off, turns hard both ways, slides with the handbrake, stops and gets out.
     /// `--call=move:kick --seconds=5`: a shut door kicked in, through the bodycam. `move:kick:partner`: a partner kicks it, and the officer looks on.
     /// `--call=move:wires --seconds=10`: the taser through an open doorway; the officer steps aside until the wall is between them, comes back, and the door shuts.
+    /// `--call=move:drive --seconds=22`: the patrol car seen from behind on a real road: full throttle, a full stop, a swerve, a long pull of the handbrake and a short tap of it.
     public static class MovesFilm
     {
         public const string Call = "drunk-disorderly";
@@ -14,7 +15,7 @@ namespace PaidLeave.Core
         public static void Begin(Play play, string what, bool partner = false)
         {
             play.NoRadio = true;
-            if (what == "wheel") Wheel(play); else if (what == "wires") Wires(play); else Kick(play, partner);
+            if (what == "wheel") Wheel(play); else if (what == "drive") Drive(play); else if (what == "wires") Wires(play); else Kick(play, partner);
         }
 
         static void Wheel(Play play)
@@ -46,12 +47,63 @@ namespace PaidLeave.Core
             };
         }
 
-        /// Where a car can go the furthest straight on, with room for a slide beside it: the longest road there is.
+        static void Drive(Play play)
+        {
+            Vehicle car = null;
+            Vec3 eye = null, at = null;
+            double way = 0;
+            var run = 0;
+            play.OutsideMe = true;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var o = w.officer;
+                (i.move, i.fire, i.aim, i.interact, i.sprint, i.jump) = (new XZ(), false, false, false, false, false);
+                if (car == null)
+                {
+                    (at, way) = Open(w);
+                    car = VehicleRules.NewCar("unit", at, way);
+                    w.cars.Add(car);
+                    o.pos = VehicleRules.CarPoint(car, VehicleRules.DRIVER_DOOR);
+                }
+                var t = w.t;
+                i.yaw = o.seated == true ? VehicleRules.SeatYaw(car) : car.yaw + Math.PI / 2;
+                i.interact = t is > 1 and < 1.1;
+                if (o.seated != true) return;
+                // Flat out and a full stop; a swerve and a long pull; a short tap. Every time from the same spot: no road is long enough for all three.
+                var part = t < 8 ? 0 : t < 17 ? 1 : 2;
+                if (part != run)
+                {
+                    run = part;
+                    (car.pos, car.yaw, car.speed, car.drift) = (new Vec3(at), way, 0, 0);
+                    eye = null;
+                }
+                var u = t - (part == 0 ? 2 : part == 1 ? 8.2 : 17.2);
+                double gas = part == 0 ? u < 0 ? 0 : u < 4 ? 1 : Math.Abs(car.speed) < 0.5 ? 0 : -Math.Sign(car.speed) : u > 0 && (part == 1 ? u < 4.4 : u < 3.4 || u is > 4.2 and < 5) ? 1 : 0;
+                double turn = part == 1 ? u is > 2.2 and < 2.6 ? 0.6 : u is > 2.6 and < 3.4 ? -0.6 : u is > 3.4 and < 3.8 ? 0.6 : u is > 4.4 and < 8 ? 1 : 0 : part == 2 && u is > 3.4 and < 3.9 ? 1 : 0;
+                i.move = new XZ { x = turn, z = gas };
+                i.jump = part == 1 && u is > 4.4 and < 8 || part == 2 && u is > 3.4 and < 3.8;
+            };
+            play.Outside = f =>
+            {
+                var on = car?.pos ?? play.World.officer.pos;
+                // Dragged along behind it like on a rope, so that a slide is seen for what it is.
+                double yaw = car?.yaw ?? 0, x = on.x - Math.Sin(yaw) * 9, z = on.z - Math.Cos(yaw) * 9;
+                eye ??= new Vec3 { x = x, y = 0, z = z };
+                double dx = eye.x - on.x, dz = eye.z - on.z, l = Math.Max(0.1, Math.Sqrt(dx * dx + dz * dz));
+                if (l > 9 || l < 6) (eye.x, eye.z) = (on.x + dx / l * Math.Clamp(l, 6, 9), on.z + dz / l * Math.Clamp(l, 6, 9));
+                return (new Vec3 { x = eye.x, y = on.y + 4.2, z = eye.z }, new Vec3 { x = on.x, y = on.y + 0.7, z = on.z }, 58);
+            };
+        }
+
+        /// Where a car can go the furthest straight on along a road, with room for a slide beside it.
         static (Vec3 at, double yaw) Open(World w)
         {
             var probe = VehicleRules.NewCar("probe", new Vec3(), 0);
+            // The film of Jan 2 went over lawns: the longest open way there is isn't a road.
+            bool Road(double x, double z) => w.level.surfaces == null || w.level.surfaces.Exists(s => s.kind == "road" && x >= s.area.minX + 1 && x <= s.area.maxX - 1 && z >= s.area.minZ && z <= s.area.maxZ);
             (double far, Vec3 at, double yaw) best = (0, new Vec3(w.officer.pos), 0);
-            bool Free(double x, double z) { probe.pos = new Vec3 { x = x, y = 0, z = z }; return !VehicleRules.CarBlocked(w, probe); }
+            bool Free(double x, double z) { probe.pos = new Vec3 { x = x, y = 0, z = z }; return Road(x, z) && !VehicleRules.CarBlocked(w, probe); }
             for (var turn = 0; turn < 4; turn++)
                 for (double x = -96; x <= 96; x += 4)
                     for (double z = -96; z <= 96; z += 4)

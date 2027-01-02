@@ -529,7 +529,7 @@ namespace PaidLeave.Core
             }
             // A name nobody knows would quietly play the first call there is.
             if (!horde && !march && Files.Book.Incident(call) == null)
-                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, :suit, gun:<beanbag, shotgun, rifle, pistol or spray>, move:wheel, move:kick, move:kick:partner, move:wires, crowd:<number>, chaos:<scene>, crash:<scene>.");
+                throw new ArgumentException($"No such call or scene: \"{asked}\". Calls: {string.Join(", ", Files.Book.Catalog.incidents.Concat(Files.Book.Real).Select(i => i.id))}. Before a call: look:, pepper:, shift:. By themselves: horde, look:street, look:street:walk, hot-air, hot-air:clip, :mess, :full, :above, :suit, gun:<beanbag, shotgun, rifle, pistol or spray>, move:wheel, move:drive, move:kick, move:kick:partner, move:wires, crowd:<number>, chaos:<scene>, crash:<scene>.");
             var what = Json.Object(("mission", horde || march ? "bar-fight" : call), ("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll));
             if (horde) (what["horde"], what["driverMode"]) = (true, "comply");
             if (crowd >= 0) what["driverMode"] = "comply";

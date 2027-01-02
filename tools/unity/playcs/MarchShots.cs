@@ -66,7 +66,7 @@ static partial class Program
             var b = PaidLeave.Core.MarchBot.Input(w, 0);
             (i.move, i.yaw, i.pitch, i.fire, i.aim, i.sprint, i.interact, i.weapon) = (b.move, b.yaw, b.pitch, b.fire, b.aim, b.sprint, b.interact, b.weapon);
         };
-        if (gun is "wheel" or "wires" || gun?.StartsWith("kick") == true) PaidLeave.Core.MovesFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":partner"));
+        if (gun is "wheel" or "drive" or "wires" || gun?.StartsWith("kick") == true) PaidLeave.Core.MovesFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":partner"));
         else if (gun != null) PaidLeave.Core.GunsFilm.Begin(play, gun.Split(':')[0], gun.EndsWith(":far"));
         else if (suit) PaidLeave.Core.MarchFilm.Suit(play);
         else if (above) PaidLeave.Core.MarchFilm.Above(play);
@@ -269,7 +269,7 @@ static partial class Program
             // The short film: what the bodycam sees, twice a second.
             if (clip && n % 60 == 0) Console.WriteLine($"{w.t,6:0.0} puddles {string.Join(" ", flecks.Lying().OrderBy(p => -p.r).Take(3).Select(p => $"{p.r:0.00}@{p.at.Y:0.00}"))} of {flecks.Lying().Count}");
             if (clip && n % every == 0) Photo.Write(System.IO.Path.Combine(folder, $"cam-{w.t:00.00}.tri"), views.scene, views.camera, views.camera.fov, above ? views.camera.position.Clone() : new Vector3(w.officer.pos.x, 0, w.officer.pos.z), 22);
-            if (gun == "wheel" && n % every == 0 && w.cars.Count > 0) Console.WriteLine($"{w.t,6:0.00} car {w.cars[0].pos.x:0.0} {w.cars[0].pos.z:0.0} yaw {w.cars[0].yaw:0.00} speed {w.cars[0].speed:0.0} seated {w.officer.seated} weapon {w.officer.weapon}");
+            if (gun is "wheel" or "drive" && n % every == 0 && w.cars.Count > 0) Console.WriteLine($"{w.t,6:0.00} car {w.cars[0].pos.x:0.0} {w.cars[0].pos.z:0.0} yaw {w.cars[0].yaw:0.00} speed {w.cars[0].speed:0.0} seated {w.officer.seated} weapon {w.officer.weapon}");
             if (gun != null && n % every == 0)
             {
                 double a = w.officer.yaw, x = w.officer.pos.x - Math.Sin(a) * 3.4, z = w.officer.pos.z - Math.Cos(a) * 3.4, y = w.officer.pos.y;
