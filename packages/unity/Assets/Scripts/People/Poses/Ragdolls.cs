@@ -339,7 +339,28 @@ namespace PaidLeave.People
         }
 
         /// From now on the town's furniture and what stands on it can be knocked over. Before a level is built.
-        public void Install() => (Town.Loose.piece, Town.Loose.onTop, Town.Loose.street) = (Piece, OnTop, Street);
+        public void Install()
+        {
+            (Town.Loose.piece, Town.Loose.onTop, Town.Loose.street) = (Piece, OnTop, Street);
+            Underfoot.things = Patches;
+        }
+
+        /// The soft dark patch under every chair, table and bin nearby. Small things stand on a table, or are too small to see one.
+        void Patches(Vector3 eye, List<Patch> into)
+        {
+            const double near = 16;
+            for (var i = 0; i < things.Count && where.Length >= 14 + i * 7; i++)
+            {
+                var x = things[i];
+                if (x.size < 0.4) continue;
+                var o = 7 + i * 7;
+                _p2.Set(where[o], where[o + 1], where[o + 2]);
+                if (_p2.DistanceToSquared(eye) > near * near) continue;
+                _q2.Set(where[o + 3], where[o + 4], where[o + 5], where[o + 6]);
+                if (Underfoot.Under(_p2, _q2, _half.Set(x.whole[0], x.whole[1], x.whole[2])) is { } p) into.Add(p);
+            }
+        }
+        readonly Vector3 _half = new Vector3();
 
         /// A piece of furniture: what it is made of goes into the answer. Null: it can't be knocked.
         public Batch Piece(PaidLeave.Sim.Piece p, Object3D root)

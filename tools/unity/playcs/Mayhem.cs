@@ -23,7 +23,7 @@ static partial class Program
         foreach (var t in real.things)
             if (t[7] == 18 && !boxes.Exists(b => Math.Abs(b.center.x - t[0]) < 0.1 && Math.Abs(b.center.z - t[2]) < 0.1)) yield return $"a table nobody can see, at {t[0]:0.0},{t[2]:0.0}";
         if (!on) { if (w.knocked != null) yield return "things were knocked away with the switch off"; yield break; }
-        if (name != "skittles" && name != "cuffs" && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
+        if (name is not ("skittles" or "cuffs" or "tasers") && !name.Contains(':') && !(w.knocked?.Count >= 2)) { yield return "nothing was knocked away"; yield break; }
         if (w.knocked == null) yield break;
         var g = SharedInterior.LevelGeometry(w.level);
         bool Blocks(World x, double i)
@@ -134,7 +134,7 @@ static partial class Program
                         Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, eye, 50, new(there.x, 0, there.z), 6);
                     }
                     else
-                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name == "skittles" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
+                        Shots.Write(System.IO.Path.Combine(shots, $"{name}-{n / 60.0:00.00}.tri"), views.scene, views.camera, views.camera.fov, name == "chairs" ? new(-22.4, 0, -19.5) : name == "cuffs" ? views.camera.GetWorldPosition(new()) : name is "skittles" or "tasers" ? new(0, 0, 27) : name.Contains(':') ? views.camera.GetWorldPosition(new()) : new(-76, 0, -75), name == "chairs" ? 4 : 15);
                 }
                 if (w.frames.Count > ticks) { ticks = w.frames.Count; sunk.Look(w, falls); rules.Look(w, null); }
                 var drawn = (List<PaidLeave.People.IPerson>)views.GetType().GetField("walkers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(views);

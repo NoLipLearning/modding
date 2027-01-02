@@ -10,7 +10,7 @@ namespace PaidLeave.Core
     public static class Staged
     {
         public const string Call = "bar-fight";
-        public static readonly string[] Names = { "skittles", "sidewalk", "chairs", "cuffs" };
+        public static readonly string[] Names = { "skittles", "sidewalk", "chairs", "cuffs", "tasers" };
 
         /// Before the first picture of a call that has just begun.
         public static void Begin(Play play, string name)
@@ -74,6 +74,11 @@ namespace PaidLeave.Core
                     // On the road outside, two people close enough to be bumped.
                     Person(0.8, 21.5, -2.4);
                     Person(-0.85, 21.6, 2.4);
+                    break;
+                case "tasers":
+                    // A row of them, and the taser goes down the row.
+                    for (var n = 0; n < 6; n++) Person(0.5 * (n % 2), 20.5 + n * 2.3, Math.PI / 2 + (n * 3 % 5 - 2) * 0.12);
+                    w.officer.pos = new Vec3 { x = -23, y = w.officer.pos.y, z = -60 };
                     break;
                 default:
                     Tumbles(w, int.Parse(name.Substring(name.IndexOf(':') + 1)), seats, shots || tases, panes ? LimpCars.Panes(w.level) : doors ? LimpCars.ShutDoors(w) : null, Person, ways);
@@ -139,6 +144,16 @@ namespace PaidLeave.Core
                             var (part, zone) = new[] { (2, "torso"), (0, "head"), (1, "torso"), (8, "leg") }[(n + (int)(w.t * 2.5)) % 4];
                             Combat.HitCivilian(w, id, zone, 50, "officer", n % 3 == 0 ? "shotgun" : "pistol", new Blow { part = part, dir = new Vec3 { x = ways[n].x, y = 0, z = ways[n].z }, weapon = n % 3 == 0 ? "shotgun" : "pistol", dead = true });
                         }
+                    return;
+                }
+                if (name == "tasers")
+                {
+                    while (flung < pins.Count && w.t >= 1.2 + flung * 0.3)
+                    {
+                        var who = pins[flung++].who;
+                        awake.Add(who);
+                        Combat.HitCivilian(w, Raycast.WalkerId(w.walkers.IndexOf(who)), "torso", 0, "officer", "taser");
+                    }
                     return;
                 }
                 if (name == "chairs")
@@ -221,6 +236,8 @@ namespace PaidLeave.Core
                 {
                     case "skittles":
                         return (new Vec3 { x = 7.5, y = 1.5, z = 35 }, new Vec3 { x = 0, y = 1, z = Math.Max(21, Math.Min(34, at.z + 4)) }, 54);
+                    case "tasers":
+                        return (new Vec3 { x = 8.2, y = 1.9, z = 26.25 }, new Vec3 { x = 0, y = 0.45, z = 26.25 }, 56);
                     case "sidewalk":
                     {
                         // Not past the railway crossing, whose barrier would be in front of it all.

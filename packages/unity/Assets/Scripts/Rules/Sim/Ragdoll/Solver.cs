@@ -1079,6 +1079,7 @@ namespace PaidLeave.Sim
             others ??= new List<Ragdoll>();
             if (rd.sleeping) return;
             if (rd.stood != true) StandOn(rd, ground);
+            if (rd.late != null && t >= rd.late.Value) RagdollTase.LastKick(rd);
             if (rd.onCar != null) rd.onCar++;
             var from = inPlace ? Middle(rd) : null;
             var pos = rd.pos;
