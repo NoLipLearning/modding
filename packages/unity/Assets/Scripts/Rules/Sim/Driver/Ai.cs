@@ -742,6 +742,8 @@ namespace PaidLeave.Sim
                         );
                         break;
                     }
+                    // Hands on his eyes, not running like an athlete.
+                    if (Js.Truthy(blindRunner.veer)) target = DriverFight.EyesPose(world.t, 0.8);
                     if (goal != null && DriverHeadedOff.HeadedOff(world))
                     {
                         // He tries to stop, and his feet don't.
