@@ -442,7 +442,8 @@ namespace PaidLeave.People
             walls = new List<ClipSolid>();
             var geometry = SharedInterior.LevelGeometry(w.level);
             // Chairs, sofas and benches as they are drawn: on the seat, not on a block as high as the back.
-            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c)))
+            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c))
+                .Concat(Mayhem.Apart ? LimpCars.Panes(w.level) : new List<Box>()))
             {
                 walls.Add(Wall(c));
                 boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });

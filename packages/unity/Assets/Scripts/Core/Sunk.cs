@@ -153,7 +153,8 @@ namespace PaidLeave.Core
                 string ww = who, tw = who, cw = who, bw = who, fw = who;
                 void More(ref double most, ref string name, double d, string why) { if (d > most) (most, name) = (d, $"{who} {why}"); }
                 foreach (var (p, r, part) in balls[n]) More(ref floor, ref fw, r - p.Y, part);
-                foreach (var (c, half) in real.room)
+                // (Window panes whether or not Unity was told of them: somebody hung through a shop window.)
+                foreach (var (c, half) in real.room.Concat(LimpCars.Panes(w.level).Select(g => (new V((float)g.center.x, (float)g.center.y, (float)g.center.z), new V((float)g.half.x, (float)g.half.y, (float)g.half.z)))))
                 {
                     if (Box(hips - c, half) > 1.7) continue;
                     foreach (var (p, r, part) in balls[n]) More(ref wall, ref ww, r - Box(p - c, half), $"{part} in {c.X:0.0},{c.Z:0.0} ({half.X * 2:0.0}x{half.Y * 2:0.0}x{half.Z * 2:0.0})");
