@@ -14,6 +14,9 @@ namespace PaidLeave.GameSound
         public sealed class Job
         {
             public bool Radio, Urgent;
+            /// Dispatch answers the officer: it waits only for what is being said as it comes in, not for the scene to fall quiet, and talk that
+            /// starts after it doesn't cut it off. (In a talk without a pause it waited until the backup it promised was there.)
+            public bool Answer;
             public string Who, Text;
             public Func<Spoken> Play;
             /// Cuts the sound short (only while it plays). `Done`: once, when it is over for whatever reason.
@@ -35,7 +38,7 @@ namespace PaidLeave.GameSound
         public const double VoiceGap = 0.25;
         const double StaleAfter = 6;
 
-        sealed class Item { public Job Job; public double At; public int Tries; }
+        sealed class Item { public Job Job; public double At, Due; public int Tries; }
         sealed class Current { public Item Item; public double From, Length; }
         readonly Func<double> now;
         readonly Action<double, Action> after;
@@ -52,6 +55,7 @@ namespace PaidLeave.GameSound
         public void Reserve(double seconds)
         {
             reservedUntil = now() + seconds;
+            if (cur?.Item.Job.Answer == true) return;
             if (cur != null) Finish(cur, true, true);
             else Pump();
         }
@@ -60,7 +64,7 @@ namespace PaidLeave.GameSound
 
         public void Add(Job job)
         {
-            var item = new Item { Job = job, At = now() };
+            var item = new Item { Job = job, At = now(), Due = reservedUntil };
             if (!job.Radio) Drop(q => !q.Job.Radio && q.Job.Who == job.Who);
             if (job.Urgent)
             {
@@ -100,9 +104,9 @@ namespace PaidLeave.GameSound
                 return true;
             });
             if (queue.Count == 0) return;
-            var next = queue[0];
+            var next = queue[0].Job.Urgent ? queue[0] : queue.Find(q => q.Job.Answer) ?? queue[0];
             var quiet = reservedUntil > 0 && !next.Job.Urgent ? next.Job.Quiet * (1 + next.Tries) : 0;
-            var ready = Math.Max(reservedUntil + quiet, next.Job.Urgent ? 0 : freeAt);
+            var ready = Math.Max(next.Job.Answer ? Math.Min(next.Due, reservedUntil) : reservedUntil + quiet, next.Job.Urgent ? 0 : freeAt);
             if (t < ready)
             {
                 if (wake != 0 && wake <= ready) return;
@@ -115,7 +119,7 @@ namespace PaidLeave.GameSound
                 });
                 return;
             }
-            queue.RemoveAt(0);
+            queue.Remove(next);
             var mine = cur = new Current { Item = next, From = t };
             var spoken = next.Job.Play();
             if (next.Tries > 0) next.Job.Again?.Invoke(spoken);

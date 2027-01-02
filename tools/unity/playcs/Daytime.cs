@@ -85,6 +85,24 @@ static partial class Sweep
         k.Want(Radio(0.8) is (2, 1, 1), $"cut off as it begins, it goes with its caption and comes back once ({Radio(0.8)})");
         k.Want(Radio(0.8, () => true) is (0, 0, 1), $"and one that is no longer true isn't said ({Radio(0.8, () => true)})");
 
+        // An answer from dispatch in a talk without a pause: after the line it came in on, whole, and the talk doesn't cut it off.
+        foreach (var every in new[] { 3.5, 7 })
+        {
+            double now = 1;
+            var later = new List<(double at, Action go)>();
+            var q = new SpeechQueue(() => now, (s, go) => later.Add((now + s, go)), go => go());
+            var (began, cut, other) = (0.0, false, 0.0);
+            for (var i = 0; i < 600; i++, now += 0.1)
+            {
+                foreach (var l in later.Where(l => l.at <= now + 1e-6).OrderBy(l => l.at).ToList()) { later.Remove(l); l.go(); }
+                if (i < 300 && i % (int)(every * 10) == 0) q.Reserve(every);
+                if (i == 5) q.Add(new SpeechQueue.Job { Radio = true, Who = "dispatch", Text = "news", Quiet = 1, Play = () => { other = now; return new Spoken { Seconds = 2 }; } });
+                if (i == 90) q.Add(new SpeechQueue.Job { Radio = true, Answer = true, Who = "dispatch", Text = "answer", Quiet = 1, Play = () => { began = now; return new Spoken { Seconds = 6 }; }, Stop = () => cut = true });
+            }
+            k.Want(began > 10 && began <= 10 + every + 0.2 && !cut, $"talk every {every} s: the answer comes {began - 10:0.0} s later and is {(cut ? "cut off" : "heard whole")}");
+            k.Want(other < 3 || other > 30, $"and other news still waits for a quiet moment ({other:0.0})");
+        }
+
         // "Unit 14 is en route, E.T.A. four minutes", 17 s after Unit 14 came.
         const string coming = "Unit 14 is en route to back you. E.T.A. four minutes.", plate = "Registered to Marcus Hale.";
         foreach (var here in new[] { false, true })
@@ -143,6 +161,24 @@ static partial class Sweep
                 if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot($"mdt-{scale}-{n}");
             }
         }
+        // An older caption above Dozer's line went away, and the screen dropped in the middle of it.
+        {
+            var facts = new ShiftFacts { Seated = true, Length = 600, Pos = new Vec3(), Station = new Vec3(), Mods = new List<string>() };
+            var said = new List<Caption> { new Caption("YOU", "Unit 12, copy.", 1), new Caption("SGT. DOZER", "Car's right there. F to get in. Take your time, I'm not in a rush.", 3) };
+            var feet = new List<double>();
+            Scale.SetTextScale(1.5);
+            foreach (var t in new[] { 0.5, 0.9, 1.1, 2.9, 3.1 })
+            {
+                Fit.LayOut(new Sheet().Pen, new List<Fit.Part>
+                {
+                    new Fit.Part { Name = "captions", Rank = 1, Ways = new Action<Pen>[] { p => Draw.DrawCaptions(p, said, t, px: 33, right: ShiftHud.MdtLeft) } },
+                    new Fit.Part { Name = "shift", Rank = 3, Ways = new Action<Pen>[] { p => ShiftHud.DrawShiftHud(p, facts) } },
+                }, t, said.LastOrDefault(c => c.Until > t)?.Text);
+                feet.Add(Math.Round(ShiftHud.Mdt.Y1));
+            }
+            Scale.SetTextScale(1);
+            k.Want(feet.Take(4).Distinct().Count() == 1 && feet[4] > feet[0] + 20, $"the car's screen keeps its place while an older caption goes, and comes down after the line ({string.Join(", ", feet)})");
+        }
         // With the biggest text the car's screen went up and down in the middle of a line: the line had shrunk beside something, which went away.
         {
             void Words(Pen p, double y) { p.Font = $"700 {Scale.Fs(40)}px \"Barlow\",sans-serif"; p.TextAlign = "left"; p.FillText("Follow the marker. Forward, back.", 100, y); }
@@ -169,6 +205,7 @@ static partial class Sweep
         k.App.Menus.ToMenu();
 
         // Backup was called and nobody answered: the talk went on, and the answer waited until Unit 14 was there.
+        foreach (var pace in new[] { 0, 3.5, 7 })
         {
             Sim.World w = null;
             for (var seed = 1; seed < 12 && !(w?.scene?.on >= 0); seed++)
@@ -184,19 +221,27 @@ static partial class Sweep
             bool Midst() => w.scene?.on >= 0 && Sim.SceneRules.SceneSilences(w, new Sim.SceneSilencesLine { type = "radio" }, "wait") == "wait";
             for (var i = 0; i < 900 && !Midst(); i++) k.App.Play.Advance(1 / 30.0);
             k.Want(Midst(), $"the talk at the car runs ({w.scene?.on}, {w.t:0.0} s)");
-            w.floor.waiting.Clear();
-            w.floor.now["radio"] = null;
-            var (from, at, here) = (w.events.Count, w.t, 0.0);
+            if (pace == 0) w.floor.waiting.Clear();
+            if (pace == 0) w.floor.now["radio"] = null;
+            var (from, at, here, asked) = (w.events.Count, w.t, 0.0, -9.0);
             Sim.Backup.RequestBackup(w, 5);
             bool Said() => w.events.Skip(from).Any(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12. Unit 14 is en route"));
-            for (var i = 0; i < 900 && !Said() && here == 0; i++)
+            // What counts is what the player hears: the caption comes with the voice.
+            var heardAt = 0.0;
+            captions = (List<Caption>)k.App.Play.GetType().GetField("captions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(k.App.Play);
+            for (var i = 0; i < 900 && here == 0 && heardAt == 0; i++)
             {
-                k.App.Play.Advance(1 / 30.0);
-                // (The player lets no choice sit.)
-                if (w.scene?.forkAt >= 0) w.scene.forkAt = w.t;
+                k.Turn(1 / 30.0, null);
+                if (captions.Exists(c => c.Who == "DISPATCH" && c.Text.StartsWith("Copy, Unit 12. Unit 14 is en route"))) heardAt = w.t;
+                // The player answers every so often; at 0 no choice comes to rest.
+                if (pace == 0 && w.scene?.forkAt >= 0) w.scene.forkAt = w.t;
+                if (pace > 0 && w.t - asked >= pace && Sim.SceneRules.SceneChoices(w).FirstOrDefault() is { } open) { Sim.SceneRules.SceneKeys(w, new Sim.SceneRulesShape { ask = open.id }); asked = w.t; }
                 if (w.officers.Exists(o => o.ai?.onSceneAt >= 0)) here = w.t;
             }
-            k.Want(Said() && w.t - at < 16, $"a call for backup is answered in the middle of a talk ({(Said() ? $"after {w.t - at:0.0} s" : "never")})");
+            k.Want(Said() && w.t - at < 16, $"a call for backup is answered in the middle of a talk (pace {pace}, {(Said() ? $"after {w.t - at:0.0} s" : "never")})");
+            var saidAt = w.events.Skip(from).FirstOrDefault(e => e.type == "radio" && e.text.StartsWith("Copy, Unit 12."))?.t ?? 0;
+            // (At 0 the driver's plate is still being read out, and that it waits for.)
+            k.Want(heardAt > 0 && heardAt - saidAt < (pace == 0 ? 7 : 3), $"and the player hears it at once, before Unit 14 is there (pace {pace}, {(heardAt > 0 ? $"{heardAt - saidAt:0.0} s after the rules said it" : "never")})");
         }
 
         // "Okay, we are coming in." And then: "Medic 7 is staging nearby."

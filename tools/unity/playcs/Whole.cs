@@ -936,6 +936,7 @@ static partial class Program
             Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
             Want(elsewhere.Count == 0 && arrivals > 0, $"{arrivals} pictures right after a call began or ended, {elsewhere.Count} of them from somewhere else in town: {string.Join("; ", elsewhere.Take(5))}");
             Want(emptied.Count == 0 && cuts > 1, $"{cuts} times a call began or ended, {emptied.Count} of them with a picture of the old place half empty: {string.Join("; ", emptied.Take(4))}");
+            Want(app.Desk.Mode == "play" || Doc.ById("code4Toast") == null, $"when the shift ends the card about its last call is gone with the first picture of the video ({app.Desk.Mode})");
             Want(tooSoon == 0, $"{tooSoon} times the card about a call came over the last picture of it");
             Want(fresh == cuts, $"{fresh} of {cuts} first pictures of another place wait for their own display");
             Want(stale == 0, $"{stale} old texts were still up as a call began or ended");

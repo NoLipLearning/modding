@@ -167,6 +167,8 @@ namespace PaidLeave.Front
         /// went up and down beside it.)
         static string saying;
         static bool held;
+        /// What is being said now, for a part that must keep its place meanwhile.
+        public static string Saying => saying;
 
         /// The first step a part may try now: the one it had to shrink to a moment ago, else its biggest.
         static int StartAt(string name, double t) => last.TryGetValue(name, out var was) && t >= was.at && (held || t - was.at < SettleS) ? was.step : 0;

@@ -50,7 +50,7 @@ namespace PaidLeave.GameSound
         /// cuts in on the line that is playing. `from`: where the speaker stands. Dispatch keys the radio up as it starts and down as
         /// it ends; when people talk over a line that has only just begun it is said again at the next quiet moment: `again` is told null as it is cut
         /// off, and what plays when it comes back. `gone`: it is no longer true, so it isn't said.
-        public void Say(string text, string voice, bool urgent = false, double volume = 1, Speaker from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null, Func<bool> gone = null)
+        public void Say(string text, string voice, bool urgent = false, double volume = 1, Speaker from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null, Func<bool> gone = null, bool answer = false)
         {
             var radio = voice == "dispatch";
             var take = all.Cast.Take(slot, voice, VoiceCast.LineKey(text));
@@ -59,7 +59,7 @@ namespace PaidLeave.GameSound
             var cut = false;
             queue.Add(new SpeechQueue.Job
             {
-                Radio = radio, Who = slot ?? voice, Text = text, Urgent = urgent, Then = then,
+                Radio = radio, Who = slot ?? voice, Text = text, Urgent = urgent, Answer = answer, Then = then,
                 Quiet = radio ? RadioQuiet : 0,
                 Again = radio ? again ?? (s => { }) : null, Gone = gone,
                 Play = () =>

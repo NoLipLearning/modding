@@ -742,6 +742,8 @@ namespace PaidLeave.Sim
 
         /// <summary>Dispatch answers what the officer asked for by radio.</summary>
         static readonly Regex ANSWER = Js.Re(@"^(Copy\b|Unit 12, copy\b)", "");
+        /// <summary>The sound asks too: an answer doesn't wait there for the talk to pause.</summary>
+        public static bool Answers(string text) => ANSWER.IsMatch(text);
 
         /// <summary>
         /// A radio line about somebody who is on their way, and they are here by now: an ambulance (Eric's report 587), or Unit 14. Or about

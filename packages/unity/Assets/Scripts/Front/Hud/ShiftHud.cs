@@ -58,6 +58,9 @@ namespace PaidLeave.Front
 
         /// Where it was drawn last (null: nobody sits in the car).
         public static Box Mdt { get; private set; }
+        /// Where the foot of the small screen stood in the last picture, and during which line.
+        static string raisedFor;
+        static double raisedTo;
         static double MdtWidth => Scale.Fs(300);
         /// Where the car's terminal begins: the captions stay left of it.
         public static double MdtLeft => Draw.W - 34 - MdtWidth;
@@ -114,6 +117,9 @@ namespace PaidLeave.Front
             double x = MdtLeft, y = Draw.H - 60 - bh;
             // And above a caption that reaches this far (with big text they can't be narrow enough to stay beside it).
             if (Draw.CaptionPanel() is { } said && said.X1 > x - 8 && said.Y0 < y + bh + 8) y = said.Y0 - 8 - bh;
+            // An older caption goes in the middle of a line: the screen comes down only once that line is over.
+            if (Fit.Saying != null && Fit.Saying == raisedFor) y = Math.Min(y, raisedTo - bh);
+            if (!Scale.IsMeasuring()) (raisedFor, raisedTo) = (Fit.Saying, y + bh);
             Mdt = new Box(x, y, x + bw, y + bh);
             pen.FillStyle = "rgba(8,14,10,.88)";
             pen.FillRect(x, y, bw, bh);
