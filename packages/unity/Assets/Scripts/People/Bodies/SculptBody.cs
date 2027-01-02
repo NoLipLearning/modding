@@ -97,14 +97,16 @@ namespace PaidLeave.People
         /// The neck-and-head mesh; null on a lone limb.
         public readonly Mesh head;
 
-        public SculptBody(Look look, Bones bones) : this(look, j => bones[j]) { }
+        /// `like`: the body this one takes the place of. It is made as finely as that one, whatever the quality is now: those shapes are there, and sculpting
+        /// every part anew stopped the picture in which somebody's hat was knocked off.
+        public SculptBody(Look look, Bones bones, SculptBody like = null) : this(look, j => bones[j], like?.low) { }
         /// `pivots`: what each part hangs from; null leaves that part out.
-        public SculptBody(Look look, Func<Joint, Object3D> pivots)
+        public SculptBody(Look look, Func<Joint, Object3D> pivots, bool? fine = null)
         {
             c = look;
             madeAs = BodyShapes.Copy(look);
             variant = Variant.For(c);
-            low = BodyShapes.Low;
+            low = fine ?? BodyShapes.Low;
             var width = BodyShapes.BuildWidth(c.build);
             palette = Palette.Of(c);
             if (None) Undress();
@@ -764,11 +766,17 @@ namespace PaidLeave.People
             }
         }
 
-        bool covered;
+        bool covered, sleeved;
         /// Inside something closed from the neck to the wrists and the shoes: nobody sees what is under it, so it isn't drawn.
-        public void Cover(bool on)
+        /// `far`: from there nobody sees into the sleeves either.
+        public void Cover(bool on, bool far = false)
         {
             if (on == covered && !on) return;
+            if (on && far != sleeved || !on && sleeved)
+            {
+                sleeved = on && far;
+                foreach (var i in new[] { Place.ElbowL, Place.ElbowR }) if (parts[(int)i] is { } p) p.mesh.visible = !sleeved;
+            }
             covered = on;
             for (var i = 0; i < parts.Length; i++)
                 if (parts[i] is { } p && (Place)i is not (Place.Neck or Place.HandL or Place.HandR or Place.ElbowL or Place.ElbowR)) p.mesh.visible = !on;
@@ -787,7 +795,6 @@ namespace PaidLeave.People
                 var colour = p.whole.GetAttribute("color");
                 if (had.shape == null || had.colour != colour || had.version != colour.version)
                 {
-                    Rough.Ahead(p.built);
                     // Somebody new waits for it (`made` has no end then); the others stay finer until it is there.
                     if (made <= 0 || made < 1000 && !Rough.Has(p.built, level - 1)) { all = false; continue; }
                     made--;

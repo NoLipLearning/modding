@@ -20,6 +20,7 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - A see-through shader cannot read `_CameraDepthTexture` here: URP copies it only after everything see-through is drawn, and the lens's ink needs it that way. Hand over what the shader has to know instead (`Cloud.shader`: how far in front of its wall a puff is).
 - What the town draws is not always known to the rules: the park's slide was a picture with one solid pole, and people walked through it. Anything to walk round needs a place in `Gather.cs` (`LANDMARKS`, `WIDE`).
 - Something thrown against a box that stands on the floor can dip under the floor in the same step, miss the box's side and end up inside it. Push it out again after every correction (`Flecks.Free`).
+- A preview without Unity that only blends colours hid what the real shader did (pepper spray came out as a copper pipe). `tools/unity/playcs/march.mjs` now paints wet things with the lines of `Cloud.shader` itself: do the same for other shaders before sending a film to the Mac.
 
 ## Testing
 

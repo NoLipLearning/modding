@@ -21,6 +21,8 @@ namespace PaidLeave.Core
                 var c = w.civilians[n];
                 var s = c.suit;
                 if (s == null || c.state == "gone" || s.bare || s.hurt || s.act is "fill" or "fly" or "out" or "shed" or "leave") continue;
+                // (Lets them come.)
+                if (s.coming && SharedMath.Dist2d(c.pos, o.pos) > 7) continue;
                 // In twos each takes their own, and nobody starts with one whose back is covered.
                 var d = SharedMath.Dist2d(c.pos, o.pos) + (Protest.Covered(w, c) ? 6 : 0) + ((n + who) % w.officers.Count == 0 ? 0 : 4);
                 if (d < near) (near, best) = (d, c);
@@ -35,17 +37,25 @@ namespace PaidLeave.Core
             double ax = at.x - eye.x, ay = at.y - eye.y, az = at.z - eye.z;
             i.yaw = Math.Atan2(-ax, -az);
             i.pitch = Math.Atan2(ay, Math.Sqrt(ax * ax + az * az));
+            // Round the corner, when there is a wall between.
+            var wall = !Nav.Walkable(w.level, o.pos, best.pos);
+            if (wall && Nav.FindPath(w.level, o.pos, best.pos) is { } path)
+            {
+                var k = 0;
+                while (k < path.Count - 1 && SharedMath.Dist2d(path[k], o.pos) < 0.5) k++;
+                if (path.Count > 0) (tx, tz) = (path[k].x - o.pos.x, path[k].z - o.pos.z);
+            }
             var l = Math.Sqrt(tx * tx + tz * tz);
             if (l > 0.25)
             {
                 (tx, tz) = (tx / l, tz / l);
                 // Round them, not through them.
-                if (bd < 1.6 && tx * bx + tz * bz > 0) (tx, tz) = (tx - bz / bd * 1.2, tz + bx / bd * 1.2);
+                if (!wall && bd < 1.6 && tx * bx + tz * bz > 0) (tx, tz) = (tx - bz / bd * 1.2, tz + bx / bd * 1.2);
                 double fx = -Math.Sin(i.yaw), fz = -Math.Cos(i.yaw);
                 i.move = new XZ { x = tx * -fz + tz * fx, z = tx * fx + tz * fz };
                 i.sprint = bd > 5;
             }
-            i.fire = i.aim = bd < 2.3;
+            i.fire = i.aim = bd < 2.3 && Raycast.LineOfSight(w, eye, at);
             return i;
         }
     }

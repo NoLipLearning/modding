@@ -63,13 +63,28 @@ static partial class Program
             var w = March(book, seed, n);
             var times = new List<double>();
             var told = 0;
-            double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0;
-            var ways = new Dictionary<string, int>();
+            double high = 0, deep = 0, most = 0, wide = 0, close = 0, looks = 0, row = 0;
+            var (ways, who) = (new Dictionary<string, int>(), new Dictionary<string, int>());
+            var there = new Dictionary<string, Vec3>();
+            var before = new Dictionary<string, Vec3>();
+            var (popped, vanished, came, wait, since) = (0, 0, 0, 0.0, -1.0);
+            // They take one more step before they go, and that one may be round the corner.
+            static Vec3 Next(Vec3 a, Vec3 b) => new Vec3 { x = b.x * 2 - a.x, y = b.y, z = b.z * 2 - a.z };
             while (!w.mission.ended && w.t < 420)
             {
                 var s = Stopwatch.StartNew();
                 StepAll(w);
                 times.Add(s.Elapsed.TotalMilliseconds);
+                // Nobody comes out of thin air or goes up in it while an officer could see it.
+                if (w.events.Skip(told).Any(e => e.type == "hordeWave" && e.cleared != true)) since = w.t;
+                foreach (var c in w.civilians)
+                {
+                    var now = c.suit != null && c.state != "gone";
+                    if (now && !there.ContainsKey(c.id)) { came++; if (Protest.Seen(w, c.pos, c.suit.size)) { popped++; Console.WriteLine($"     {c.id} appeared at {w.t:0.0} s, {c.pos.x:0.0},{c.pos.z:0.0}"); } }
+                    if (!now && there.TryGetValue(c.id, out var last) && Protest.Seen(w, Next(before[c.id], last))) { vanished++; Console.WriteLine($"     {c.id} vanished at {w.t:0.0} s, {last.x:0.0},{last.z:0.0}"); }
+                    if (now) { before[c.id] = there.GetValueOrDefault(c.id) ?? new Vec3(c.pos); there[c.id] = new Vec3(c.pos); } else there.Remove(c.id);
+                    if (now && since >= 0 && !c.suit.coming) { wait = Math.Max(wait, w.t - since); since = -1; }
+                }
                 for (; told < w.events.Count; told++)
                 {
                     var e = w.events[told];
@@ -77,10 +92,12 @@ static partial class Program
                     if (only == "tell" && e.type is "suit" or "radio" or "hordeWave" or "riotGear" or "officerDown" or "end" or "civSay" or "speak" && e.phase is not ("fan" or "drip" or "boing"))
                         if (only == "tell") Console.WriteLine($"{e.t,6:0.0} {e.type} {e.id} {e.kind} {e.phase} {e.text} {(e.type == "hordeWave" ? e.wave + (e.cleared == true ? " cleared" : " comes") : "")}");
                 }
+                foreach (var c in w.civilians) row = Math.Max(row, c.suit?.tips ?? 0);
                 var up = w.civilians.Where(c => c.suit != null && c.state != "gone" && c.state != "down").ToList();
                 most = Math.Max(most, up.Count);
                 looks++;
-                if (up.Any(c => c.suit.act != "fly" && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)))) close++;
+                var by = up.Find(c => c.suit.act != "fly" && w.rising?[c.id] == null && w.officers.Any(o => o.alive && Math.Sqrt(Math.Pow(c.pos.x - o.pos.x, 2) + Math.Pow(c.pos.z - o.pos.z, 2)) < 0.65 * Protest.Room(c)));
+                if (by != null) { close++; var k = by.suit.act + (by.suit.fit >= 0 ? " coughing" : "") + (by.suit.bare ? " bare" : "") + (CarHit.Reeling(w, by.id) ? " reeling" : ""); who[k] = who.GetValueOrDefault(k) + 1; }
                 // (Flying counts as down.)
                 foreach (var c in w.civilians) if (c.suit?.act == "fly") high = Math.Max(high, c.pos.y);
                 if (w.tick % 15 == 0) foreach (var c in up)
@@ -89,25 +106,38 @@ static partial class Program
                     wide = Math.Max(wide, Math.Sqrt(Math.Pow(c.pos.x - w.horde.center.x, 2) + Math.Pow(c.pos.z - w.horde.center.z, 2)));
                 }
             }
-            if (!w.mission.ended) foreach (var c in w.civilians.Where(c => c.suit != null && c.state != "gone")) { var o = w.officer; Console.WriteLine($"     stuck {c.id} {c.suit.kind} {c.suit.role} {c.state} {c.suit.act} {c.suit.way} at {c.pos.x:0.0},{c.pos.z:0.0} since {c.suit.at:0} behind {c.suit.behind} dose {c.suit.dose:0.00} covered {Protest.Covered(w, c)}; officer {o.pos.x:0.0},{o.pos.z:0.0} pepper {o.pepper} weapon {o.weapon} alive {o.alive} down {world_downs(o)}"); }
+            if (!w.mission.ended) foreach (var c in w.civilians.Where(c => c.suit != null && c.state != "gone")) { var o = w.officer; Console.WriteLine($"     stuck {c.id} {c.suit.kind} {c.suit.role} {c.state} {c.suit.act} {c.suit.way}{(c.suit.coming ? " coming" : "")} at {c.pos.x:0.0},{c.pos.z:0.0} since {c.suit.at:0} behind {c.suit.behind} dose {c.suit.dose:0.00} covered {Protest.Covered(w, c)}; officer {o.pos.x:0.0},{o.pos.z:0.0} pepper {o.pepper} weapon {o.weapon} alive {o.alive} down {world_downs(o)}"); }
             var late = times.Skip(100).OrderBy(x => x).ToList();
             Console.WriteLine($"     seed {seed}, {n} playing: {w.t:0} s, waves {w.horde.wave}, done {w.horde.downed}, at most {most} up, left behind {w.litter?.Count ?? 0}; {string.Join(" ", ways.Select(k => k.Key + " " + k.Value))}; a step {late.Average():0.00} ms, slowest 1 in 100 {late[late.Count * 99 / 100]:0.00}");
             Check(w.mission.ended && w.horde.wave == Protest.LAST && w.officers.Exists(o => o.alive), $"the march is over and the officers are still there ({w.mission.endReason})");
             Check(!w.civilians.Any(c => c.suit != null && c.state != "gone"), $"the street is empty ({w.civilians.Count(c => c.suit != null && c.state != "gone")} left)");
             Check(w.litter?.Any(l => l.item.StartsWith("limp:")) == true && w.litter.Any(l => l.item.StartsWith("placard")), "suits and signs stay behind");
-            Check(ways.GetValueOrDefault("sick") is > 1 and < 40, $"some throw up ({ways.GetValueOrDefault("sick")})");
-            foreach (var k in new[] { "fly", "waddle", "roll", "shed" }) Check(ways.ContainsKey(k), k);
+            Check(ways.GetValueOrDefault("sick") is > 8 and < 50, $"some throw up ({ways.GetValueOrDefault("sick")})");
+            Check(popped == 0 && vanished == 0, $"nobody appears or vanishes in plain view ({came} came, {popped} appeared, {vanished} vanished)");
+            Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
+            foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);
+            Check(row > 1, $"they go over like dominoes ({row} in a row)");
             Check(high is > 2 and < 6, $"who flies leaves the ground ({high:0.0} m up)");
             Check(!double.IsNaN(deep), "nobody is nowhere");
-            Check(close / looks < 0.01, $"no suit stands in the bodycam ({close / looks * 100:0.0}% of the time)");
+            Check(close / looks < 0.01, $"no suit stands in the bodycam ({close / looks * 100:0.0}% of the time{string.Concat(who.Select(k => $", {k.Key} {k.Value}"))})");
         }
         if (only != "saved") return bad;
 
         // From the front it only ever runs off.
+        // (Unless they slip in it, or cough themselves off their feet: lying down every side is the wrong side.)
         var q = March(book, 5);
-        while (q.t < 45) StepAll(q, true);
+        var (fell, full) = (new Dictionary<string, double>(), 0);
+        while (q.t < 45)
+        {
+            StepAll(q, true);
+            foreach (var c in q.civilians)
+            {
+                if (c.state == "down") fell[c.id] = q.t;
+                if (c.suit?.act == "fill" && c.suit.at == q.t && !fell.ContainsKey(c.id)) full++;
+            }
+        }
         Check(q.events.Any(e => e.type == "suit" && e.phase == "drip"), "spray on the front runs off");
-        Check(!q.events.Any(e => e.type == "suit" && e.phase == "fill"), "nobody fills up from the front");
+        Check(full == 0, $"nobody who is on their feet fills up from the front ({full})");
 
         // Saved and restored half way, it goes on exactly the same.
         var a = March(book, 11, 2);

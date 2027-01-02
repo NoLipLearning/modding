@@ -554,7 +554,7 @@ namespace PaidLeave.Sim
                     {
                         o3.Assign(Bodies.BodyFrame(world, c.id));
                         o3.Assign(StageFrame(c.stage, world.t));
-                        Protest.Frame(c, o3);
+                        Protest.Frame(world, c, o3);
                     })
                 );
                 if (world.pieces != null) {

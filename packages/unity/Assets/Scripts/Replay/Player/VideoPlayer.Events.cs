@@ -251,10 +251,10 @@ namespace PaidLeave.Replay
                 case "suit":
                 {
                     var big = e.OtherText("big") != null ? 2 : 1;
-                    sound.Suit(e.OtherText("phase"), e.Place("at")?.At(big), big);
+                    sound.Suit(e.OtherText("phase"), e.Place("at")?.At(big), big, e.id);
                     return;
                 }
-                case "riotGear": sound.Suit("gear", OfficerAt(e), 1); return;
+                case "riotGear": sound.Suit("gear", OfficerAt(e), 1, "gear"); return;
                 case "stripLaid": sound.Strip(e.Place("a").Value.At(0.1)); return;
                 default:
                     if (e.type.StartsWith("critter", StringComparison.Ordinal) || e.type == "k9Hit") sound.Animal(e);

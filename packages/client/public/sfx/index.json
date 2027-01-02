@@ -296,6 +296,25 @@
   "winded_gasp": [
    "winded_gasp_1.m4a",
    "winded_gasp_2.m4a"
+  ],
+  "coughfit": [
+   "coughfit_1.m4a",
+   "coughfit_2.m4a",
+   "coughfit_3.m4a"
+  ],
+  "retch": [
+   "retch_1.m4a",
+   "retch_2.m4a",
+   "retch_3.m4a"
+  ],
+  "vomit": [
+   "vomit_1.m4a",
+   "vomit_2.m4a",
+   "vomit_3.m4a"
+  ],
+  "splat": [
+   "splat_1.m4a",
+   "splat_2.m4a"
   ]
  }
 }

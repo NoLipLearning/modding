@@ -148,7 +148,7 @@ static partial class Program
         var app = new App(new AppParts
         {
             Limp = unity,
-            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading",
+            Say = s => Console.WriteLine("     " + s), Aside = (Environment.GetEnvironmentVariable("ALONE") ?? "") is "stops" or "loading" || Environment.GetEnvironmentVariable("CARD") != null,
             // The whole crowd, as in a film.
             CrowdRoom = 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
@@ -544,7 +544,10 @@ static partial class Program
                 if (double.TryParse(Environment.GetEnvironmentVariable("SKIP"), out var skip)) { app.Play.TestInput = null; app.Play.Advance(skip); }
                 if (Environment.GetEnvironmentVariable("BOT") != null) app.Play.TestInput = PaidLeave.Core.Rough.Of(app.Play, 12);
                 // START=1: from the very first picture on.
-                if (Environment.GetEnvironmentVariable("START") == null && Environment.GetEnvironmentVariable("SHOTS") == null) Turn(6);
+                // CARD=1: behind the loading card first, as a player has it, and from the moment it is gone.
+                if (Environment.GetEnvironmentVariable("CARD") != null)
+                    while (app.Waiting) { Turn(1 / 60.0); System.Threading.Thread.Sleep(10); }
+                else if (Environment.GetEnvironmentVariable("START") == null && Environment.GetEnvironmentVariable("SHOTS") == null) Turn(6);
                 (kept.all, kept.triangles, kept.drawn) = (0, 0, 0);
                 (sum, n2, worst) = (0, 0, 0);
                 each.Clear();
@@ -602,6 +605,26 @@ static partial class Program
                         });
                         Console.WriteLine($"     BODY {total} at {h.Bones.root.position.DistanceTo(app.Views.camera.position):0.0} m: " + string.Join(", ", parts));
                     }
+                // DRAWS=1: which things are drawn in the last picture, by what they hang from.
+                if (Environment.GetEnvironmentVariable("DRAWS") != null)
+                {
+                    var (by, hang) = (new Dictionary<string, (int n, long corners, int shadows)>(), new List<string>());
+                    void Look(PaidLeave.Three.Object3D o, string who)
+                    {
+                        if (!o.visible) return;
+                        if (app.Views.civilians.Any(h => h.Bones.root == o)) who = "somebody";
+                        else if (o.name != "") who = who.StartsWith("somebody") ? "somebody " + o.name.Split(':')[0..Math.Min(2, o.name.Split(':').Length)].Aggregate((x, y) => x + ":" + y) : o.name;
+                        if (o is PaidLeave.Three.Mesh m && m.material is not { visible: false })
+                        {
+                            var g = m.geometry.instead ?? m.geometry;
+                            by.TryGetValue(who, out var was);
+                            by[who] = (was.n + 1, was.corners + (g.index?.count ?? g.GetAttribute("position")?.count ?? 0), was.shadows + (m.castShadow ? 1 : 0));
+                        }
+                        foreach (var c in o.children) Look(c, who);
+                    }
+                    Look(app.Views.scene, "");
+                    foreach (var (who, n) in by.OrderByDescending(x => x.Value.n).Take(40)) Console.WriteLine($"     DRAWS {n.n} ({n.shadows} with a shadow), {n.corners / 1000}k corners: {who}");
+                }
                 // The heaviest stretch of 60 pictures: half of them took longer than this (a memory sweep here and there doesn't count).
                 var heavy = Enumerable.Range(0, Math.Max(1, each.Count / 60)).Select(i => (ms: each.Skip(i * 60).Take(60).OrderBy(x => x).ElementAtOrDefault(30), i)).Max();
                 table.Add((heavy.ms, $"{sum / Math.Max(1, n2),6:0.00} ms, heaviest {heavy.ms,5:0.0} at picture {heavy.i * 60,4}, longest {worst,4:0}; loose {all.loose / pics,4} ({most.loose,4}), corners {all.looseCorners / pics / 1000,4}k ({most.looseCorners / 1000,4}k), standing {most.stands,5}, corners {most.standCorners / 1000,5}k, sent {all.sentCorners / pics,5} ({most.sentCorners / 1000,4}k)  {call}"));
@@ -609,6 +632,7 @@ static partial class Program
                 PaidLeave.Core.Timed.On = false;
             }
             foreach (var (_, line) in table.OrderByDescending(x => x.ms)) Console.WriteLine("TABLE " + line);
+            if (PaidLeave.Items.Inflatable.Stitched > 0) Console.WriteLine($"     {PaidLeave.Items.Inflatable.Stitched} suits sewn, one a picture at most, the slowest {PaidLeave.Items.Inflatable.Longest:0.0} ms");
             return faults;
         }
         // ALONE=memory: calls one after the other, twice round. What Unity is given to keep must not grow with them.

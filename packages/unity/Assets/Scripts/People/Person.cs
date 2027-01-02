@@ -156,7 +156,7 @@ namespace PaidLeave.People
             foreach (var m in face.meshes) m.RemoveFromParent();
             foreach (var m in old.meshes) m.geometry.Dispose();
             old.Dispose();
-            sculpt = new SculptBody(look, bones);
+            sculpt = new SculptBody(look, bones, old);
             sculpt.SetPants(pantsDown);
         }
 
@@ -558,7 +558,7 @@ namespace PaidLeave.People
                     stumps[i].position.Copy(pivot.position);
                     stumps[i].quaternion.Copy(pivot.quaternion);
                 }
-            sculpt.Cover(dressed.carry.Suited);
+            sculpt.Cover(dressed.carry.Suited, Rough > 0);
             sculpt.Update(t);
             var wheel = roomy ? room.On : (driving && OnWheel(bones.L), driving && OnWheel(bones.R));
             // Hands come off the wheel and go back to it, they don't click. (With a door beside them, `SeatRoom` lays them on it.)

@@ -389,7 +389,7 @@ namespace PaidLeave.Core
             var wheelUp = wheel.Open || wheel.Gear.Open;
             var idle = Input.Paused || wheelUp || camOff != null || !o.alive;
             var facts = PlayFacts.Hud(w, shift, set.BodyLanguageHints);
-            hint = hints?.Update(PlayFacts.Hints(w), dt, keyMap, Input.ShowNotes, idle || facts.Tutorial != null || shift?.opts.mods?.Contains("manual") == true);
+            hint = hints?.Update(PlayFacts.Hints(w, facts.InView), dt, keyMap, Input.ShowNotes, idle || facts.Tutorial != null || shift?.opts.mods?.Contains("manual") == true);
             target = set.UseOutlines && !idle ? F.Outline.UseTarget(PlayFacts.Outline(w)) : null;
             cam.UpdateMatrixWorld();
             var places = PlayFacts.Waypoint(w, shift);

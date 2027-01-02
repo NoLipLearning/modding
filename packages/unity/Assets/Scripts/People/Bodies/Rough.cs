@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
+using System.Threading;
 using PaidLeave.Sculpting;
 using PaidLeave.Three;
 using Index = PaidLeave.Three.Index;
@@ -23,25 +22,35 @@ namespace PaidLeave.People
         readonly float[] egg;
         readonly Index index;
 
-        static readonly ConditionalWeakTable<Built, Task<Rough>[]> made = new ConditionalWeakTable<Built, Task<Rough>[]>();
-        /// Worked out beside the game: it takes long, and only the shape as it was built is looked at.
+        /// Shared by everybody with this shape.
+        public static Rough Of(Built b, int level) => b.afar[level] ??= new Rough(b.part.mesh, Cells[level], b.part.seg.kind == Segment.Kind.Neck, level == 0);
+        static readonly Queue<Built> ahead = new Queue<Built>();
+        static bool busy;
+        /// Has both made beside the game: the first passers-by at every distance came with a stop of their own. One that is needed sooner is made on the spot.
         public static void Ahead(Built b)
         {
-            var all = made.GetValue(b, _ => new Task<Rough>[Cells.Length]);
-            var (mesh, head) = (b.part.mesh, b.part.seg.kind == Segment.Kind.Neck);
-            for (var level = 0; level < all.Length; level++)
+            lock (ahead)
             {
-                var l = level;
-                all[l] ??= Task.Run(() => new Rough(mesh, Cells[l], head, l == 0));
+                ahead.Enqueue(b);
+                if (busy) return;
+                busy = true;
+            }
+            new Thread(Make) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "bodies from afar" }.Start();
+        }
+        static void Make()
+        {
+            while (true)
+            {
+                Built b;
+                lock (ahead)
+                {
+                    if (ahead.Count == 0) { busy = false; return; }
+                    b = ahead.Dequeue();
+                }
+                for (var i = 0; i < Cells.Length; i++) Of(b, i);
             }
         }
-        /// Shared by everybody with this shape.
-        public static Rough Of(Built b, int level)
-        {
-            Ahead(b);
-            return made.TryGetValue(b, out var all) ? all[level].Result : null;
-        }
-        public static bool Has(Built b, int level) => made.TryGetValue(b, out var all) && all[level]?.IsCompleted == true;
+        public static bool Has(Built b, int level) => b.afar[level] != null;
 
         /// `head`: the face lies close on the front of it. That side keeps all its corners (`fine`), or sinks in a little, or it would stick through.
         Rough(Sculpting.Mesh m, double cell, bool head, bool fine)
