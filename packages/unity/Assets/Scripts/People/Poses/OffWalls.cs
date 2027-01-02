@@ -112,7 +112,7 @@ namespace PaidLeave.People
         static HashSet<(double, double)> gone = new HashSet<(double, double)>();
         public static void SetFlung(List<Solid> now, HashSet<(double, double)> from) => (flung, gone) = (now, from);
 
-        public static List<Solid> SolidsBy(Vector3 p)
+        public static List<Solid> SolidsBy(Vector3 p, List<Solid> found)
         {
             bool By(Solid s)
             {
@@ -121,7 +121,7 @@ namespace PaidLeave.People
                     Math.Abs(p.z - s.z) < (r != 0 ? r : s.hz) + Near &&
                     Math.Abs(p.y - s.y) < s.hy + Near;
             }
-            var found = new List<Solid>();
+            found.Clear();
             if (walls.TryGetValue(Key(p.x, p.z), out var here))
                 foreach (var s in here)
                     if (By(s) && !(driven && parked.Contains(s)) && !(s.light && gone.Contains((s.x, s.z)))) found.Add(s);

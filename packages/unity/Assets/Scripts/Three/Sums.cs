@@ -374,6 +374,7 @@ namespace PaidLeave.Three
         }
         public Matrix4 Multiply(Matrix4 m) => MultiplyMatrices(this, m);
         public Matrix4 Premultiply(Matrix4 m) => MultiplyMatrices(m, this);
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 MultiplyMatrices(Matrix4 a, Matrix4 b)
         {
             double[] p = a.elements, q = b.elements, to = elements;
@@ -396,6 +397,7 @@ namespace PaidLeave.Three
             double t11 = n23 * n34 - n24 * n33, t12 = n22 * n34 - n24 * n32, t13 = n22 * n33 - n23 * n32, t21 = n21 * n34 - n24 * n31, t22 = n21 * n33 - n23 * n31, t23 = n21 * n32 - n22 * n31;
             return n11 * (n42 * t11 - n43 * t12 + n44 * t13) - n12 * (n41 * t11 - n43 * t21 + n44 * t22) + n13 * (n41 * t12 - n42 * t21 + n44 * t23) - n14 * (n41 * t13 - n42 * t22 + n43 * t23);
         }
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 Invert()
         {
             var e = elements;
@@ -411,6 +413,7 @@ namespace PaidLeave.Three
             e[12] = (n22 * t8 - n12 * t10 - n32 * t7) * d; e[13] = (n11 * t10 - n21 * t8 + n31 * t7) * d; e[14] = (n24 * t2 - n14 * t4 - n34 * t1) * d; e[15] = (n13 * t4 - n23 * t2 + n33 * t1) * d;
             return this;
         }
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 Compose(Vector3 p, Quaternion q, Vector3 s)
         {
             double x = q.x, y = q.y, z = q.z, w = q.w, x2 = x + x, y2 = y + y, z2 = z + z;

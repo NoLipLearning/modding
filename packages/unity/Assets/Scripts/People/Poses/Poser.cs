@@ -283,7 +283,7 @@ namespace PaidLeave.People
         // ---- out of everything solid ----
 
         /// What is solid round here, for the arms: worked out once a picture.
-        List<Solid> nearby = new List<Solid>();
+        readonly List<Solid> nearby = new List<Solid>(), round = new List<Solid>();
         static readonly List<Solid> none = new List<Solid>();
         readonly List<Solid> unglazed = new List<Solid>();
         static readonly Vector3[] noCorners = new Vector3[0];
@@ -298,9 +298,9 @@ namespace PaidLeave.People
         ArmClear.Walls WallsHere(double t)
         {
             spine.UpdateWorldMatrix(true, false);
-            nearby = OffWalls.SolidsBy(shoulderAt.SetFromMatrixPosition(spine.matrixWorld));
+            OffWalls.SolidsBy(shoulderAt.SetFromMatrixPosition(spine.matrixWorld), nearby);
             close.Clear();
-            close.AddRange(nearby);
+            for (var i = 0; i < nearby.Count; i++) close.Add(nearby[i]);
             OffWalls.OthersBy(shoulderAt, this, t, close);
             if (close.Count == 0) return null;
             spine.GetWorldQuaternion(chestTurn).Invert();
@@ -452,7 +452,7 @@ namespace PaidLeave.People
             var low = limp || OffFloor.LiftOut(bones);
             // Somebody on their feet has `ArmClear` for this.
             if (limp) hips.UpdateWorldMatrix(true, false);
-            var near = limp ? OffWalls.SolidsBy(spot.SetFromMatrixPosition(hips.matrixWorld)) : none;
+            var near = limp ? OffWalls.SolidsBy(spot.SetFromMatrixPosition(hips.matrixWorld), round) : none;
             for (var i = 0; i < 2; i++)
             {
                 var a = bones.arms[i];
