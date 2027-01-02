@@ -126,7 +126,7 @@ static partial class Program
         if (args.Length > 0 && args[0] == "patients") return CuffedPatients(args.Length > 1 ? args[1] : null);
         if (args.Length > 0 && args[0] == "crash") return Crash(content, args.Skip(1).ToArray());
         if (args.Length > 0 && args[0] == "hands") return EverybodysHands(book, content, args.Length > 1 ? args[1] : null);
-        if (args.Length > 2 && args[0] == "march" && args[1] is "shots" or "clip" or "mess" or "pepper" or "full" or "above" or "suit" or "thief") return MarchShots(book, content, args[2], args.Length > 3 ? double.Parse(args[3]) : 90, args.Length > 4 ? double.Parse(args[4]) : 7, args[1] != "shots", args[1] == "full", args[1] == "above", args[1] == "mess", args[1] == "pepper", args[1] == "suit", args[1] == "thief");
+        if (args.Length > 2 && args[0] == "march" && args[1] is "shots" or "clip" or "mess" or "pepper" or "full" or "above" or "suit" or "thief" or "squash") return MarchShots(book, content, args[2], args.Length > 3 ? double.Parse(args[3]) : 90, args.Length > 4 ? double.Parse(args[4]) : 7, args[1] != "shots", args[1] == "full", args[1] == "above", args[1] == "mess", args[1] == "pepper", args[1] == "suit", args[1] == "thief", args[1] == "squash");
         if (args.Length > 0 && args[0] == "crowd") return Crowds(book, args.Length > 1 ? args[1] : null, args.Length > 2 ? args[2] : "0/1");
         if (args.Length > 0 && args[0] == "unseen") return LeftOut() + Hinted();
         if (args.Length > 0 && args[0] == "march") return Marches(book, args.Length > 1 ? args[1] : null);

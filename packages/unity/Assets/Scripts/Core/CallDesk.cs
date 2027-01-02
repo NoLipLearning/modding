@@ -343,6 +343,7 @@ namespace PaidLeave.Core
             }
             string hint = null;
             if (Sim.Protest.ThiefOf(w, o) != null) hint = "stolen";
+            else if (Sim.Protest.Flanked(w, o)) hint = "flanked";
             else if (o.gear?.Count == Sim.Protest.GEAR.Length && o.weapon != 3) hint = "holster";
             else if (near != null)
             {

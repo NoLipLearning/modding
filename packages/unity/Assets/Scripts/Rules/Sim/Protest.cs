@@ -364,7 +364,7 @@ namespace PaidLeave.Sim
                 else
                 {
                     // That tickles. They look round for it, but not at once: about long enough for a good burst.
-                    if (su.until < world.t + 5 && su.act is not ("charge" or "sneak" or "thief")) (su.to, su.until) = (null, world.t + 1.2);
+                    if (su.until < world.t + 5 && su.act is not ("charge" or "sneak" or "thief" or "squeeze" or "press")) (su.to, su.until) = (null, world.t + 1.2);
                     Says(world, who, IN_LINES, rng, 5);
                 }
             }
@@ -390,7 +390,7 @@ namespace PaidLeave.Sim
         /// <summary>One less for this part, once each: whoever is on their way home already, or full, was counted then.</summary>
         static void Counts(World world, Suit s)
         {
-            if (s.act is "walk" or "charge" or "spent" or "sneak" or "thief") world.horde.protest.done++;
+            if (s.act is "walk" or "charge" or "spent" or "sneak" or "thief" or "squeeze" or "press") world.horde.protest.done++;
         }
 
         static void Fill(World world, Civilian c, Rng rng)
@@ -473,6 +473,7 @@ namespace PaidLeave.Sim
             var mine = new List<Civilian>();
             foreach (var c in world.civilians) if (c.suit != null && c.state != "gone") mine.Add(c);
             Thieves(world, mine);
+            Squeezes(world, mine, rng);
             foreach (var c in mine)
             {
                 c.t += Types.DT;
@@ -520,7 +521,7 @@ namespace PaidLeave.Sim
             {
                 if (c.suit == null || c.state == "gone" || c.suit.hurt) continue;
                 here++;
-                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "fill" or "fly" or "tight" or "ball") left++;
+                if (c.suit.act == "walk" || c.suit.act == "charge" || c.suit.act == "spent" || c.suit.act is "sneak" or "thief" or "squeeze" or "press" or "fill" or "fly" or "tight" or "ball") left++;
             }
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
@@ -738,7 +739,7 @@ namespace PaidLeave.Sim
             var since = world.t - s.at;
             // Off their feet or out of it: they let go of what was never theirs.
             if (s.loot >= 0 && (s.act != "thief" || c.state == "down")) GiveBack(world, c, TANK);
-            if (s.act is "thief" or "sneak" && c.state == "down") (s.act, s.at, s.prey) = ("walk", world.t, -1);
+            if (s.act is "thief" or "sneak" or "squeeze" or "press" && c.state == "down") Unpair(world, c);
             // The pepper in there only ever thins out once it is over.
             if (s.act == "out")
             {
@@ -797,7 +798,7 @@ namespace PaidLeave.Sim
             if (CarHit.Reeling(world, c.id))
             {
                 (s.to, s.until) = (null, world.t);
-                if (s.act == "charge") (s.act, s.at) = ("spent", world.t);
+                if (s.act is "charge" or "squeeze" or "press") Unpair(world, c, "spent");
                 Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], -0.9, 1.1, -0.9, 1.1), c.yaw, 0, 12);
                 return;
             }
@@ -825,6 +826,16 @@ namespace PaidLeave.Sim
             var blind = s.blind > world.t;
             // (In a line once they are all there.)
             var lead = s.behind != null && !s.coming ? Ahead(world, c) : null;
+            if (s.act == "squeeze")
+            {
+                Squeeze(world, c, since, rng);
+                return;
+            }
+            if (s.act == "press")
+            {
+                Press(world, c, since, rng);
+                return;
+            }
             if (s.act == "sneak")
             {
                 Sneak(world, c, since, rng);
@@ -1043,7 +1054,7 @@ namespace PaidLeave.Sim
                 if (!o.alive || o.away == true) continue;
                 foreach (var c in all)
                 {
-                    if (!Up(c) || c.suit.act == "fly" || c.suit.act == "charge") continue;
+                    if (!Up(c) || c.suit.act == "fly" || c.suit.act is "charge" or "press") continue;
                     double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z), room = Room(c);
                     if (d >= room || d < 1e-4) continue;
                     var k = (room - d) / d * 0.5;

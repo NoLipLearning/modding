@@ -51,8 +51,7 @@ namespace PaidLeave.Sim
                 if (o.ai != null || !o.alive || o.away == true || o.seated == true || o.weapon != 3 || o.gear?.Count != GEAR.Length) continue;
                 foreach (var c in all)
                 {
-                    var s = c.suit;
-                    if (s.act != "walk" || s.size > 1 || s.coming || s.bare || s.hurt || s.behind != null || s.role is "pair" or "conga" || s.blind > world.t || s.dose > 0.2 || !Up(c)) continue;
+                    if (!Idle(world, c)) continue;
                     double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z);
                     // (From behind or the side: nobody in front of a can thinks of this.)
                     if (d < 2.5 || d > best || -(x * V8.Sin(o.yaw) + z * V8.Cos(o.yaw)) > d * 0.5 || !Nav.Walkable(world.level, c.pos, o.pos)) continue;

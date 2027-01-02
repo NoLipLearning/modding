@@ -105,6 +105,37 @@ namespace PaidLeave.Core
             };
         }
 
+        /// `--call=hot-air:squash --seconds=14`: two belly sandwiches seen from outside. The player stands still for the first and steps away from the second.
+        public static void Squash(Play play)
+        {
+            Thief(play);
+            var (input, tick, second) = (play.TestInput, -1.0, -1.0);
+            Vec3 stood = null;
+            play.Outside = f =>
+            {
+                var me = play.World.officer.pos;
+                stood = stood == null ? new Vec3(me) : new Vec3 { x = stood.x + (me.x - stood.x) * 0.03, y = me.y, z = stood.z + (me.z - stood.z) * 0.03 };
+                return (new Vec3 { x = stood.x + 1, y = stood.y + 1.7, z = stood.z + 6.4 }, new Vec3 { x = stood.x, y = stood.y + 0.75, z = stood.z }, 60);
+            };
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var p = w.horde.protest;
+                if (w.tick != tick)
+                {
+                    if (tick < 0) input(i);
+                    tick = w.tick;
+                    (p.stealAt, p.broke) = (999, -1);
+                    if (w.t < 1.5) p.squashAt = 1.5;
+                    else if (p.squashAt > w.t + 10 && w.t < 9) p.squashAt = w.t + 4.5;
+                }
+                if (w.t > 7 && Protest.Flanked(w, w.officer) && second < 0) second = w.t;
+                i.move = new XZ();
+                // Two steps back, just in time.
+                if (second >= 0 && w.t > second + 0.3 && w.t < second + 1.2) (i.move, i.sprint) = (new XZ { x = 0, z = -1 }, false);
+            };
+        }
+
         /// `--call=hot-air:full`: as many suits as there can be, all at once and nobody going home, with somebody already dressed who sprays. For measuring speed.
         public static void Full(Play play)
         {

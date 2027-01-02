@@ -773,6 +773,7 @@ namespace PaidLeave.GameSound
                 case "fan": Hit(d, 0.3, 3200, 1500, 0.34, Pass.Band, 1.5); Beep(d, 210 * low, 0.28, 0.22, Wave.Saw, 120 * low); Beep(d, 120 * low, 0.3, 0.14, Wave.Saw, 205 * low, 0.26); break;
                 case "squirt": Spray(at); break;
                 case "snatch": Hit(d, 0.09, 1800, 5200, 0.4, Pass.Band, 3); Boing(210, 0.22); break;
+                case "squash": Boing(90, 0.5); Boing(135, 0.4); Hit(d, 0.16, 420, 110, 0.9, Pass.Low, 1); Raspberry(100, 60, 0.35, 0.2, 0.05); break;
                 case "giveback": Hit(d, 0.06, 2600, 900, 0.3, Pass.Band, 2.5); break;
                 case "drip": Hit(d, 0.12, 2400, 900, 0.16, Pass.Band, 2); break;
                 // The recordings, each in the voice of whoever is in there, out through a layer of vinyl.
