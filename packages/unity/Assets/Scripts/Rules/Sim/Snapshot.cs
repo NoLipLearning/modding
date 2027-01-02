@@ -98,6 +98,8 @@ namespace PaidLeave.Sim
                 scuffle = rest.scuffle,
                 scuffled = rest.scuffled,
                 grabbed = rest.grabbed,
+                handsTold = rest.handsTold,
+                handsNo = rest.handsNo,
             };
         }
     }

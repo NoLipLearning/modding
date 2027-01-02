@@ -148,7 +148,7 @@ static partial class Program
             string Where(World x) => $"{x.driver.state} {x.driver.pos.x} {x.driver.pos.z} {x.driver.yaw} {x.officer.pos.x} {x.officer.pos.z} {x.driver.rise} {x.rng.State()}";
             foreach (var (name, state, mode, rate, slam, back) in new[]
             {
-                ("taps and throws", "standing", "fight", 5.0, true, false), ("only taps", "standing", "fight", 5.0, false, false), ("taps twice a second", "standing", "fight", 2.0, true, false),
+                ("taps and throws", "standing", "fight", 5.0, true, false), ("only taps", "standing", "fight", 5.0, false, false), ("taps twice a second", "standing", "fight", 2.0, true, false), ("taps three times a second", "standing", "fight", 3.0, true, false),
                 ("does nothing", "standing", "fight", 0.0, false, false), ("does nothing, he is harmless", "standing", "comply", 0.0, false, false), ("taps, he is harmless", "standing", "comply", 3.0, true, false),
                 ("from behind", "standing", "fight", 3.0, true, true), ("grabbed on the run", "flee", "flee", 5.0, true, true), ("grabbed on the run, nothing", "flee", "flee", 0.0, false, true),
                 ("he has given up", "hands_up", "comply", 0.0, false, false),
@@ -190,7 +190,7 @@ static partial class Program
                     if (w.events.Exists(e => e.type == "scuffle" && e.phase == "start") && down + loose > 0 && w.scuffled?.Count > 0 && w.events.FindAll(e => e.type == "scuffle" && e.phase == "start").Count > 1) pins++;
                     if (twin == null || Where(w) == Where(twin)) same++;
                 }
-                var want = name switch { "does nothing" or "grabbed on the run, nothing" => loose >= 20, "taps twice a second" => loose >= 3, "does nothing, he is harmless" => true, "only taps" => down >= 18, _ => down >= 20 };
+                var want = name switch { "does nothing" or "grabbed on the run, nothing" => loose >= 20, "taps twice a second" => loose >= 16, "taps three times a second" => down >= 4 && loose >= 4, "does nothing, he is harmless" => true, "only taps" => down >= 18, _ => down >= 20 };
                 Say(want && down + loose == 24 && same == 24 && longest < 10, $"{name}: {down} of 24 go down, {loose} slip out; then {string.Join(", ", ends.Select(e => $"{e.Value} {e.Key}"))}; {longest:0.0} s at the longest, {far:0.0} m apart at the most; {pins} fight on over the cuffs; {same} the same from a copy");
             }
         }
@@ -199,9 +199,9 @@ static partial class Program
             {
                 var t = new Desk3(book, content, "traffic-stop", "route9", new WorldOpts { seed = 4, driverMode = state == "flee" ? "flee" : "fight", twists = "none", handsOn = true, time = "day" });
                 var w = t.w;
-                t.play.TestInput = i => { (i.yaw, i.pitch) = (0, -0.3); i.interact = w.scuffle == null ? w.t > 1.5 && w.t < 1.6 : wins && (int)(w.t * 8) % 2 == 0; i.shove = wins && w.scuffle != null && w.t > 3 && w.scuffle.bar > Scuffle.THROW; };
+                t.play.TestInput = i => { if (w.t < 1.6) (i.yaw, i.pitch) = (0, -0.3); i.interact = w.scuffle == null ? w.t > 1.5 && w.t < 1.6 : wins && (int)(w.t * 8) % 2 == 0; i.shove = wins && w.scuffle != null && w.t > 3 && w.scuffle.bar > Scuffle.THROW; };
                 t.before = () => { if (w.t < 1.5) { Put(w, state, 0.95); w.driver.yaw = back ? Math.PI : 0; w.driver.compliance = 20; } };
-                var (held, seen, near) = (0, 0, 9.0);
+                var (held, seen, near, after, lost) = (0, 0, 9.0, 0, 0);
                 for (var n = 0; n < 60 * 5; n++)
                 {
                     t.Frame();
@@ -211,11 +211,94 @@ static partial class Program
                         if (PaidLeave.People.Holds.haul?.Invoke(0, t.views.camera) != null) held++;
                         near = Math.Min(near, Skin(t.views.driver.Bones, t.Lens));
                     }
+                    // And afterwards he is still in the picture: on the ground, or on his way out.
+                    if (w.events.FindLast(e => e.type == "takedown") is { } td && w.t - td.t > 0.3 && w.t - td.t < 0.5)
+                    {
+                        after++;
+                        var at = t.views.driver.Bones.spine.GetWorldPosition(new Vector3()).Sub(t.Lens).ApplyQuaternion(t.views.camera.GetWorldQuaternion(new Quaternion()).Invert());
+                        // The lens sees 75 degrees up and down, and more to the sides.
+                        if (at.z > 0 || Math.Abs(at.y) > -at.z * 0.77 || Math.Abs(at.x) > -at.z * 1.3) lost++;
+                    }
                     if (w.t > 1.5 && n % 12 == 0) { t.Shot($"{name}-{n:000}-eye"); t.Beside($"{name}-{n:000}-side", t.views.driver.Bones, 1.5); }
                 }
                 t.play.Stop();
-                Say(seen > 20 && held == seen && near > 0.1, $"{name}: the officer's hands are on him in {held} of {seen} pictures, his skin {near:0.00} m from the lens at the nearest; he is {w.driver.state}");
+                Say(seen > 20 && held == seen && near > 0.1 && after > 5 && lost == 0, $"{name}: out of sight afterwards in {lost} of {after}: the officer's hands are on him in {held} of {seen} pictures, his skin {near:0.00} m from the lens at the nearest; he is {w.driver.state}");
             }
+        if (Do("looks"))
+        {
+            // Each way of showing them and of not showing them, from the front and the side.
+            foreach (var way in new[] { "handsHigh", "handsUp", "handsFront", "handsHead", "handsOne", "sunk", "noArms", "noShrug", "noWave", "noPoint" })
+            {
+                var seed = 1;
+                var no = way.StartsWith("no");
+                var at = -1.0;
+                World Fresh(int n) => WorldRules.CreateWorld(book.Level("route9"), book.Incident("traffic-stop"), new WorldOpts { seed = n, driverMode = "comply", twists = "none", handsOn = true, time = "day" });
+                if (!no) while (HandsUp.Named(Fresh(seed), "driver", false, way == "sunk") != (way == "sunk" ? "handsSunk" : way)) seed++;
+                var t = new Desk3(book, content, "traffic-stop", "route9", null, Fresh(seed));
+                t.play.TestInput = i => (i.yaw, i.pitch) = (0, -0.1);
+                t.before = () =>
+                {
+                    Put(t.w, no ? "standing" : "hands_up", 1.9);
+                    if (way == "sunk") t.w.driver.t = 20;
+                    if (!no || t.w.t < 1 || at >= 0) return;
+                    (t.w.handsNo ??= new Table<double?>())["driver"] = t.w.t;
+                    if (HandsUp.Nay(t.w, "driver") == way) at = t.w.t; else t.w.handsNo["driver"] = null;
+                };
+                for (var n = 0; n < 60 * 6; n++) { t.Frame(); if (no ? at >= 0 && t.w.t > at + 1 : t.w.t > 3) break; }
+                Console.WriteLine($"{way}: at {t.w.t - at:0.00} {string.Join(" ", t.w.driver.blend.Skip(5).Take(7).Select(x => x.ToString("0.00")))}");
+                t.Shot($"{way}-eye");
+                t.Beside($"{way}-front", t.views.driver.Bones, 0.35);
+                t.Beside($"{way}-side", t.views.driver.Bones, 1.4);
+                t.Beside($"{way}-back", t.views.driver.Bones, 2.8);
+                t.play.Stop();
+            }
+        }
+        if (Do("choose"))
+        {
+            // A hundred drivers and a hundred of each kind of bystander are told to show their hands.
+            var call = book.Incident("gas-station-armed");
+            var ways = new Dictionary<string, int>();
+            void Count(Dictionary<string, int> d, string k) => d[k] = d.TryGetValue(k, out var c) ? c + 1 : 1;
+            int first = 0, later = 0, same = 0, asked = 0;
+            for (var seed = 1; seed <= 60; seed++)
+            {
+                var w = WorldRules.CreateWorld(book.Level("route9"), book.Incident("traffic-stop"), new WorldOpts { seed = seed, driverMode = "fight", twists = "none", handsOn = true, time = "day" });
+                while (w.t < 0.5) { Put(w, "standing", 2.5); w.driver.compliance = 5; WorldRules.Step(w, WorldRules.EmptyInput(w)); }
+                asked++;
+                World twin = null;
+                for (var k = 0; k < 6 && w.driver.state == "standing"; k++)
+                {
+                    w.driver.intent = "comply";
+                    Commands.IssueCommand(w, "hands");
+                    if (k == 0) twin = SnapshotRules.Restore(book.Level("route9"), book.Incident("traffic-stop"), SnapshotRules.Snapshot(w));
+                    if (k == 0 && HandsUp.No(w, "driver") != null) first++;
+                    for (var n = 0; n < 40; n++) { WorldRules.Step(w, WorldRules.EmptyInput(w)); if (k == 0) WorldRules.Step(twin, WorldRules.EmptyInput(twin)); }
+                    if (k == 0 && twin.driver.blend.SequenceEqual(w.driver.blend)) same++;
+                }
+                if (w.driver.state == "hands_up") { later++; Count(ways, HandsUp.Named(w, "driver", true, false)); }
+            }
+            Say(first >= 30 && later >= 50 && ways.Count >= 4 && same == asked, $"suspects: {first} of {asked} refuse the first time and show it, {later} have their hands up in the end ({string.Join(", ", ways.Select(x => $"{x.Value} {x.Key}"))}); {same} the same from a copy");
+            foreach (var kind in new[] { "calm", "film", "refuse" })
+            {
+                int no = 0, up = 0, gun = 0, all = 0;
+                var how = new Dictionary<string, int>();
+                for (var seed = 1; seed <= 30; seed++)
+                    foreach (var aim in new[] { false, true })
+                    {
+                        var w = WorldRules.CreateWorld(book.Level(call.level), call, new WorldOpts { seed = seed, driverMode = "comply", twists = "none", handsOn = true, time = "day" });
+                        var c = w.civilians[0];
+                        (c.behavior, c.scared, c.state) = (kind, false, "idle");
+                        if (aim) { w.officer.weapon = 1; w.officer.aimBlend = 1; w.officer.yaw = Math.Atan2(w.officer.pos.x - c.pos.x, w.officer.pos.z - c.pos.z); w.officer.pos = new Vec3 { x = c.pos.x + Math.Sin(w.officer.yaw) * 3, y = c.pos.y, z = c.pos.z + Math.Cos(w.officer.yaw) * 3 }; }
+                        CiviliansAi.CivilianOrder(w, c, "hands");
+                        if (aim) { if (c.state == "handsUp") gun++; continue; }
+                        all++;
+                        if (HandsUp.No(w, c.id) != null) no++;
+                        for (var k = 0; k < 3; k++) CiviliansAi.CivilianOrder(w, c, "hands");
+                        if (c.state == "handsUp") { up++; Count(how, HandsUp.Named(w, c.id, false, false)); }
+                    }
+                Say(up == all && gun == all && (kind == "calm" ? no == 0 : no == all) && how.Count >= 4, $"bystanders who are \"{kind}\": {no} of {all} refuse at first, {up} give in, {gun} put them up at once with a gun on them ({string.Join(", ", how.Select(x => $"{x.Value} {x.Key}"))})");
+            }
+        }
         if (Do("off"))
         {
             // Somebody in the street in handcuffs, and the key held: the same hands, the bracelets open one by one, his back turned.

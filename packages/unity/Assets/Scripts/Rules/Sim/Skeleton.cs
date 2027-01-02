@@ -331,6 +331,35 @@ namespace PaidLeave.Sim
                     ["elR"] = -1.6,
                 }
             ),
+            // The other ways of showing them (HandsUp.cs): straight up, palms out in front, on the head, one of the two, and sinking again.
+            ["handsHigh"] = Pose(
+                new Table<double?> { ["spineX"] = -0.06, ["headX"] = -0.08, ["shLx"] = -2.75, ["shLz"] = 0.3, ["elL"] = -0.35, ["shRx"] = -2.75, ["shRz"] = -0.3, ["elR"] = -0.35 }
+            ),
+            ["handsFront"] = Pose(
+                new Table<double?> { ["spineX"] = -0.1, ["headX"] = 0.06, ["shLx"] = -0.85, ["shLz"] = 0.28, ["elL"] = -1.55, ["shRx"] = -0.85, ["shRz"] = -0.28, ["elR"] = -1.55 }
+            ),
+            ["handsHead"] = Pose(
+                new Table<double?> { ["headX"] = 0.1, ["shLx"] = -1.7, ["shLz"] = 0.95, ["elL"] = -2.3, ["shRx"] = -1.7, ["shRz"] = -0.95, ["elR"] = -2.3 }
+            ),
+            ["handsOne"] = Pose(
+                new Table<double?> { ["spineY"] = 0.12, ["shLx"] = -1, ["shLz"] = 1.2, ["elL"] = -1.6, ["shRx"] = 0.3, ["shRz"] = -0.1, ["elR"] = -0.75 }
+            ),
+            ["handsSunk"] = Pose(
+                new Table<double?> { ["shLx"] = -0.45, ["shLz"] = 0.45, ["elL"] = -1.5, ["shRx"] = -0.45, ["shRz"] = -0.45, ["elR"] = -1.5 }
+            ),
+            // And of not showing them.
+            ["noArms"] = Pose(
+                new Table<double?> { ["spineX"] = -0.06, ["headX"] = -0.06, ["shLx"] = -0.85, ["shLz"] = -0.95, ["elL"] = -0.55, ["shRx"] = -1, ["shRz"] = 0.95, ["elR"] = -0.55 }
+            ),
+            ["noShrug"] = Pose(
+                new Table<double?> { ["headX"] = -0.12, ["shLx"] = -0.3, ["shLz"] = 0.55, ["elL"] = -1.45, ["shRx"] = -0.3, ["shRz"] = -0.55, ["elR"] = -1.45 }
+            ),
+            ["noWave"] = Pose(
+                new Table<double?> { ["spineY"] = -0.2, ["shLx"] = 0.05, ["shLz"] = 0.1, ["elL"] = -0.15, ["shRx"] = -1.2, ["shRz"] = -0.5, ["elR"] = -1 }
+            ),
+            ["noPoint"] = Pose(
+                new Table<double?> { ["spineX"] = 0.12, ["shLx"] = 0.3, ["shLz"] = 0.85, ["elL"] = -1.75, ["shRx"] = -1.4, ["shRz"] = 0, ["elR"] = -0.15 }
+            ),
             // An officer has hold of him by the arms and wants him on the ground: wide on his feet, low, and shoving back.
             ["grappled"] = Pose(
                 new Table<double?> {

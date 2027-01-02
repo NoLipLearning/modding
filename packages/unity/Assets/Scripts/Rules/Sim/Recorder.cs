@@ -206,6 +206,7 @@ namespace PaidLeave.Sim
                     o1.personality = d.personality.id;
                 }
                 o1.Assign(d.hp > 0 ? StageFrame(d.stage, t) : StageFrame(d.stage, double.PositiveInfinity));
+                if (d.state == "standing" && w.handsNo != null) o1.folded = HandsUp.Folded(w, HandsUp.IdOf(w, d)) ?? o1.folded;
             });
         }
 
@@ -519,9 +520,7 @@ namespace PaidLeave.Sim
                             var pose = ((((RisingRules.RisingName(
                                 world,
                                 $"walker:{Js.Str(i)}"
-                            ) ?? StreetStop.StopPose(w, world)) ?? Crowd.CrowdPose(
-                                w
-                            )) ?? Residents.PostPose(world.level, w)) ?? RoadworkRules.WorkPose(
+                            ) ?? StreetStop.StopPose(w, world)) ?? Crowd.CrowdPose(w, world)) ?? Residents.PostPose(world.level, w)) ?? RoadworkRules.WorkPose(
                                 w
                             )) ?? BrainLife.LifePose(w);
                             return Js.Make(new FrameWalkers {
@@ -554,6 +553,7 @@ namespace PaidLeave.Sim
                     {
                         o3.Assign(Bodies.BodyFrame(world, c.id));
                         o3.Assign(StageFrame(c.stage, world.t));
+                        if ((c.state == "idle" || c.state == "argue") && world.handsNo != null) o3.folded = HandsUp.Folded(world, c.id) ?? o3.folded;
                         Protest.Frame(world, c, o3);
                     })
                 );

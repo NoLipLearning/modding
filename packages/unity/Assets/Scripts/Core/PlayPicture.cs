@@ -122,6 +122,25 @@ namespace PaidLeave.Core
             if (Input.TakeHorn() && car != null) Sfx?.CarHorn();
         }
 
+        /// Whom the officer had hold of last, in which call, and until when his eyes follow him.
+        World clinchIn;
+        int clinchOf;
+        double clinchTo = -1;
+        (double yaw, double pitch)? ScuffleLook(World w, double dt)
+        {
+            if (w != clinchIn) (clinchIn, clinchTo) = (w, -1);
+            var g = w.scuffle;
+            if (g != null && g.oi == Me && (g.kind == "tackle" || g.kind == "slip")) (clinchOf, clinchTo) = ((int)g.si, w.t + 0.5);
+            if (w.t >= clinchTo || Me >= w.officers.Count) return null;
+            var (o, him) = (w.officers[Me], clinchOf == 0 ? w.driver : Suspects.SuspectAt(w, clinchOf));
+            if (!o.alive || him == null) return null;
+            double dx = him.pos.x - o.pos.x, dz = him.pos.z - o.pos.z, far = V8.Hypot(dx, dz);
+            if (far < 0.05) return null;
+            var down = him.ragdoll != null || him.state == "prone" || him.state == "struggling";
+            var ease = Math.Min(1, dt * 9);
+            var pitch = down ? -Math.Atan2(1.15, Math.Max(0.6, far)) : -0.3;
+            return (o.yaw + SharedMath.WrapAngle(Math.Atan2(-dx, -dz) - o.yaw) * ease, o.pitch + (pitch - o.pitch) * ease * 0.6);
+        }
         /// How the last picture was treated.
         R.PostParams lastPost;
         void Picture(World w, TypesFrame f, double t, double dt, bool held)
@@ -156,6 +175,8 @@ namespace PaidLeave.Core
                 var ease = Math.Min(1, dt * 3.2) * z.k;
                 Input.Face(o.yaw + SharedMath.WrapAngle(z.yaw - o.yaw) * ease, o.pitch + (z.pitch - o.pitch) * ease);
             }
+            // Hold of somebody for a takedown: the officer keeps his eyes on him, round every turn, and down to where he lands or off to where he runs.
+            if (zoom == null && !Input.Paused && ScuffleLook(w, dt) is { } at) Input.Face(at.yaw, at.pitch);
             // The sprint kick widens the view a touch (plan 16 Track M); the setting is the base.
             var wide = d.settings.Fov + (R.SwarmCam.ZoomFov - d.settings.Fov) * (zoom?.k ?? 0);
             var fov = Js.Round((wide + r.fovKick) * 10) / 10;

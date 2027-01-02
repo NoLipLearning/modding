@@ -129,7 +129,8 @@ namespace PaidLeave.Sim
             if (s.phase == "booked") return s.goIn != null ? "cuffedStand" : null;
             if (s.phase != "held") return null;
             if (world != null && Cuffing(world, w)) return "cuffedStand";
-            return s.mood == "hands" ? "handsUp" : s.mood == "phone" ? "holdPhone" : null;
+            if (s.mood == "hands") return HandsUp.StreetPose(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
+            return s.mood == "phone" ? "holdPhone" : HandsUp.StreetNo(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
         }
 
         /// <summary>Whoever the acting officer is facing and could do something about now, or -1.</summary>
