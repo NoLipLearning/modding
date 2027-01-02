@@ -24,6 +24,13 @@ namespace PaidLeave.Three
         /// This and everything under it neither moves nor changes until `changed` goes up; it is then not even looked at.
         public bool still;
         public int changed;
+        /// Somebody of a crowd: never Unity's to keep, and while `held` they and all they wear are as in the last picture, only moved as one
+        /// with this. Nothing under it is looked at then.
+        public bool alive, held;
+        /// Behind the lens, and so far off that not even their shadow is in the picture: left out of it.
+        public bool away;
+        /// How roughly they are drawn (0 to 2): what is tiny throws no shadow then, or is left out.
+        public int rough;
         /// What Core/SceneList.cs knows about it from the picture before.
         internal object drawer;
 

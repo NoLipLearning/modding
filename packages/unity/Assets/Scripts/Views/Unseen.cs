@@ -32,6 +32,13 @@ namespace PaidLeave.Views
             return dx * to.x + dy * to.y + dz * to.z < -BEHIND || Math.Sqrt(dx * dx + dy * dy + dz * dz) > FAR;
         }
 
+        /// Behind the lens altogether, not only too far off to tell.
+        public static bool Behind(Object3D root)
+        {
+            var p = root.position;
+            return (p.x - eye.x) * to.x + (p.y - eye.y) * to.y + (p.z - eye.z) * to.z < -BEHIND;
+        }
+
         /// A new picture begins, most likely taken from here.
         public static void Lens(Object3D camera)
         {

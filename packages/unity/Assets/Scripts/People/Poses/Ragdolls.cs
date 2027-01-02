@@ -159,7 +159,7 @@ namespace PaidLeave.People
         readonly Func<CoopRoom> room;
 
         List<Knock> things = new List<Knock>();
-        string level;
+        Level level;
         World call;
         /// The last tick that went to Unity, and the one before: a picture is somewhere in between.
         double at = -1;
@@ -219,7 +219,11 @@ namespace PaidLeave.People
                 if (open.Count == 0)
                     later.Enqueue(() =>
                     {
-                        foreach (var s in opened) s.batch.Flush(s.group, true, double.PositiveInfinity);
+                        foreach (var s in opened)
+                        {
+                            s.batch.Flush(s.group, true, double.PositiveInfinity);
+                            Town.AtRest.Touch(s.group);
+                        }
                         open.Clear();
                         opened.Clear();
                     });
@@ -250,11 +254,15 @@ namespace PaidLeave.People
         {
             c.broken = broken;
             c.group.visible = !broken;
+            // The town it is part of is no longer looked through once it stands (`AtRest`): say so, and hang what moves outside of that.
+            Town.AtRest.Touch(c.group);
+            var town = c.group.parent;
+            while (town != null && town.still && town.parent != null) town = town.parent;
             foreach (var x in things)
                 if (x.still == c)
                 {
                     x.group.visible = broken;
-                    if (broken && x.group.parent == null) c.group.parent?.Add(x.group);
+                    if (broken && x.group.parent == null) town?.Add(x.group);
                 }
         }
 
@@ -301,13 +309,29 @@ namespace PaidLeave.People
             public override void Flush(Object3D root, bool cast, double least = 20_000) => own.Flush(root, cast, least);
         }
 
-        readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still, bool street)> pending =
+        /// All that was held here for a place that still stands, in the order it was built, and how many of them came since the last call began.
+        readonly List<(Group group, double[] about, bool stays, Matrix4 rest, Still still, bool street)> held =
             new List<(Group, double[], bool, Matrix4, Still, bool)>();
+        int fresh;
+
+        /// What belongs to a place that was taken down is forgotten: the street behind the menus left its tables standing in every first call, solid
+        /// and not to be seen. And a town that stays for the next call keeps its chairs.
+        void Forget()
+        {
+            fresh = 0;
+            held.RemoveAll(h =>
+            {
+                Object3D top = h.still.group;
+                while (top.parent != null) top = top.parent;
+                return !(top is Scene);
+            });
+        }
 
         void Hold(Group group, Vector3 mid, Vector3 size, double ry, double kg, bool stays, Still c, bool street = false)
         {
             var rest = new Matrix4().MakeRotationY(ry).SetPosition(mid);
-            pending.Add((group, new[] { mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg }, stays, rest.Invert(), c, street));
+            fresh++;
+            held.Add((group, new[] { mid.x, mid.y, mid.z, size.x / 2, size.y / 2, size.z / 2, ry, kg }, stays, rest.Invert(), c, street));
             // Out of the scene altogether: hundreds that are only hidden are still gone through in every picture.
             group.RemoveFromParent();
         }
@@ -387,9 +411,9 @@ namespace PaidLeave.People
             {
                 shots = w.events.FindAll(e => e.t <= at + 1e-6).Count;
                 // Should the room have been built again for it, the same things lie in it.
-                for (var i = 0; i < pending.Count && i < things.Count; i++)
-                    (things[i].group, things[i].rest, things[i].still) = (pending[i].group, pending[i].rest, pending[i].still);
-                pending.Clear();
+                if (fresh > 0) Forget();
+                for (var i = 0; i < held.Count && i < things.Count; i++)
+                    (things[i].group, things[i].rest, things[i].still) = (held[i].group, held[i].rest, held[i].still);
                 Stir();
                 laid = -1;
                 return;
@@ -405,28 +429,33 @@ namespace PaidLeave.People
             heard = 0;
             given.Clear();
             shapes.Clear();
-            if (w.level.id == level && pending.Count == 0)
+            // (By the level itself, not its name: the same town has other cars parked in it for each call.)
+            if (w.level == level && fresh == 0)
             {
                 h.Again();
                 foreach (var x in things) x.off = false;
                 Settle();
                 return;
             }
-            level = w.level.id;
+            level = w.level;
             var boxes = new List<float>();
             walls = new List<ClipSolid>();
             var geometry = SharedInterior.LevelGeometry(w.level);
             // Chairs, sofas and benches as they are drawn: on the seat, not on a block as high as the back.
-            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c)))
+            foreach (var c in geometry.colliders.FindAll(c => !Mayhem.Light(w.level, c)).SelectMany(c => LimpCars.SoftSeat(w.level, geometry, c))
+                .Concat(Mayhem.Apart ? LimpCars.Panes(w.level) : new List<Box>()))
             {
                 walls.Add(Wall(c));
                 boxes.AddRange(new[] { (float)c.center.x, (float)c.center.y, (float)c.center.z, (float)c.half.x, (float)c.half.y, (float)c.half.z });
             }
             h.Room(boxes.ToArray(), 0);
+            // (Broken up by the last call, and not in this one's list: whole again.)
+            foreach (var x in things) if (x.still.broken) Show(x.still, false);
+            Forget();
             things = new List<Knock>();
-            for (var i = 0; i < pending.Count; i++)
+            for (var i = 0; i < held.Count; i++)
             {
-                var (group, about, stays, inverse, still, street) = pending[i];
+                var (group, about, stays, inverse, still, street) = held[i];
                 h.Thing(i, Floats(about), stays);
                 things.Add(new Knock
                 {
@@ -440,7 +469,6 @@ namespace PaidLeave.People
                     half = stays ? new Vector3().FromArray(about, 3) : null,
                 });
             }
-            pending.Clear();
             Settle();
         }
 
@@ -756,6 +784,7 @@ namespace PaidLeave.People
                 var end = b.end[k] + (r[k] - b.end[k]) * exact;
                 to[k] = (float)(b.from[k] + (end - b.from[k]) * lean);
             }
+            if (lean < 1) Mayhem.Round(w, to);
             host.Want(i, to, 1);
             // From the last tick on it is the rules' own, to the millimetre.
             b.lean = lean >= 1 ? 1 : 0;
@@ -894,6 +923,9 @@ namespace PaidLeave.People
         /// Unity goes by numbers: suspects have their own, everybody else gets one from here on.
         const int OTHERS = 100;
         readonly Dictionary<string, int> numbers = new Dictionary<string, int>();
+
+        /// For the checks: his number in Unity.
+        public int NumberOf(string who) => Number(who);
 
         int Number(string who)
         {
@@ -1036,12 +1068,16 @@ namespace PaidLeave.People
             for (var k = pots.Count - 1; k >= 0; k--)
             {
                 var x = things[pots[k]];
-                if (!x.off && !bodies_.Exists(b => b.b.thrown != null && V8.Hypot(b.b.@out[6] - x.home.x, b.b.@out[8] - x.home.z) < 1.5)) continue;
+                // (Near a hill Unity does not have him, and he would come to lie in it: it goes off the other way.)
+                var by = x.off ? null : f.walkers?.Find(p => p.body != null && V8.Hypot(p.body[6] - x.home.x, p.body[8] - x.home.z) < 1.1)?.body;
+                if (!x.off && by == null && !bodies_.Exists(b => b.b.thrown != null && V8.Hypot(b.b.@out[6] - x.home.x, b.b.@out[8] - x.home.z) < 1.5)) continue;
                 if (!x.off)
                 {
                     x.off = true;
                     about.Add(pots[k]);
-                    host.Kick(pots[k], 0, 0, 0);
+                    double dx = by == null ? 0 : x.home.x - by[6], dz = by == null ? 0 : x.home.z - by[8], far = Math.Max(0.01, V8.Hypot(dx, dz));
+                    if (by != null) host.Wake(x.home.x, x.home.z);
+                    host.Kick(pots[k], dx / far * 3, by == null ? 0 : 1, dz / far * 3);
                     (until, rest) = (Math.Max(until, at + SETTLE), at + SETTLE - 2);
                 }
                 pots.RemoveAt(k);

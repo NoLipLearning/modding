@@ -38,7 +38,7 @@ namespace PaidLeave
             public Vector3[] want, wantV;
             public GameObject all;
         }
-        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
+        sealed class Prop { public Rigidbody body; public Vector3 at; public Quaternion turn; public bool stays, over, free; public float ghost; public Vector3 clear; public Quaternion clearTurn; public readonly List<(Collider own, Collider other)> apart = new(); }
 
         /// Set before the first room: tables and chairs fly as far as they are knocked, instead of going back to their place.
         public bool wild;
@@ -180,8 +180,8 @@ namespace PaidLeave
                 if (!stays)
                     foreach (var c in room.GetComponents<BoxCollider>())
                         if (c.size.y < 4 && Overlap(own, x, c, Vector3.zero, Quaternion.identity)) Apart(x, own, c);
-                // Firm until the rules have it knocked away (`Kick`).
-                if (!stays) r.isKinematic = true;
+                // Firm until the rules have it knocked away (`Kick`): a table that rocked and slid was not where the rules had people lie on it.
+                r.isKinematic = true;
             }
             if (!r.isKinematic) r.Sleep();
             things.Add(x);
@@ -302,14 +302,52 @@ namespace PaidLeave
             var hopped = false;
             foreach (var x in things)
             {
-                if (!x.free || x.body.mass < 2 || !x.body.gameObject.activeSelf || Inside(x, m.want, Vector3.zero, out var way) <= 0) continue;
+                if (!x.free || x.body.mass < 2 || !x.body.gameObject.activeSelf || Inside(x, m.want, Vector3.zero, out var way) is var far && far <= 0) continue;
                 if (!hopped) m.shooed++;
                 hopped = true;
                 way = Out(x, m.want, way);
-                var hard = 1.6f + 0.3f * Mathf.Min(m.shooed, 5);
+                var hard = 2.2f + 0.8f * Mathf.Min(m.shooed, 3);
                 x.body.linearVelocity = new Vector3(way.x * hard, 1.2f + 0.5f * Mathf.Min(m.shooed, 4), way.z * hard);
+                // Jammed between him and a wall it cannot go anywhere, and he would lie in it from then on: it hops out over him in one go.
+                if (m.shooed < 3 || far < 0.12f) continue;
+                x.body.linearVelocity = Hop(x, m.want, way);
+                x.body.angularVelocity = Vector3.zero;
+                Ghost(x, 0.35f, m);
             }
             if (hopped) m.shoo = m.t + 0.5f;
+            else m.shooed = 0;
+        }
+
+        /// The hop that brushes through him least, and through no wall.
+        Vector3 Hop(Prop x, Vector3[] want, Vector3 way)
+        {
+            var best = new Vector3(way.x * 5, 2.8f, way.z * 5);
+            var least = float.PositiveInfinity;
+            var box = x.body.GetComponent<BoxCollider>();
+            foreach (var up in new[] { 1.5f, 2.8f })
+                for (var k = 0; k < 12; k++)
+                    foreach (var speed in new[] { 5f, 7f })
+                    {
+                        var v = Quaternion.Euler(0, k * 30, 0) * way * speed + Vector3.up * up;
+                        var cost = (1 - Vector3.Dot(v - Vector3.up * up, way) / speed) * 0.02f;
+                        for (var t = 0.05f; t < 0.56f; t += 0.05f)
+                        {
+                            var moved = v * t + Vector3.down * (4.9f * t * t);
+                            cost += Inside(x, want, moved, out _);
+                            foreach (var w in walls)
+                                if (Mathf.Abs(w.center.x - x.body.position.x) < w.size.x / 2 + 3 && Mathf.Abs(w.center.z - x.body.position.z) < w.size.z / 2 + 3
+                                    && Physics.ComputePenetration(box, x.body.position + moved + Vector3.up * 0.1f, x.body.rotation, w, Vector3.zero, Quaternion.identity, out _, out var deep)) cost += deep;
+                        }
+                        if (cost < least) (least, best) = (cost, v);
+                    }
+            return best;
+        }
+
+        /// For so long (s) he is not in its way (everybody else is). 0: all are again.
+        void Ghost(Prop x, float secs, Man only = null)
+        {
+            x.ghost = secs;
+            foreach (var m in bodies.Values) if (only == null || m == only) foreach (var b in m.bones) Meet(x.body, b.body, secs <= 0);
         }
 
         /// The way that is open to it: not into a wall, a car or something that stands there, and out from where he will lie. Best `way`, if it can.
@@ -421,7 +459,7 @@ namespace PaidLeave
                 if (!x.body.isKinematic) x.body.Sleep();
                 x.over = false;
                 x.free = false;
-                if (wild && x.body.mass > 2 && !x.stays) x.body.isKinematic = true;
+                if (wild && x.body.mass > 2) x.body.isKinematic = true;
             }
         }
 
@@ -847,7 +885,7 @@ namespace PaidLeave
                     c.body.MovePosition(Vector3.Lerp(c.body.position, c.to, 1f / (Steps - n)));
                     c.body.MoveRotation(Quaternion.Slerp(c.body.rotation, c.turn, 1f / (Steps - n)));
                 }
-                foreach (var x in things) if (x.stays && !x.free && x.body.gameObject.activeSelf) Spring(x);
+                foreach (var x in things) if (x.stays && !x.free && !x.body.isKinematic && x.body.gameObject.activeSelf) Spring(x);
                 // They come down as fast as people do (`Mayhem.GRAVITY`).
                 if (wild)
                     foreach (var x in things)
@@ -859,6 +897,7 @@ namespace PaidLeave
             if (wild)
             {
                 OutOfWalls();
+                foreach (var x in things) if (x.ghost > 0 && (x.ghost -= Tick * Steps) <= 0) Ghost(x, 0);
                 foreach (var m in bodies.Values) if (m.thrown && m.want != null && (m.led || m.t > 0.8f)) Shoo(m);
             }
             pictures++;

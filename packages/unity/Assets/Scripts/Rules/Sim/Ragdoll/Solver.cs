@@ -1039,7 +1039,7 @@ namespace PaidLeave.Sim
             var prev = rd.prev;
             var style = rd.style;
             var h = dt / RagdollBody.SUBSTEPS;
-            var boxes = BoxesNear(pos, colliders);
+            var boxes = Mayhem.Chairs(BoxesNear(pos, colliders));
             var stiff = t < rd.stiffUntil;
             var maxStep = style.maxSpeed * h;
             var drive = rd.drive != null && rd.drive.strength > 0 ? rd.drive : null;
@@ -1110,6 +1110,7 @@ namespace PaidLeave.Sim
                         || piled;
                     Collide(rd, boxes, bounds, budget, contact, ground);
                     if (boxes.Count != 0) FleshOut(rd, boxes, budget, contact);
+                    if (Mayhem.On && boxes.Count != 0 && it % 2 == 1) Mayhem.BonesOut(rd, boxes, budget, contact);
                     if (!stiff)
                         HandsUp(pos, i => Js.Truthy(Js.And32(contact[(int)i], 1)) ? GROUNDED_WEIGHT : 1, ground);
                 }
