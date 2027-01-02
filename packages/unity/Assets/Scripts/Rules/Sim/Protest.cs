@@ -1055,7 +1055,9 @@ namespace PaidLeave.Sim
                 foreach (var c in all)
                 {
                     if (!Up(c) || c.suit.act == "fly" || c.suit.act is "charge" or "press") continue;
-                    double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z), room = Room(c);
+                    double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = V8.Hypot(x, z);
+                    // (Between two officers who stand still, somebody on their way home breathes in and squeezes through: one stood there for two minutes.)
+                    var room = c.suit.hung > world.t && c.suit.act == "leave" ? 0.5 : Room(c);
                     if (d >= room || d < 1e-4) continue;
                     var k = (room - d) / d * 0.5;
                     (c.pos.x, c.pos.z) = (c.pos.x + x * k, c.pos.z + z * k);
