@@ -242,6 +242,8 @@ namespace PaidLeave.Three
     }
     public class PointLight : Light
     {
+        /// Nothing is lit more brightly than it would be 2 m away (Paint.shader), however near it is.
+        public bool soft;
         public PointLight(Color color = null, double intensity = 1, double distance = 0, double decay = 2) : base(color, intensity) { this.distance = distance; this.decay = decay; }
     }
     public class SpotLight : Light

@@ -57,6 +57,7 @@ sealed class Flickers
                 PaidLeave.Town.TimeOfDay.SetRenderTime(time);
                 var (scene, watch) = (new Scene(), new Flickers { On = true });
                 var guns = new PaidLeave.Views.FlashLights(scene);
+                scene.Traverse(o => { if (o is PointLight { soft: false }) want(false, "the light of a shot makes lamps of the hands that hold the gun"); });
                 var (next, n, top, far) = (0.5, 0, 0.0, 0.0);
                 for (var at = 0.0; at < 6; at += 1 / 60.0)
                 {
