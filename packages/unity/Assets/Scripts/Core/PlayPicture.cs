@@ -48,9 +48,14 @@ namespace PaidLeave.Core
             };
         }
 
+        /// This picture is the first of another place: its display has to be painted with it. (It is painted beside the game and comes a picture late, which
+        /// nobody sees but here: the goals and the key hints of the old place lay over the new one.)
+        public bool Cut;
+
         /// One picture, `dt` seconds after the last. True when the call (or the shift) is over and the review should show.
         public bool Frame(double dt)
         {
+            Cut = false;
             // On a co-op shift the ticks arrive from the server: catch up if a call started or ended.
             if (shift != null && net != null) Follow();
             if (world == null) return false;
@@ -79,7 +84,11 @@ namespace PaidLeave.Core
                 if (lastPost != null) d.renderer?.Render(d.views.Scene, d.views.Camera, lastPost, 0);
                 return shift.ended;
             }
-            if (arriving) Arrive(w);
+            if (arriving)
+            {
+                Arrive(w);
+                Cut = true;
+            }
             NewEvents(w);
             MoveSpeakers(w.t);
             // On a co-op call ticks come from the server, so blend by the time since the last one.

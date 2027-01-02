@@ -228,13 +228,16 @@ namespace PaidLeave.Core
             }
             using (Timed.Of("smoke, blood, water")) effects.Draw(eye);
             states.Turn();
-            // Only a film waits until its words are painted. A speed test must not, or it measures the painting, which a game never waits for.
-            using (Timed.Of("page")) page.Show(film != null);
+            // Only a film waits until its words are painted, and the first picture of another place. A speed test must not, or it measures the painting, which a game never waits for.
+            var wait = film != null || app.Play?.Cut == true;
+            // (Once: the play may be over, and the pictures of a menu would all wait.)
+            if (app.Play != null) app.Play.Cut = false;
+            using (Timed.Of("page")) page.Show(wait);
             if (!page.Open)
             {
                 using var timed = Timed.Of("display: to the graphics card");
                 under.Show();
-                hud.Show(film != null);
+                hud.Show(wait);
             }
             // The card has just gone: what counts begins here.
             if (speed != null && behindCard && !app.Waiting)
