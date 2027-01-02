@@ -40,7 +40,18 @@ namespace PaidLeave.Core
             double x = most.look.x - most.at.x, z = most.look.z - most.at.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
             (x, z) = (x / far, z / far);
             var y = SharedTerrain.HeightAt(w.level, most.at.x, most.at.z);
-            play.Outside = f => (new Vec3 { x = most.at.x + x * 8 + z * 3.5, y = y + 2.7, z = most.at.z + z * 8 - x * 3.5 }, new Vec3 { x = most.at.x, y = y + 0.9, z = most.at.z }, 52);
+            // In the open and with nothing in between: from the other side, nearer, or from wherever there is a clear view.
+            var at = new Vec3 { x = most.at.x, y = y + 0.9, z = most.at.z };
+            Vec3 from = null;
+            for (var k = 0; k < 48 && from == null; k++)
+            {
+                double back = 8 - k % 3 * 1.5, side = (k / 3 % 2 == 0 ? 3.5 : -3.5), turn = k / 6 * System.Math.PI / 4, s = System.Math.Sin(turn), c = System.Math.Cos(turn);
+                double ax = x * back + z * side, az = z * back - x * side;
+                var p = new Vec3 { x = at.x + ax * c + az * s, y = y + 2.7, z = at.z + az * c - ax * s };
+                if (SharedInterior.RoomAt(w.level, p.x, p.z) == null && !Gather.Tight(w.level, p) && !Raycast.WallBetween(w, at, p)) from = p;
+            }
+            from ??= new Vec3 { x = at.x + x * 8 + z * 3.5, y = y + 2.7, z = at.z + z * 8 - x * 3.5 };
+            play.Outside = f => (from, at, 52);
             var yaw = w.officer.yaw;
             play.TestInput = i =>
             {

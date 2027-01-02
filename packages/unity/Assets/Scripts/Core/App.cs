@@ -505,7 +505,9 @@ namespace PaidLeave.Core
             // "shift:bank-heist": that call in the middle of a shift, as it comes to a player, seen through the officer's own camera (CrowdFilm.cs).
             if (call.StartsWith("shift:") && Files.ShiftCalls.Exists(c => c.id == call.Substring(6)))
             {
-                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("early", true), ("only", call.Substring(6))));
+                Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("only", call.Substring(6)),
+                    // At an hour when that call comes: the bar fight never does by day.
+                    ("early", true), ("time", Files.ShiftCalls.Find(c => c.id == call.Substring(6)).when is { Count: > 0 } when ? when[0] : null)));
                 Desk.Mode = "play";
                 untidy = true;
                 Sounds.Scene("world");

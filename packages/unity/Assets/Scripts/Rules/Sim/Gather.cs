@@ -20,6 +20,12 @@ namespace PaidLeave.Sim
         public double? crowd;
     }
 
+    public sealed partial class Walker
+    {
+        /// <summary>Out with friends: which group of them (Gather.Strollers).</summary>
+        public double? band;
+    }
+
     /// <summary>
     /// Who comes to look at which call, and where they stand: in the open, at a distance, never on the road, in a doorway or on
     /// the officer's way to the suspect. The same call with the same seed has the same crowd on every computer.
@@ -101,12 +107,111 @@ namespace PaidLeave.Sim
                     var at = new Vec3 { x = a.x + (b.x - a.x) * along, y = 0, z = a.z + (b.z - a.z) * along };
                     if (!Nav.Walkable(world.level, at, at)) continue;
                     world.walkers.Add(new Walker {
-                        pos = at, yaw = V8.Atan2(b.x - a.x, b.z - a.z), walk = w.id, next = (i + 1) % w.points.Count,
+                        pos = at, yaw = V8.Atan2(b.x - a.x, b.z - a.z), walk = w.id, next = (i + 1) % w.points.Count, band = group,
                         speed = speed, phase = rng.Range(0, 6.28), brain = BrainTraits.MakeBrain(world.seed, $"stroller{n}"),
                     });
                 }
                 if (first < 0.01) n++;
             }
+        }
+
+        /// <summary>So many people within this distance of an officer (m) are enough; those further off than the other have gone out of their life.</summary>
+        const int ENOUGH = 14;
+        const double NEAR_BY = 60, FAR_OFF = 85;
+        /// <summary>A place on somebody's walk, and the corner they walk to from there.</summary>
+        sealed class Step { public Walk walk; public int next; public double x, z, dx, dz, along; }
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Level, List<Step>> steps = new System.Runtime.CompilerServices.ConditionalWeakTable<Level, List<Step>>();
+        static List<Step> StepsOf(Level level) => steps.GetValue(level, l =>
+        {
+            var all = new List<Step>();
+            foreach (var w in BrainLife.WalksOf(l))
+                for (var i = 0; i < w.points.Count; i++)
+                {
+                    XZ a = w.points[i], b = w.points[(i + 1) % w.points.Count];
+                    double far = V8.Hypot(b.x - a.x, b.z - a.z);
+                    for (var on = 3.0; on < far; on += 4) all.Add(new Step { walk = w, next = (i + 1) % w.points.Count, x = a.x + (b.x - a.x) * on / far, z = a.z + (b.z - a.z) * on / far, dx = (b.x - a.x) / far, dz = (b.z - a.z) / far, along = on });
+                }
+            return all;
+        });
+
+        /// <summary>
+        /// The town is big and the same few dozen are out in it: a group far from every officer, which nobody can see, goes on round a corner near one
+        /// of them, where nobody can see it either. Not at once: one group a second at most. The dice come from the seed and the time alone.
+        /// </summary>
+        public static void Follow(World world)
+        {
+            if (world.opts.patrol != true || world.tick % 30 != 0) return;
+            var eyes = new List<Vec3>();
+            foreach (var o in world.officers) if (o.away != true) eyes.Add(Player.EyeOf(o));
+            if (eyes.Count == 0) return;
+            var me = eyes[(int)(world.tick / 30 % eyes.Count)];
+            double To(Vec3 e, double x, double z) => Math.Sqrt((e.x - x) * (e.x - x) + (e.z - z) * (e.z - z));
+            var near = 0;
+            foreach (var w in world.walkers) if (w.down != true && w.post == null && To(me, w.pos.x, w.pos.z) < NEAR_BY) near++;
+            if (near >= ENOUGH) return;
+            // The group that is furthest off, with nobody in it who has something else on.
+            var bands = new SortedDictionary<double, (double far, List<Walker> who)>();
+            foreach (var w in world.walkers)
+            {
+                if (w.band is not { } band) continue;
+                if (!bands.TryGetValue(band, out var b)) b = (1e9, new List<Walker>());
+                foreach (var e in eyes) b.far = Math.Min(b.far, To(e, w.pos.x, w.pos.z));
+                if (!Strolls(w) || w.react != null || w.ride != null) b.far = -1;
+                b.who.Add(w);
+                bands[band] = b;
+            }
+            List<Walker> go = null;
+            var most = FAR_OFF;
+            foreach (var b in bands.Values) if (b.far > most && !b.who.Exists(w => Seen(world.level, eyes, w.pos.x, w.pos.z))) (most, go) = (b.far, b.who);
+            if (go == null) return;
+            var rng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, world.tick * 7919 + 0x2f6d), 0));
+            var all = StepsOf(world.level);
+            for (var k = 0; k < 24; k++)
+            {
+                var s = all[(int)Math.Floor(rng.Next() * all.Count)];
+                // Not in the next street already, and for the first few tries only those who come this way.
+                double d = To(me, s.x, s.z);
+                if (d < 26 || d > NEAR_BY || k < 14 && (me.x - s.x) * s.dx + (me.z - s.z) * s.dz < 0 || !Traffic.RunsNow(world, s.walk.when)) continue;
+                var fits = true;
+                for (var i = 0; fits && i < go.Count; i++)
+                {
+                    double x = s.x - s.dx * i * 0.95, z = s.z - s.dz * i * 0.95;
+                    var at = new XZ { x = x, z = z };
+                    fits = s.along - i * 0.95 > 0 && eyes.TrueForAll(e => To(e, x, z) >= 26) && Nav.Walkable(world.level, at, at) && !Seen(world.level, eyes, x, z)
+                        && !world.walkers.Exists(w => !go.Contains(w) && Math.Abs(w.pos.x - x) < 3 && Math.Abs(w.pos.z - z) < 3)
+                        && !world.cars.Exists(c => Math.Abs(c.pos.x - x) < 4 && Math.Abs(c.pos.z - z) < 4);
+                }
+                if (!fits) continue;
+                for (var i = 0; i < go.Count; i++)
+                {
+                    var w = go[i];
+                    w.pos = new Vec3 { x = s.x - s.dx * i * 0.95, y = 0, z = s.z - s.dz * i * 0.95 };
+                    (w.yaw, w.walk, w.next, w.life, w.waitT, w.pose) = (V8.Atan2(s.dx, s.dz), s.walk.id, s.next, null, null, null);
+                }
+                return;
+            }
+        }
+
+        /// <summary>One of them could see some of somebody who stands there, whichever way they look. Cars and trees hide nobody.</summary>
+        public static bool Seen(Level level, List<Vec3> eyes, double x, double z)
+        {
+            var solid = SharedInterior.LevelGeometry(level).colliders;
+            var y = SharedTerrain.HeightAt(level, x, z);
+            foreach (var e in eyes)
+            {
+                double ex = e.x - x, ez = e.z - z, l = Math.Max(0.1, Math.Sqrt(ex * ex + ez * ez));
+                // Both shoulders (with a step to spare), over the head and at the knee.
+                for (var k = 0; k < 4; k++)
+                {
+                    var side = k % 2 == 0 ? 0.9 : -0.9;
+                    var to = new Vec3 { x = x + ez / l * side, y = y + (k < 2 ? 1.7 : 0.5), z = z - ex / l * side };
+                    var d = SharedMath.Sub(to, e);
+                    var far = V8.Hypot(d.x, d.y, d.z);
+                    var way = SharedMath.Normalize(d);
+                    if (!ColliderGrid.AnyBoxNearRay(solid, e, way, far, i => Raycast.RayBoxDist(e, way, solid[(int)i].center, solid[(int)i].half) is var t && t >= 0 && t < far - 0.05)) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>A group stands this far from what there is to see (m), this tight, and at most so many of them together.</summary>

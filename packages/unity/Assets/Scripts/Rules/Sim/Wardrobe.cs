@@ -438,6 +438,22 @@ namespace PaidLeave.Sim
         /// <summary>Closer than this and two tops read as the same one across a street.</summary>
         public const double SAME = 95;
 
+        /// <summary>Colours for a crowd: each of them reads as its own across a street.</summary>
+        internal static readonly List<double> MANY = new List<double> {
+            0xe0592f, 0x2fa39a, 0xf2c230, 0x3f74c0, 0xe88ab0, 0x5a9a3a, 0x8a4ab0, 0xe8e2d2, 0x8a3a2a, 0x2d3138, 0x1f3f7a, 0xa8d8f0, 0xb8b4a8,
+            0x1f5a3a, 0xd02030, 0xb8d860, 0x8a7a52, 0xc8408a, 0x7f8f9a, 0xd89a6a, 0x5a2a5a, 0xc0a8e0, 0x0fa0d8, 0x9a6a1f,
+        };
+        /// <summary>A colour nobody in `worn` has, beginning with number `n`. Null: they have them all.</summary>
+        internal static double? Fresh(List<double> worn, double n)
+        {
+            for (var k = 0; k < MANY.Count; k++)
+            {
+                var c = MANY[(int)((n + k) % MANY.Count)];
+                if (worn.TrueForAll(w => Apart(c, w) >= SAME)) return c;
+            }
+            return null;
+        }
+
         /// <summary>Gives a rolled person another top if theirs is taken: the spare furthest from everybody else's.</summary>
         public static void OwnTop(ILook look, List<double> taken)
         {
