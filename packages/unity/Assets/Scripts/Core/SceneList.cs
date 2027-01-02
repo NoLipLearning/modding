@@ -584,7 +584,7 @@ namespace PaidLeave.Core
             {
                 if (p.intensity <= 0) return;
                 var e = p.matrixWorld.elements;
-                Push(2); Push(e[12], e[13], e[14]); Push(p.color.r, p.color.g, p.color.b); Push(p.intensity, p.distance);
+                Push(2); Push(e[12], e[13], e[14]); Push(p.color.r, p.color.g, p.color.b); Push(p.intensity, p.soft ? -p.distance : p.distance);
             }
             else if (o is SpotLight q)
             {

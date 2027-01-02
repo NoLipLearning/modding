@@ -1089,6 +1089,12 @@ static partial class Program
         if (alone == "flashes")
         {
             Flickers.Guns(Want);
+            foreach (var wrong in new[] { "look:bank-heist:close", "nowhere" })
+            {
+                var said = "";
+                try { app.Alone(wrong, 12); } catch (ArgumentException e) { said = e.Message; }
+                Want(said.Contains(wrong) && said.Contains("bank-heist,"), $"a scene that does not exist says so: {(said.Length > 60 ? said.Substring(0, 60) : said)}...");
+            }
             flickers.On = true;
             foreach (var (call, time, secs) in new[] { ("bank-heist", "day", 50.0), ("cartel-shootout", "night", 40.0), ("traffic-stop", "night", 25.0) })
             {

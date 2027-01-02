@@ -13,13 +13,14 @@ namespace PaidLeave.Views
     }
 
     /// The light of a muzzle flash, on what is within a few metres of the gun. (render/lights.ts reached 14 m, as bright by day.)
+    /// It is `soft`: the hands that hold the gun are no brighter than what is 2 m away, or they glow like lamps at night.
     public sealed class FlashLights
     {
         /// Shots that come quicker after each other than this (s) don't each flash again: the light stands still, dimmer, until they stop.
         const double REST = 0.5, STEADY = 0.4, REACH = 6;
         sealed class Glow
         {
-            public readonly PointLight light = new PointLight(new Color(0xffc070), 0, REACH, 2);
+            public readonly PointLight light = new PointLight(new Color(0xffc070), 0, REACH, 2) { soft = true };
             public double peak, since = 99, moved = 99;
             public bool steady;
         }

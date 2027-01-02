@@ -519,3 +519,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **Every fix that keeps people apart also takes falls away** (Jan 2): after three rounds of "nobody runs into anybody" the crowd was clean and no longer funny. `ALONE=runners` now also wants at least 40 falls in its four scenes. And a pose that is kept for a picture to save time may only be kept while the whole body doesn't turn: people getting up flickered upright every second picture.
 - **Keep heads and hands apart on the drawn bodies, not in the rules** (Jan 2): the drawing lags about a tenth of a second behind the rules and adds its own
   movement, so a medic who was clear in the rules was drawn with the nose in the patient's face. `People/Poses/HeadRoom.cs` does it last, with a limit on the speed, or he jerks.
+- **The C# game draws through `Show` in Core/StageUnity.cs, not through `Draw` in Stage.cs** (Jan 2): a light fix sent from `Draw` compiled, passed every
+  check and did nothing in the film. Whatever a picture begins or ends with goes in a method that both call (`LampsFrom`, `LampsTo`).
