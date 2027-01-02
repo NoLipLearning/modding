@@ -453,6 +453,16 @@ namespace PaidLeave.Items
             return k.Build("wear:" + name);
         }
 
+        /// `side`: 1 the left arm, -1 the right.
+        static Group ArmGuard(int side)
+        {
+            var g = new Group { name = "wear:riotArms" };
+            var plate = Guard("riotArms", 0.118 * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.02, -0.18, false, true);
+            plate.rotation.y = side * -1.1;
+            g.Add(plate);
+            return g;
+        }
+
         /// Clear, tall, and with a dent in it from the last people who hired it. It hangs on the left forearm and is held upright by whoever draws them (`Steady`).
         public static Group Shield()
         {
@@ -514,10 +524,11 @@ namespace PaidLeave.Items
             ["riotHelmet"] = new Worn { on = "head", make = _ => Helmet() },
             ["riotMask"] = new Worn { on = "head", make = Mask },
             ["riotArmor"] = new Worn { on = "spine", make = Armor },
+            // Turned out to the side: straight behind, the plate was hidden under the arm as soon as it was raised.
             ["riotArms"] = new Worn
             {
-                on = "foreL", make = _ => Guard("riotArms", 0.118 * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.02, -0.18, false, true),
-                more = new List<Worn> { new Worn { on = "foreR", make = _ => Guard("riotArms", 0.118 * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.02, -0.18, false, true) } },
+                on = "foreL", make = _ => ArmGuard(1),
+                more = new List<Worn> { new Worn { on = "foreR", make = _ => ArmGuard(-1) } },
             },
             ["riotLegs"] = new Worn
             {

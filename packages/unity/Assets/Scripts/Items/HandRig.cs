@@ -454,9 +454,9 @@ namespace PaidLeave.Items
                 hand.Add(watch);
             }
             // Stretched between the joints: the cuff, the forearm, the elbow and the upper arm.
-            double k = PaidLeave.Sculpting.Anatomy.OfficerArms, wrist = PaidLeave.Sculpting.Anatomy.OfficerWrists;
-            cuff = Sleeve.CuffMesh(0.058 * wrist, 0.056, !left);
-            fore = Sleeve.LimbMesh(0.054 * wrist, 0.08 * k, 0.16, 0.12);
+            double k = PaidLeave.Sculpting.Anatomy.OwnArms;
+            cuff = Sleeve.CuffMesh(0.058, 0.056, !left);
+            fore = Sleeve.LimbMesh(0.054, 0.08 * k, 0.16, 0.12);
             upper = Sleeve.LimbMesh(0.08 * k, 0.09 * k, 0.12, 0);
             elbow = Sleeve.ElbowMesh(0.08 * k);
             group.Add(cuff, fore, upper, elbow);

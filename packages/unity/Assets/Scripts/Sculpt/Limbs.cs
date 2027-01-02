@@ -11,6 +11,9 @@ namespace PaidLeave.Sculpting
         public static double OfficerArms = 1.18;
         /// At the wrist only half of that, so the glove still fits.
         public static double OfficerWrists => 1 + (OfficerArms - 1) / 2;
+        /// The player's own sleeves go further: so close to the lens, the same 18% is hardly seen. The cuffs stay
+        /// as they were: wider ones swallow the watch and run into each other on the pistol.
+        public static double OwnArms = 1.36;
 
         double Shoulder(double x, double y, double z, Variant v)
         {

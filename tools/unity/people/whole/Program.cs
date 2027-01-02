@@ -38,7 +38,7 @@ public static class Program
     public static int Main(string[] args)
     {
         // The old game's officers have thinner arms.
-        PaidLeave.Sculpting.Anatomy.OfficerArms = 1;
+        PaidLeave.Sculpting.Anatomy.OfficerArms = PaidLeave.Sculpting.Anatomy.OwnArms = 1;
         int bad = 0, all = 0;
         var who = "";
         void Say(string what, List<string> faults)

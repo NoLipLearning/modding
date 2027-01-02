@@ -47,6 +47,11 @@ static class Crowd
             for (var i = 0; i < 5; i++) Program.Officer(g, i, (i - 2.5) * 0.85, 0, yaw, new string[0], i == 3 ? "run" : "idle", i == 1 ? Reach : null);
             Program.Somebody(g, 2.15, 0, yaw, 4, new string[0]);
         });
+        // The riot arm guards from every side, arms down, held out and hitting.
+        shot("arms-riot", new[] { 0, 1.3, 5.0 }, new[] { 0, 0.85, 0.0 }, 30, 1900, 900, g =>
+        {
+            for (var i = 0; i < 6; i++) Program.Officer(g, i % 5, (i - 2.5) * 0.85, 0, new[] { 0, 0.4, 1.3, -1.3, Math.PI - 0.4, 0.3 }[i], RiotGear.ALL.Take(5).ToArray(), "idle", i == 1 || i == 3 ? Reach : null);
+        });
         void Own(string name, Action<PaidLeave.Views.ChestRig> play) => shot(name, new[] { 0, 1.5, 4.0 }, new[] { 0, 1.5, 0.0 }, 74, 1600, 900, g =>
         {
             Program.Somebody(g, 0.2, 1.6, 0, 4, new string[0]);

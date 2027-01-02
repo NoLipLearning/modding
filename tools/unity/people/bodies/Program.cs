@@ -424,7 +424,7 @@ public static class Program
     public static int Main(string[] a)
     {
         // The old game's officers have thinner arms.
-        PaidLeave.Sculpting.Anatomy.OfficerArms = 1;
+        PaidLeave.Sculpting.Anatomy.OfficerArms = PaidLeave.Sculpting.Anatomy.OwnArms = 1;
         var (page, side, only) = (File.ReadAllText(a[0]), File.ReadAllText(a[1]), a.Length > 2 ? a[2] : "");
         var tally = new Dictionary<string, Tally>();
         var bad = 0;

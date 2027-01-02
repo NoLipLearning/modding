@@ -100,11 +100,11 @@ namespace PaidLeave.Views
         /// The arms run to the officer's own elbows and shoulders, whatever the wrist does.
         Arm MakeArm()
         {
-            double k = PaidLeave.Sculpting.Anatomy.OfficerArms, wrist = PaidLeave.Sculpting.Anatomy.OfficerWrists;
+            double k = PaidLeave.Sculpting.Anatomy.OwnArms;
             var a = new Arm
             {
-                cuff = Sleeve.CuffMesh(0.041 * wrist, 0.042, true),
-                fore = Sleeve.LimbMesh(0.038 * wrist, 0.056 * k, 0.16, 0.12),
+                cuff = Sleeve.CuffMesh(0.041, 0.042, true),
+                fore = Sleeve.LimbMesh(0.038, 0.056 * k, 0.16, 0.12),
                 upper = Sleeve.LimbMesh(0.056 * k, 0.068 * k, 0.12, 0),
                 elbow = Sleeve.ElbowMesh(0.056 * k),
             };
