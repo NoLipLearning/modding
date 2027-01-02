@@ -310,11 +310,21 @@ static partial class Program
                 }
                 return rods;
             }
-            int pairs = 0, trips = 0, overAll = 0;
+            int pairs = 0, trips = 0, overAll = 0, overThem = 0, inWalls = 0, onTheSpot = 0;
+            static double In(PaidLeave.Sim.Vec3 c, PaidLeave.Sim.Vec3 half, double x, double y, double z) => Math.Min(half.x - Math.Abs(x - c.x), Math.Min(half.y - Math.Abs(y - c.y), half.z - Math.Abs(z - c.z)));
+            static bool Cross(double cx, double cz, double hx, double hz, double ax, double az, double bx, double bz)
+            {
+                for (var g = 0; g <= 12; g++) if (Math.Abs(ax + (bx - ax) * g / 12 - cx) < hx + 0.02 && Math.Abs(az + (bz - az) * g / 12 - cz) < hz + 0.02) return true;
+                return false;
+            }
+            var who = Environment.GetEnvironmentVariable("WHO") != null;
             foreach (var call in (Environment.GetEnvironmentVariable("CALL") ?? "look:bank-heist:close,look:park-streaker:close,look:case-influencer-hostage:close,crowd:60:side").Split(','))
             {
                 var runs = new Dictionary<string, (int last, int n)>();
                 var by = new SortedDictionary<string, int>();
+                int across = 0, walls = 0, still = 0;
+                var lain = new Dictionary<string, int>();
+                var past = new Dictionary<string, List<(double x, double z)>>();
                 int over = 0, longest = 0; double most = 0; var mostBy = "";
                 app.Alone(call, 12);
                 Turn(5.5);
@@ -323,7 +333,50 @@ static partial class Program
                     Turn(1 / rate);
                     app.Views.scene.UpdateMatrixWorld(true);
                     var w = app.Play.World;
+                    // Those who lie there, half a second after they fell: does a leg go through them, and are they in a wall or through a pane?
+                    var g0 = PaidLeave.Sim.SharedInterior.LevelGeometry(w.level);
+                    foreach (var c in w.civilians) lain[c.id] = c.state == "down" ? lain.GetValueOrDefault(c.id) + 1 : 0;
+                    var down = w.civilians.Select((c, i) => (c, h: app.Views.civilians[i])).Where(q => q.h.Bones.root.visible && lain[q.c.id] > 0).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
+                    foreach (var d in down)
+                    {
+                        var through = d.rods.Any(l => g0.glass.Any(p => l.a.y > p.center.y - p.half.y && l.b.y > p.center.y - p.half.y && Cross(p.center.x, p.center.z, p.half.x, p.half.z, l.a.x, l.a.z, l.b.x, l.b.z))
+                            || g0.colliders.Any(b => b.half.y > 0.2 && Math.Abs(b.center.x - l.a.x) < b.half.x + 2 && Math.Abs(b.center.z - l.a.z) < b.half.z + 2 && In(b.center, b.half, (l.a.x + l.b.x) / 2, (l.a.y + l.b.y) / 2, (l.a.z + l.b.z) / 2) > 0.03));
+                        if (!through) continue;
+                        walls++;
+                        if (who) Console.WriteLine($"     {call} {w.t:0.00} {d.c.id} lies in a wall or a window, {d.c.pos.x:0.00} {d.c.pos.z:0.00}");
+                    }
+                    foreach (var c in w.civilians)
+                    {
+                        if (c.mob == null) continue;
+                        if (c.id == Environment.GetEnvironmentVariable("WHO")) Console.WriteLine($"     . {w.t:0.00} {c.id} {c.state} {c.mob.act} {c.pos.x:0.00} {c.pos.z:0.00} yaw {c.yaw:0.0} bend {c.mob.bend:0.0} stuck {c.mob.stuck:0.00} stride {c.stride?.amt:0.00} lying {lain[c.id]}");
+                        if (!past.TryGetValue(c.id, out var way)) past[c.id] = way = new();
+                        if (c.mob.act != "flee" || c.state == "down" || c.stride == null) { way.Clear(); continue; }
+                        way.Add((c.pos.x, c.pos.z));
+                        // Legs going for half a second, and hardly anywhere.
+                        if (way.Count <= 15) continue;
+                        var was = way[^16];
+                        if (Math.Sqrt(Math.Pow(was.x - c.pos.x, 2) + Math.Pow(was.z - c.pos.z, 2)) > 0.25) continue;
+                        still++;
+                        if (who) Console.WriteLine($"     {call} {w.t:0.00} {c.id} runs on the spot, {c.pos.x:0.00} {c.pos.z:0.00}");
+                    }
                     var up = w.civilians.Select((c, i) => (c, h: app.Views.civilians[i])).Where(q => q.h.Bones.root.visible && q.c.state is not ("gone" or "down") && PaidLeave.Sim.RisingRules.RisingNow(w, q.c.id) == null && !(w.bodies?[q.c.id]?.rd != null)).Select(q => (q.c, rods: Rods(q.h.Bones))).ToList();
+                    foreach (var (c, rods) in up)
+                        foreach (var d in down)
+                        {
+                            if (lain[d.c.id] <= 15 || Math.Abs(c.pos.x - d.c.pos.x) > 2 || Math.Abs(c.pos.z - d.c.pos.z) > 2) continue;
+                            var inside = 0.0;
+                            foreach (var l in rods.Where(x => x.what == "leg"))
+                                foreach (var b in d.rods)
+                                    for (var g = 0; g <= 5; g++)
+                                        for (var n = 0; n <= 5; n++)
+                                        {
+                                            double u = g / 5.0, v = n / 5.0;
+                                            inside = Math.Max(inside, l.r + b.r - PaidLeave.Sim.V8.Hypot(l.a.x + (l.b.x - l.a.x) * u - b.a.x - (b.b.x - b.a.x) * v, l.a.y + (l.b.y - l.a.y) * u - b.a.y - (b.b.y - b.a.y) * v, l.a.z + (l.b.z - l.a.z) * u - b.a.z - (b.b.z - b.a.z) * v));
+                                        }
+                            if (inside < 0.05) continue;
+                            across++;
+                            if (who) Console.WriteLine($"     {call} {w.t:0.00} {c.id} {c.mob?.act ?? c.state} walks in {d.c.id}, {inside:0.00}");
+                        }
                     for (var i = 0; i < up.Count; i++)
                         for (var j = i + 1; j < up.Count; j++)
                         {
@@ -357,9 +410,14 @@ static partial class Program
                 if (Environment.GetEnvironmentVariable("WHO") != null) foreach (var c in app.Play.World.civilians) if (c.state is not ("idle" or "gone") || c.mob?.act == "duck") Console.WriteLine($"     at the end {c.id} {c.state} {c.mob?.act} wedged {c.mob?.wedged} {c.pos.x:0.00} {c.pos.z:0.00}");
                 trips += (int)app.Play.World.mobs.trips;
                 Console.WriteLine($"     {call}: {over} times in {runs.Count} pairs, the longest {longest} pictures, deepest {most:0.00} m ({mostBy}), trips {app.Play.World.mobs.trips}; " + string.Join(", ", by.Select(x => $"{x.Key} {x.Value}")));
+                Console.WriteLine($"     {call}: legs through the fallen {across}, fallen in a wall or window {walls}, running on the spot {still}");
                 overAll += over;
+                (overThem, inWalls, onTheSpot) = (overThem + across, inWalls + walls, onTheSpot + still);
             }
             Want(overAll < 40, $"those who run from a shot don't run into each other ({overAll} times of {pairs}, {trips} trips)");
+            Want(overThem < 20, $"nor walk through those who fell ({overThem} times)");
+            Want(inWalls == 0, $"nobody falls into a wall or through a window ({inWalls} times)");
+            Want(onTheSpot < 30, $"nobody runs on the spot ({onTheSpot} times)");
             return faults;
         }
         // ALONE=fallen: sixty people run from a shot, and some go down. Do the drawn legs of those who run go through those who lie there, and do
