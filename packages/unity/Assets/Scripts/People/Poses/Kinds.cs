@@ -81,6 +81,8 @@ namespace PaidLeave.People
         string Held { get; }
         /// What is in the hand has got there: its size is its own.
         bool Settled { get; }
+        /// Both hands are in handcuffs.
+        bool Cuffed { get; }
         /// A helmet or a bun: the head can't lie flat on the ground.
         bool HardHead { get; }
         /// The points that stick out furthest on the head and hat, in the neck's space, and the highest anything on it gets when they nod (`HeadShape`).

@@ -120,7 +120,7 @@ static partial class Program
             var effects = new EffectsLent(flecks, billows);
             effects.Install();
             // People fall as in Unity, and how deep they get into cars and each other is measured.
-            var real = new Real();
+            var real = new Measured(new LimpPhysics(new PaidLeave.Limp { wild = Mayhem.On }));
             var falls = effects.Lent.falls = new Ragdolls(() => play?.World, real, true);
             var sunk = new Sunk(real);
             var looked = 0;

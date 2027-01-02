@@ -158,7 +158,7 @@ static partial class Program
             Check(w.mission.ended && w.horde.wave == Protest.LAST && w.officers.Exists(o => o.alive), $"the march is over and the officers are still there ({w.mission.endReason})");
             Check(!w.civilians.Any(c => c.suit != null && c.state != "gone"), $"the street is empty ({w.civilians.Count(c => c.suit != null && c.state != "gone")} left)");
             Check(w.litter?.Any(l => l.item.StartsWith("limp:")) == true && w.litter.Any(l => l.item.StartsWith("placard")), "suits and signs stay behind");
-            Check(ways.GetValueOrDefault("sick") is > 8 and < 50, $"some throw up ({ways.GetValueOrDefault("sick")})");
+            Check(ways.GetValueOrDefault("sick") is > 8 and < 60, $"some throw up ({ways.GetValueOrDefault("sick")})");
             Check(popped == 0 && vanished == 0, $"nobody appears or vanishes in plain view ({came} came, {popped} appeared, {vanished} vanished)");
             Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);

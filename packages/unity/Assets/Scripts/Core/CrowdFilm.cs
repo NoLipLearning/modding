@@ -12,6 +12,10 @@ namespace PaidLeave.Core
         /// In the street before the bar, where the officers arrive.
         public static Json Plans(int n) => Json.Parse("[{\"id\":\"film\",\"n\":" + n + ",\"at\":{\"x\":-10.5,\"z\":-42},\"r\":9,\"mood\":\"protest\"}]");
 
+        /// Who would come to look at this call, with or without `--small-crowds`: so that a film before and one after have their camera in the same spot.
+        static System.Collections.Generic.List<MobPlan> Who(World w) =>
+            Gather.Plans(w.level, w.incident, w.opts, new XZ { x = w.officer.pos.x, z = w.officer.pos.z }, new XZ { x = w.driver.pos.x, z = w.driver.pos.z }) ?? new System.Collections.Generic.List<MobPlan>();
+
         /// From behind and above the officer, who stands still: the suspect and everybody round him.
         public static void Above(Play play)
         {
@@ -19,8 +23,46 @@ namespace PaidLeave.Core
             Vec3 a = new Vec3(o.pos), b = new Vec3(d.pos);
             double x = b.x - a.x, z = b.z - a.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
             (x, z) = (x / far, z / far);
-            play.Outside = f => (new Vec3 { x = a.x - x * 15, y = a.y + 11, z = a.z - z * 15 }, new Vec3 { x = (a.x + b.x) / 2, y = a.y + 0.5, z = (a.z + b.z) / 2 }, 62);
+            // Further back if some of them stand across the street behind the officer.
+            var back = Who(play.World).Exists(p => (p.at.x - a.x) * x + (p.at.z - a.z) * z < -6) ? 21 : 15;
+            play.Outside = f => (new Vec3 { x = a.x - x * back, y = a.y + back * 0.73, z = a.z - z * back }, new Vec3 { x = (a.x + b.x) / 2, y = a.y + 0.5, z = (a.z + b.z) / 2 }, 62);
             play.TestInput = i => (i.yaw, i.pitch) = (o.yaw, 0);
+        }
+
+        /// `look:bank-heist:close`: the biggest group of onlookers from the front, and at 6 s the officer fires into the air.
+        public static void Close(Play play)
+        {
+            var w = play.World;
+            MobPlan most = null;
+            foreach (var p in Who(w)) if (most == null || p.n > most.n) most = p;
+            if (most == null) { Above(play); return; }
+            double x = most.look.x - most.at.x, z = most.look.z - most.at.z, far = System.Math.Max(0.1, System.Math.Sqrt(x * x + z * z));
+            (x, z) = (x / far, z / far);
+            var y = SharedTerrain.HeightAt(w.level, most.at.x, most.at.z);
+            play.Outside = f => (new Vec3 { x = most.at.x + x * 8 + z * 3.5, y = y + 2.7, z = most.at.z + z * 8 - x * 3.5 }, new Vec3 { x = most.at.x, y = y + 0.9, z = most.at.z }, 52);
+            var yaw = w.officer.yaw;
+            play.TestInput = i =>
+            {
+                var t = play.World.t;
+                (i.yaw, i.pitch) = (yaw, t > 5.4 && t < 6.6 ? 0.9 : 0);
+                if (t > 4 && t < 4.1) i.weapon = 1;
+                i.aim = t > 5 && t < 7;
+                i.fire = t > 6 && t < 6.06;
+            };
+        }
+
+        /// `horde:above`: the third wave, from behind and above an officer whom nothing hurts, so that all of them are in the picture.
+        public static void Horde(Play play)
+        {
+            play.World.horde.wave = 2;
+            Vec3 at = null;
+            play.Outside = f =>
+            {
+                var o = play.World.officer.pos;
+                // After them, but slowly.
+                at = at == null ? new Vec3(o) : new Vec3 { x = at.x + (o.x - at.x) * 0.04, y = o.y, z = at.z + (o.z - at.z) * 0.04 };
+                return (new Vec3 { x = at.x + 10, y = at.y + 6, z = at.z - 4 }, new Vec3 { x = at.x, y = at.y + 0.6, z = at.z }, 58);
+            };
         }
 
         /// Along Main Street.

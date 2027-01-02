@@ -176,6 +176,7 @@ namespace PaidLeave.Sim
                 var shove = w.t - (g.shoveAt ?? -1000000000) >= Grab.GRAB.shoveCooldown ? " · U shove" : "";
                 return $"Tap F! Hold on to it {bar}{shove}";
             }
+            if (Scuffle.Mine(w)) return Suspects.AboutSuspectText(w, Scuffle.Hint(w));
             if (w.officer.seated == true) return VehicleRules.CarHint(w);
             if (w.officer.hose != null) return HoseHoldRules.HoseHint(w);
             if (w.officer.ext != null) return ExtinguisherRules.ExtinguisherHint(w);
@@ -248,6 +249,8 @@ namespace PaidLeave.Sim
                 if (pressed) VehicleRules.UseCar(world);
                 return;
             }
+            // His hands are full of somebody who fights the handcuffs.
+            if (Scuffle.Mine(world)) return;
             // A partner on the ground comes before anything else the key could do.
             if (OfficerDown.UpdateOfficerDown(world, input))
             {
@@ -335,6 +338,7 @@ namespace PaidLeave.Sim
                 // A suspect fighting on the ground takes longer to get the cuffs on.
                 var cuffS = world.driver.state == "struggling" ? 2.6 : world.driver.handsBehind ? 1.1 : 1.6;
                 o.cuffProg += Types.DT / cuffS;
+                if (Scuffle.Starts(world)) return;
                 if (o.cuffProg > 0.55 && DriverTwists.HasTwist(world, "pullAway"))
                 {
                     PullAway(world);

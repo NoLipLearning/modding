@@ -59,6 +59,8 @@ namespace PaidLeave.Core
         public bool Demo;
         /// A place is built beside the game, behind a card that moves (`Loads`). Otherwise the game stands still meanwhile, as a film wants it.
         public bool Aside;
+        /// How much of a crowd comes, always; null: as many as this computer has shown it can hold (CrowdRoom.cs).
+        public double? CrowdRoom;
         /// The player's own calls, and how that folder is opened for them; null: there is none.
         public string Calls;
         public Action OpenCalls;
@@ -127,6 +129,8 @@ namespace PaidLeave.Core
             var settings = Settings.Load();
             governor = new PerfGovernor(settings.Quality == "auto" || settings.Quality == "custom" ? "medium" : settings.Quality);
             deps = new PlayDeps { settings = settings };
+            crowdRoom = new CrowdRoom(parts.CrowdRoom);
+            Sim.Gather.Share = crowdRoom.Share;
             BodyShapes.Low = Graphics.Sculpt == "low";
 
             Files = new GameFiles(parts.Content, parts.Calls, parts.Demo);
@@ -240,6 +244,7 @@ namespace PaidLeave.Core
         public bool Frame(double dt, double now)
         {
             clock = now;
+            making.Restart();
             Views.camera.aspect = parts.Aspect();
             lan.Turn();
             Room.Begin(now / 1000);
@@ -283,7 +288,19 @@ namespace PaidLeave.Core
                 else if (behind) Behind(dt, now / 1000);
             }
             finally { using (Timed.Of("sound")) Sounds.End(); }
+            if (Sim.Gather.On) Crowd(dt);
             return Video.Page.End();
+        }
+
+        /// How much of a crowd comes to the next call or shift (CrowdRoom.cs).
+        readonly CrowdRoom crowdRoom;
+        readonly System.Diagnostics.Stopwatch making = new System.Diagnostics.Stopwatch();
+        void Crowd(double dt)
+        {
+            var came = !loading && Desk.Mode == "play" && Play.World != null ? Sim.Gather.Of(Play.World) : 0;
+            if (came > 0) crowdRoom.Frame(dt * 1000, making.Elapsed.TotalMilliseconds, came, deps.settings.Quality == "auto" && governor.Quality != "high");
+            else crowdRoom.Over();
+            Sim.Gather.Share = crowdRoom.Share;
         }
 
         // ---- Before a call or shift is there ----
@@ -452,7 +469,7 @@ namespace PaidLeave.Core
             Sounds.Wake();
             var asked = call;
             // The horde is not a call of its own, but something that happens in the bar.
-            var horde = call == "horde";
+            var horde = call.StartsWith("horde");
             var scene = call.StartsWith("chaos:") ? call.Substring(6) : null;
             var crash = call.StartsWith("crash:") ? call.Substring(6) : null;
             if (scene != null || crash != null) call = Staged.Call;
@@ -468,6 +485,9 @@ namespace PaidLeave.Core
             if (pepper) call = call.Substring(7);
             var above = call.StartsWith("look:");
             if (above) call = call.Substring(5);
+            // "look:bank-heist:close": the biggest group of them, from the front.
+            var close = above && call.EndsWith(":close");
+            if (close) call = call.Substring(0, call.Length - 6);
             if (call == "street")
             {
                 Desk.StartShift(Json.Object(("seed", seed), ("driverMode", "random"), ("twists", "random"), ("ragdoll", deps.settings.Ragdoll), ("time", "day")));
@@ -519,7 +539,7 @@ namespace PaidLeave.Core
             }
             if (above)
             {
-                CrowdFilm.Above(Play);
+                if (close) CrowdFilm.Close(Play); else CrowdFilm.Above(Play);
                 return;
             }
             if (crowd >= 0)
@@ -529,11 +549,14 @@ namespace PaidLeave.Core
             }
             if (horde)
             {
+                var high = call == "horde:above";
+                if (high) CrowdFilm.Horde(Play);
                 // Against a crowd, somebody who runs about and shoots.
                 var bot = Sim.Chaos.ChaosBot(seed);
                 Play.TestInput = i =>
                 {
                     var b = bot(Play.World, 0);
+                    if (high) Play.World.officer.hp = 100;
                     (i.yaw, i.pitch, i.move, i.sprint, i.aim, i.fire, i.reload, i.weapon) = (b.yaw, b.pitch, b.move, b.sprint, b.aim, b.fire, b.reload, b.weapon);
                 };
                 return;
@@ -606,6 +629,8 @@ namespace PaidLeave.Core
             if (q.Key == used) return;
             used = q.Key;
             BodyShapes.Low = q.Sculpt == "low";
+            // Fewer of a crowd move in one picture on a slow computer; what they do stays the same.
+            Glances.Most = q.Sculpt == "low" ? 6 : q.ShadowMap < 2048 ? 9 : 12;
             parts.Screen.SetQuality(q);
             Views.level.SetShadowMapSize(q.ShadowMap);
         }

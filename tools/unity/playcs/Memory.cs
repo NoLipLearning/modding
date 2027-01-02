@@ -24,6 +24,10 @@ sealed class Counted : ISceneHost
     public long bytes;
     readonly Dictionary<int, long> size = new();
     public int missing, let, resized;
+    /// What is drawn in a picture: how many pieces, and how many corners of them.
+    readonly Dictionary<int, long> edges = new();
+    public long all, triangles, drawn;
+    void Count(int shape) { all++; triangles += edges.TryGetValue(shape, out var n) ? n / 3 : 0; }
     readonly Dictionary<int, (int, int)> wide = new();
     public Counted() { list = new SceneList(this) { leads = true }; }
 
@@ -33,8 +37,9 @@ sealed class Counted : ISceneHost
     public void Shape(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
     {
         shapes.Add(id);
-        corners[id] = index?.Length ?? at.Length / 3;
         (load.sent, load.sentCorners) = (load.sent + 1, load.sentCorners + at.Length / 3);
+        edges[id] = index?.Length ?? at.Length / 3;
+        corners[id] = at.Length / 3;
         By($"shape {id} of {at.Length / 3}", 0, at.Length / 3);
         // What Unity keeps: place, upright, colour, picture place, and what is there of the rest.
         Is(id, at.Length / 3 * (12 + 12 + 16 + (uv != null ? 8 : 0) + (bone != null ? 32 : 0) + (rest != null ? 12 : 0)) + (index?.Length ?? at.Length / 3) * 4);
@@ -65,6 +70,8 @@ sealed class Counted : ISceneHost
         list.Collect(eye);
         if (told != null) Sum(scene);
         Read(list.numbers);
+        drawn++;
+        foreach (var (shape, paint) in standing.Values) { Has(shape, paint); Count(shape); }
         foreach (var (many, all) in pieces.Values) (load.stands, load.standCorners) = (load.stands + many, load.standCorners + all);
     }
     void Has(int shape, int paint)

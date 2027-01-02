@@ -87,6 +87,27 @@ namespace PaidLeave.Sim
             return @out;
         }
 
+        static readonly WeakMap<LevelGeometry, List<Box>> panes = new WeakMap<LevelGeometry, List<Box>>();
+
+        /// <summary>
+        /// The window panes, as thick as the sill they stand on. Shots and eyes go through them, so they are not among the
+        /// level's boxes, and people tipped over the sill and hung there with their heads through the glass (Jan 1).
+        /// </summary>
+        public static List<Box> Panes(Level level)
+        {
+            var g = SharedInterior.LevelGeometry(level);
+            var hit = panes.Get(g);
+            if (hit != null) return hit;
+            const double thick = SharedInterior.WALL_THICK / 2;
+            var @out = g.glass.ConvertAll(p => new Box {
+                center = p.center,
+                half = new Vec3 { x = Math.Max(thick, p.half.x), y = p.half.y, z = Math.Max(thick, p.half.z) },
+                tag = "window",
+            });
+            panes.Set(g, @out);
+            return @out;
+        }
+
         /// <summary>The boxes near enough to touch, sofas in their own shape.</summary>
         internal static List<Box> BoxesBy(World world, Ragdoll rd)
         {
@@ -102,6 +123,10 @@ namespace PaidLeave.Sim
                 if (b.tag != null && SHAPES.ContainsKey(b.tag)) near.AddRange(SoftSeat(world.level, now, b));
                 else near.Add(b);
             }
+            // (Without `Mayhem.Apart` as in the old game, to compare with.)
+            if (Mayhem.Apart)
+                foreach (var b in Panes(world.level))
+                    if (Math.Abs(b.center.x - x) < b.half.x + REACH && Math.Abs(b.center.z - z) < b.half.z + REACH) near.Add(b);
             return near;
         }
 
