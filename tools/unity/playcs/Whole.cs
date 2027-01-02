@@ -1277,9 +1277,14 @@ static partial class Program
             app.Alone("shift:hot-air", 12);
             var street = app.Play.World;
             Want(Sim.Protest.On(street) && app.Play.Shift?.call == street, "the radio sends you there in a shift");
+            var told = new List<string>();
+            void Strip() { foreach (var (who, text) in app.Play.Captions()) if (who == "DISPATCH" && !told.Contains(text)) told.Add(text); }
             Turn(1.5);
+            Strip();
+            Want(told.Count == 1 && told[0].Contains("that's them"), "dispatch says at once what this is, and nothing of another call: " + string.Join(" / ", told));
             Look("shift-gear");
-            Turn(14);
+            for (var i = 0; i < 28; i++) { Turn(0.5); Strip(); }
+            Want(told.Exists(x => x.Contains("fan")), "and about the fans before they are all around you");
             Look("shift-march");
             Want(street.civilians.Count(c => c.suit != null && c.state != "gone") > 8 && Hud().Length > 0, $"{street.civilians.Count(c => c.suit != null && c.state != "gone")} of them, and the same words on the screen: {Hud()}");
             Turn(300, () => app.Play.World != street);

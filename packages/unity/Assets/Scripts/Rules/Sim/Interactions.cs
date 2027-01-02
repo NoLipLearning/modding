@@ -78,6 +78,7 @@ namespace PaidLeave.Sim
             w.opts.patrol != true
             && !w.mission.ended
             && w.officer.alive
+            && !Protest.Marching(w)
             && !SceneRules.SceneHasCall(w)
             && !ClosingRules.HurtUnsaid(w)
             && (!Suspects.Unresolved(Suspects.MainSuspect(w))
@@ -401,6 +402,7 @@ namespace PaidLeave.Sim
         /// <summary>Why Code 4 can't be called yet, in plain words (plan W5: a call can always be ended).</summary>
         public static string ClearRefusal(World w)
         {
+            if (Protest.Marching(w)) return "Not yet: the street's still full of balloons";
             var d = Suspects.MainSuspect(w);
             if (Suspects.Unresolved(d))
             {

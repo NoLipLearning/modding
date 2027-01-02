@@ -187,6 +187,9 @@ namespace PaidLeave.Sim
         static readonly string[] HOME_LINES = { "I'm going home.", "I only came for the snacks.", "I've got work tomorrow.", "Nope. I'm done.", "My mom's parked on Fifth.", "I'm not getting that deposit back." };
 
         public static bool On(World world) => world.horde?.protest != null;
+        /// <summary>Nobody calls a street clear with forty balloons in it. (After a good while you may leave them to it: no call ever holds somebody for good.)</summary>
+        public static bool Marching(World world) => On(world) && world.t < LEAVE && !(world.horde.wave >= world.horde.protest.last && world.horde.protest.clearAt >= 0);
+        const double LEAVE = 240;
         /// <summary>A rioter who is hit is out of the round; somebody who falls over in a balloon gets up again.</summary>
         public static bool StaysDown(World world) => world.horde != null && world.horde.protest == null;
 
@@ -227,12 +230,13 @@ namespace PaidLeave.Sim
             o.yaw = Math.PI / 2;
             // (No flashlight in broad daylight: in a fog it makes a glowing middle, like a fire.)
             foreach (var x in world.officers) (x.pepper, x.weapon, x.fl) = (TANK, 0, false);
+            // (Said at once, whatever the radio was busy with: it is of no use when they are already upon you.)
             Radio(world, world.opts.inShift == true
                 ? "Dispatch: Unit 12, that's them. Get the riot gear on before they get to you."
-                : "Dispatch: Unit 12, the Paid Leave for All march is on Mill Road. They want what you've got. Riot gear's in the van.");
+                : "Dispatch: Unit 12, the Paid Leave for All march is on Mill Road. They want what you've got. Riot gear's in the van.", true);
         }
 
-        static void Radio(World world, string text) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text });
+        static void Radio(World world, string text, bool now = false) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text, urgent = now ? true : (bool?)null });
         static void Happens(World world, Civilian c, string phase) =>
             world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos), ry = c.yaw, big = c.suit.size > 1 ? "two" : null });
 
