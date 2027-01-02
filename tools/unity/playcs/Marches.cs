@@ -78,7 +78,7 @@ static partial class Program
             s.patrol.opts.handsOn = true;
             Shift copy = null;
             double began = -1, dressed = -1, there = -1, over = -1, far = 0, hp = 0;
-            var (bare, same) = (0.0, true);
+            var (bare, same, early) = (0.0, true, 0.0);
             void Step(Shift x)
             {
                 var c = ShiftRules.PendingCall(x);
@@ -110,6 +110,7 @@ static partial class Program
                     if (was != null) for (var i = 0; i < was.Count; i++) far = Math.Max(far, SharedMath.Dist2d(was[i], w.officers[i].pos));
                     if (dressed < 0 && w.officers.TrueForAll(o => o.gear?.Count == Protest.GEAR.Length)) dressed = s.t;
                     var here = w.civilians.Count(x => x.suit != null && x.state != "gone" && !x.suit.coming);
+                    if (Interactions.CanClear(w) && (here > 0 || w.horde.wave < w.horde.protest.last)) early += Types.DT;
                     if (there < 0 && here >= 5) there = s.t;
                     if (there >= 0 && w.horde.wave < w.horde.protest.last && here == 0) bare += Types.DT;
                     if (copy == null && s.t > began + 40) copy = ShiftSnapshotRules.RestoreShift(book.Level("neighborhood"), new List<IIncident> { march }, ShiftSnapshotRules.ShiftSnapshot(s));
@@ -127,6 +128,7 @@ static partial class Program
             Check(over > 0 && call.state == "done" && over - began is > 60 and < 330, "it comes to an end by itself, in one to five minutes");
             Check(far < 1.2, $"nobody is pulled there from down the road ({far:0.0} m in one step at most)");
             Check(bare < 4, $"the street is never empty in the middle of it ({bare:0.0} s)");
+            Check(early == 0, $"nobody is asked to call the street clear while they are on it ({early:0.0} s)");
             Check(there - began < 25, "the crowd is there soon");
             Check(same && copy != null, "a friend's copy of the shift shows the same march");
             Check(s.patrol.officers.TrueForAll(o => o.pepper <= 5 && o.weapon == 0 && o.gear == null && o.alive), "afterwards they are as they were");

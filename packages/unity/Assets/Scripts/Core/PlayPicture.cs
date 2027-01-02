@@ -256,7 +256,8 @@ namespace PaidLeave.Core
                 if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
-                    me.Root.rotation.y = own.yaw + Math.PI;
+                    // (All of it: a fall leaves the whole body tilted.)
+                    me.Root.rotation.Set(0, own.yaw + Math.PI, 0);
                     using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
                     DoorKickView.Pose(w, Me, me, own);
                 }

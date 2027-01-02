@@ -425,6 +425,14 @@ namespace PaidLeave.Core
                 d.sound?.Speech.Stop();
                 return;
             }
+            // They are here already: what dispatch still had to say (another call, "can you take it?") is no use any more, and stood there for half a minute.
+            if (Protest.On(w))
+            {
+                captions.Clear();
+                radioSeen = shift.radio.Count;
+                d.sound?.Speech.SkipRadio();
+                return;
+            }
             var since = shift.calls.LastOrDefault(c => c.state == "onScene")?.offeredAt ?? shift.t;
             bool Its(string text) => shift.radio.Exists(l => l.t >= since && l.text == text && l.who != "notice");
             var cut = captions.Exists(c => c.Who == "DISPATCH" && c.Until > (world?.t ?? 0)) && !captions.Exists(c => c.Who == "DISPATCH" && Its(c.Text));
