@@ -11,6 +11,7 @@ namespace PaidLeave
         AudioClip loop;
         bool none, wanted;
         int at;
+        float again;
         readonly float[] block = new float[256];
 
         public int Rate { get; private set; } = 48000;
@@ -47,6 +48,16 @@ namespace PaidLeave
         public int Read(float[] to)
         {
             if (loop == null) return 0;
+            // The computer slept, or the microphone was pulled out: it has to be asked again.
+            if (!Microphone.IsRecording(null))
+            {
+                if (Time.realtimeSinceStartup < again || Microphone.devices.Length == 0) return 0;
+                again = Time.realtimeSinceStartup + 2;
+                var old = loop;
+                if (Microphone.Start(null, true, 2, Rate) is { } anew) (loop, at) = (anew, 0);
+                if (loop != old) UnityEngine.Object.Destroy(old);
+                return 0;
+            }
             var n = 0;
             for (var ahead = (Microphone.GetPosition(null) - at + loop.samples) % loop.samples; ahead >= block.Length && n + block.Length <= to.Length; ahead -= block.Length)
             {

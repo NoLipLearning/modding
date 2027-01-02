@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { startServer, type GameServer } from '../src/index';
-import { crashSignature, createReporter, issueFor, parseReport, type GitHub } from '../src/reports';
+import {
+  REPORTS_PER_WINDOW,
+  crashSignature,
+  createReporter,
+  issueFor,
+  parseReport,
+  type GitHub,
+} from '../src/reports';
 
 function fakeGitHub() {
   const issues: { n: number; title: string; body: string; labels: string[] }[] = [];
@@ -162,8 +169,10 @@ describe('POST /report', () => {
 
   test('a flood from one address is turned away', async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 8; i++)
+    for (let i = 0; i < REPORTS_PER_WINDOW + 2; i++)
       statuses.push((await post(JSON.stringify({ kind: 'bug', text: `x${i}` }))).status);
+    // Somebody who reports everything he sees while he plays is no flood (Eric, Jan 2).
+    expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true);
     expect(statuses).toContain(429);
   });
 });

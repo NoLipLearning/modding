@@ -70,6 +70,32 @@ namespace PaidLeave.Core
         RoomUnity room;
         ReportsUnity reports;
         double clock, until = -1;
+        readonly Slept slept = new Slept();
+        readonly Spent spent = new Spent();
+        /// 0 to 1; below 0: there is none. Asked for every few seconds.
+        float battery = -1, asked = -10;
+        bool weak;
+
+        /// For a bug report (ReportDoor.cs): what tells a slow game from a slow computer.
+        Json Computer() => Json.Object(
+            ("drawn", app.Graphics.Key), ("picture", spent.Say), ("battery", battery < 0 ? null : FormattableString.Invariant($"{battery * 100:0} %, {SystemInfo.batteryStatus}")),
+            ("display", FormattableString.Invariant($"{Screen.width}x{Screen.height}, {Screen.currentResolution.refreshRateRatio.value:0} Hz, {(Screen.fullScreen ? "full screen" : "window")}")),
+            ("woke", slept.Last is var (at, long_) ? FormattableString.Invariant($"{(DateTime.UtcNow - at).TotalSeconds:0} s before, after {long_:0} s of sleep") : null),
+            ("speakers", sound.Stood > 0 ? FormattableString.Invariant($"stood still {sound.Stood} times") : null));
+
+        void Look()
+        {
+            if (slept.Look(DateTime.UtcNow, ran.Elapsed))
+            {
+                Debug.Log(FormattableString.Invariant($"WOKE after {slept.Last.Value.slept:0} s of sleep"));
+                app.Woke();
+            }
+            if (Time.realtimeSinceStartup < asked + 5) return;
+            asked = Time.realtimeSinceStartup;
+            battery = SystemInfo.batteryLevel;
+            weak = battery >= 0 && battery <= 0.1f && SystemInfo.batteryStatus == BatteryStatus.Discharging;
+        }
+        readonly System.Diagnostics.Stopwatch ran = System.Diagnostics.Stopwatch.StartNew();
         int faults, pictures;
         bool gone;
 
@@ -161,7 +187,7 @@ namespace PaidLeave.Core
             window = alone ? null : WindowUnity.Begin();
             app = new App(new AppParts
             {
-                Aside = !alone || speed != null && args.Contains("--card"), CrowdRoom = double.TryParse(Arg("--crowd-room"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part) ? part : alone ? 1 : (double?)null, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
+                Weak = () => weak, Aside = !alone || speed != null && args.Contains("--card"), CrowdRoom = double.TryParse(Arg("--crowd-room"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part) ? part : alone ? 1 : (double?)null, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = measured ?? (People.ILimpPhysics)limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
                 Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Full = window == null ? (Action<bool>)null : window.Go, Wrong = Debug.LogException, Say = Debug.Log,
@@ -172,6 +198,11 @@ namespace PaidLeave.Core
             Beforehand.Begin();
             room.Room.Fps = () => app.Desk.Fps;
             Application.focusChanged += talk.Focus;
+            if (!alone)
+            {
+                reports.Door.Computer = Computer;
+                reports.Door.Resend();
+            }
             ready = from.Elapsed.TotalSeconds;
             Debug.Log($"READY in {ready:0.0} s, all in C#");
 
@@ -205,6 +236,7 @@ namespace PaidLeave.Core
             if (first < 0) first = Time.realtimeSinceStartupAsDouble;
             clock += dt;
             window?.Turn();
+            if (!alone) Look();
             if (!alone) page.Input();
             else
             {
@@ -242,6 +274,8 @@ namespace PaidLeave.Core
                 under.Show();
                 hud.Show(wait);
             }
+            if (!alone && !app.Waiting && app.Desk.Mode == "play" && app.Play?.Input.Paused == false)
+                spent.Picture(Time.unscaledDeltaTime * 1000, (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
             // The card has just gone: what counts begins here.
             if (speed != null && behindCard && !app.Waiting)
             {
