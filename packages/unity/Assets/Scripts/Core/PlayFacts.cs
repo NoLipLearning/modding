@@ -103,7 +103,7 @@ namespace PaidLeave.Core
         }
 
         /// What the key hints look at.
-        public static F.HintsFacts Hints(World w)
+        public static F.HintsFacts Hints(World w, bool? inView = null)
         {
             var (o, d) = (w.officer, w.driver);
             var seat = VehicleRules.SeatOf(w, 0);
@@ -125,7 +125,7 @@ namespace PaidLeave.Core
                 Shot = w.events.Exists(e => e.type == "shot" && e.by is string by && by == "driver" && w.t - e.t < 3),
                 Searched = w.events.Exists(e => e.type == "search"), Noted = w.events.Exists(e => e.type == "note"), CanClear = Interactions.CanClear(w),
                 Watching = SceneRules.SceneHasCall(w) && SceneRules.SceneChoices(w).Count == 0,
-                Bystander = CiviliansTarget.CommandTarget(w).kind == "civilian", InView = CiviliansTarget.SomeoneInView(w),
+                Bystander = CiviliansTarget.CommandTarget(w).kind == "civilian", InView = inView ?? CiviliansTarget.SomeoneInView(w),
             };
         }
 

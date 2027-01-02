@@ -97,14 +97,16 @@ namespace PaidLeave.People
         /// The neck-and-head mesh; null on a lone limb.
         public readonly Mesh head;
 
-        public SculptBody(Look look, Bones bones) : this(look, j => bones[j]) { }
+        /// `like`: the body this one takes the place of. It is made as finely as that one, whatever the quality is now: those shapes are there, and sculpting
+        /// every part anew stopped the picture in which somebody's hat was knocked off.
+        public SculptBody(Look look, Bones bones, SculptBody like = null) : this(look, j => bones[j], like?.low) { }
         /// `pivots`: what each part hangs from; null leaves that part out.
-        public SculptBody(Look look, Func<Joint, Object3D> pivots)
+        public SculptBody(Look look, Func<Joint, Object3D> pivots, bool? fine = null)
         {
             c = look;
             madeAs = BodyShapes.Copy(look);
             variant = Variant.For(c);
-            low = BodyShapes.Low;
+            low = fine ?? BodyShapes.Low;
             var width = BodyShapes.BuildWidth(c.build);
             palette = Palette.Of(c);
             if (None) Undress();

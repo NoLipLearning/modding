@@ -156,7 +156,7 @@ namespace PaidLeave.People
             foreach (var m in face.meshes) m.RemoveFromParent();
             foreach (var m in old.meshes) m.geometry.Dispose();
             old.Dispose();
-            sculpt = new SculptBody(look, bones);
+            sculpt = new SculptBody(look, bones, old);
             sculpt.SetPants(pantsDown);
         }
 

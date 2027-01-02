@@ -155,7 +155,10 @@ namespace PaidLeave.Views
             public IPerson body;
             public readonly FirefighterPosing posing = new FirefighterPosing();
             public string who, slot;
+            public double posed = double.NegativeInfinity;
         }
+        /// Somebody who is not in the picture is posed this often (s), like everybody in a crowd (Core/Glances.cs).
+        const double UNSEEN = 0.25;
 
         readonly Object3D scene;
         readonly IPeople people;
@@ -481,13 +484,24 @@ namespace PaidLeave.Views
                     var limp = ragdolls.Limp(man.who, f, m.body);
                     if (limp != null) extra.elsewhere = RagdollSkeleton.RagdollSkeleton_(limp);
                 }
-                man.posing.Pose(h, m, f, hack, loud, hurt, heard, extra, ToolOf(i, m.act) != null);
-                var face = down ? hurt ?? "out" : m.body != null || plain && (m.act == "panic" || loud || choking) ? "pain" : hurt;
-                // The face belongs to the body before anything lifts it off the ground.
-                var lift = m.y ?? 0;
-                h.Bones.root.position.y -= lift;
-                faces.Show(h, man.who, f, 501 + i, m.x, m.z, m.yaw, null, face, man.slot, open, heard);
-                h.Bones.root.position.y += lift;
+                var (lift, number, holds) = (m.y ?? 0, i, ToolOf(i, m.act) != null);
+                void Pose()
+                {
+                    man.posed = f.t;
+                    man.posing.Pose(h, m, f, hack, loud, hurt, heard, extra, holds);
+                    var face = down ? hurt ?? "out" : m.body != null || plain && (m.act == "panic" || loud || choking) ? "pain" : hurt;
+                    // The face belongs to the body before anything lifts it off the ground.
+                    h.Bones.root.position.y -= lift;
+                    faces.Show(h, man.who, f, 501 + number, m.x, m.z, m.yaw, null, face, man.slot, open, heard);
+                    h.Bones.root.position.y += lift;
+                }
+                if (m.body == null && f.t >= man.posed && f.t - man.posed < UNSEEN && Unseen.Is(h.Bones.root, h.Bones.neck))
+                {
+                    h.Bones.root.position.Set(m.x, Hills.Y(m.x, m.z) + (m.ride ?? 0) + lift, m.z);
+                    h.Bones.root.rotation.Set(0, m.yaw, 0);
+                    Unseen.LeaveOut(h.Bones.root, h.Bones.neck, Pose);
+                }
+                else Pose();
                 if (dt <= 0) continue;
                 if (legs && grid != null && !grid.Dry && grid.DepthAt(m.x, m.z) > 0.006)
                     for (var n = Due(ref owedF[i], 5, dt); n > 0; n--)

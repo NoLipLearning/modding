@@ -44,13 +44,21 @@ namespace PaidLeave.People
             var all = Points(root, neck, parts);
             var far = new List<Vector3>();
             if (all.Count == 0) return far;
+            // Side by side in one list: there are thousands, and each is asked about eighty times.
+            var flat = new double[all.Count * 3];
+            for (var k = 0; k < all.Count; k++) (flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2]) = (all[k].x, all[k].y, all[k].z);
             for (var i = 0; i < 16; i++)
                 for (var j = -2; j <= 2; j++)
                 {
                     double a = i / 16.0 * Math.PI * 2, b = j * 0.4;
-                    var way = new Vector3(Math.Sin(a) * Math.Cos(b), Math.Sin(b), Math.Cos(a) * Math.Cos(b));
-                    var best = all[0];
-                    foreach (var p in all) if (p.Dot(way) > best.Dot(way)) best = p;
+                    double x = Math.Sin(a) * Math.Cos(b), y = Math.Sin(b), z = Math.Cos(a) * Math.Cos(b);
+                    var (at, most) = (0, flat[0] * x + flat[1] * y + flat[2] * z);
+                    for (var k = 3; k < flat.Length; k += 3)
+                    {
+                        var d = flat[k] * x + flat[k + 1] * y + flat[k + 2] * z;
+                        if (d > most) (at, most) = (k, d);
+                    }
+                    var best = all[at / 3];
                     if (!far.Contains(best)) far.Add(best);
                 }
             return far;
