@@ -810,6 +810,8 @@ static partial class Program
             // Whoever is in the street, and whether it is still them after a call: made anew they held up its last picture, a black one.
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
+            List<Caption> Words() => (List<Caption>)app.Play.GetType().GetField("captions", hidden).GetValue(app.Play);
+            var (stale, stamp, first, jumps) = (0, 0.0, 0.0, new List<string>());
             var (lateOnes, slowest, wrongly, nobodies, waiting, awaited, unseen) = (0, 0, 0, 0, 0, 0, 0);
             var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
             for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
@@ -835,7 +837,19 @@ static partial class Program
                 var wasOn = s.call != null;
                 // A line of dispatch's that nobody gets round to, as behind a talkative scene.
                 if (wasOn && i % 30 == 0) { app.Sounds.Engine.Speech.Say("Birch Market. Vendor won't pack up.", "dispatch"); app.Sounds.Engine.Speech.Say("Birch Market, 18 Market St.", "dispatch"); }
+                var oldWords = Words().ToList();
+                var oldWorld = app.Play.World;
+                if (!wasOn && i % 30 == 0) Words().Add(new Caption("DISPATCH", "Medic 7 is staging nearby.", app.Play.World.t + 5));
                 app.Play.Advance(1 / 30.0);
+                if (app.Play.World != oldWorld) stale += Words().Count(c => c.Text == "Medic 7 is staging nearby." || wasOn && oldWords.Contains(c));
+                var stamped = PaidLeave.Core.PlayFacts.Hud(app.Play.World, app.Play.Shift, false);
+                if (app.Play.World.scene?.clock == null)
+                {
+                    var hour = stamped.Clock.Split(':').Select(double.Parse).ToArray();
+                    var at = hour[0] * 3600 + hour[1] * 60 + hour[2] + stamped.T;
+                    if (at < stamp - 1.1 || stamp > 0 && at > stamp + 2 || CamDay.On(at) != (at < 86400 ? "2026-11-25" : "2026-11-26")) jumps.Add($"{stamp:0} to {at:0}, {CamDay.Text}");
+                    (stamp, first) = (at, first == 0 ? at : first);
+                }
                 if (wasOn && app.Play.Shift.call == null)
                 {
                     var queue = app.Sounds.Engine.Speech.GetType().GetField("queue", hidden).GetValue(app.Sounds.Engine.Speech);
@@ -885,6 +899,8 @@ static partial class Program
             }
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
             Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
+            Want(stale == 0, $"{stale} old texts were still up as a call began or ended");
+            Want(jumps.Count == 0 && first > 0, $"the camera's clock went on without a jump from {first / 3600:0.00} h to {stamp / 3600:0.00} h; jumps: {string.Join("; ", jumps.Take(4))}");
             Want(waiting == 0, $"{waiting} radio lines of a call that is over still wait to be said");
             var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
             app.Video.Videos.Exit();

@@ -538,4 +538,6 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   next pictures, those before the officer first and with the picture dark until they are there (`MakeNext`); a first try let them change clothes in plain sight, and
   that was seen at once. `ALONE=shift` checks it. Measure as Eric plays: with bigger crowds and high quality. Look at single pictures: an average of 90 a second hid these.
 - **Dispatch's waiting lines never go stale** (Jan 2): behind a talkative call they were read out during the next one, with the old address. They are dropped when
-  a call ends (`ForgetRadio` in Audio/SpeechQueue.cs; `ALONE=shift` checks it).
+  a call ends, and what the street said is dropped when one begins, captions too (`NewWords` in Core/Play.cs; `ALONE=shift` checks it).
+- **A shift is one day** (Jan 2): every call's story names its own day and hour, so the camera's stamp jumped from one week to the next within a shift. In play the stamp
+  counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video keeps the story's day and hour, because the narrator's recordings say them out loud.

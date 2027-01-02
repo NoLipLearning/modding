@@ -76,8 +76,8 @@ namespace PaidLeave.GameSound
             if (cur != null && (!radioOnly || cur.Item.Job.Radio)) Finish(cur, true);
             if (!radioOnly) freeAt = reservedUntil = 0;
         }
-        /// What dispatch still has waiting is old news: it never goes stale by itself, so behind a talkative call it would be read out during the next one.
-        public void ForgetRadio() => Drop(q => q.Job.Radio);
+        /// What dispatch still has waiting is old news, all but what `keep` says: it never goes stale by itself and would be read out during the next call.
+        public void ForgetRadio(Predicate<string> keep) => Drop(q => q.Job.Radio && !keep(q.Job.Text));
         public bool Busy => cur != null || reservedUntil > now();
 
         void Pump()

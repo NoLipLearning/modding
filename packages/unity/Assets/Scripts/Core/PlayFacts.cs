@@ -140,6 +140,15 @@ namespace PaidLeave.Core
         }
         static F.HudFacts.No No(OfficerRefused r) => r == null ? null : new F.HudFacts.No { T = r.t, Why = r.why };
 
+        /// The time the camera's stamp counts from in this world. In a shift it is the shift's own, so it never jumps when a call begins or ends; past midnight
+        /// its hours go on (24, 25) and the date with them (`CamDay`). The incident video keeps the call's own, which the narrator reads out.
+        public static string Stamp(World w, Shift shift)
+        {
+            if (w.scene?.clock != null || shift == null) return w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock);
+            var s = Math.Max(0, Math.Round((shift.time == "day" ? 14 * 60 + 5 : shift.time == "dusk" ? 19 * 60 + 5 : 23 * 60 + 55) * 60 + shift.t - w.t));
+            return $"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00}";
+        }
+
         /// The world as the display shows it, once a picture. `cues`: the setting for body language is on.
         public static F.HudFacts Hud(World w, Shift shift, bool cues)
         {
@@ -147,7 +156,7 @@ namespace PaidLeave.Core
             var (roles, fpv, car) = (w.incident.roles, w.incident.fpv, Spikes.TrunkCar(w, o));
             return new F.HudFacts
             {
-                T = w.t, Clock = w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock), Later = w.scene?.later, Name = o.name, Alive = o.alive, Seated = o.seated == true,
+                T = w.t, Clock = Stamp(w, shift), Later = w.scene?.later, Name = o.name, Alive = o.alive, Seated = o.seated == true,
                 Hp = o.hp, DeathT = o.deathT, Weapon = (int)o.weapon, Ammo = o.ammo, MagSize = w.equipment.pistol.magSize, Mags = o.mags, Taser = o.taser != 0,
                 TaserSpares = o.taserSpares, Pepper = o.pepper,
                 Gun = o.longGun == null ? null : new F.HudFacts.LongGun { Id = o.longGun.id, Loading = Js.Truthy(o.longGun.loadAt), Mag = o.longGun.mag, Spare = o.longGun.spare },

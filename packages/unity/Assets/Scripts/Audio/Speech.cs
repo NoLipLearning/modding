@@ -226,8 +226,8 @@ namespace PaidLeave.GameSound
             }
             On(radio)?.Stop();
         }
-        /// A call is over: the lines dispatch had not got round to are never said. One that is being said goes on.
-        public void ForgetRadio() => queue.ForgetRadio();
+        /// A call begins: of the lines dispatch had not got round to only those are said that `keep` names.
+        public void ForgetRadio(Predicate<string> keep) => queue.ForgetRadio(keep);
         /// Cuts off dispatch and what waits behind it; the people at the scene carry on.
         public void SkipRadio()
         {

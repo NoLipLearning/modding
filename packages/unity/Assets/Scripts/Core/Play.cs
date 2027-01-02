@@ -406,6 +406,24 @@ namespace PaidLeave.Core
 
         // ---- From one world to the next ----
 
+        /// What was said before is not carried along: a medic's radio from the street stood over the start of a call, and the call's shots over the street
+        /// after it. Into a call only its own radio comes along.
+        void NewWords(World w)
+        {
+            if (shift.call != w)
+            {
+                captions.Clear();
+                d.sound?.Speech.Stop();
+                return;
+            }
+            var since = shift.calls.LastOrDefault(c => c.state == "onScene")?.offeredAt ?? shift.t;
+            bool Its(string text) => shift.radio.Exists(l => l.t >= since && l.text == text && l.who != "notice");
+            var cut = captions.Exists(c => c.Who == "DISPATCH" && c.Until > (world?.t ?? 0)) && !captions.Exists(c => c.Who == "DISPATCH" && Its(c.Text));
+            captions.RemoveAll(c => !Its(c.Text));
+            d.sound?.Speech.ForgetRadio(Its);
+            if (cut) d.sound?.Speech.Cut(true);
+        }
+
         /// Moves the view to the shift's current world when a call starts or ends.
         void Follow()
         {
@@ -413,10 +431,10 @@ namespace PaidLeave.Core
             var w = ShiftRules.ShiftWorld(shift);
             if (w == world) return;
             if (shift.call == w) lastCall = w;
-            else d.sound?.Speech.ForgetRadio();
             if (world != null) seenIn.Set(world, seen);
             // Each world keeps its own clock: move captions still on screen onto the new one.
             var by = w.t - (world?.t ?? 0);
+            NewWords(w);
             foreach (var c in captions)
             {
                 c.Until += by;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -12,8 +13,11 @@ namespace PaidLeave.Front
         static readonly string[] Months = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
         static string last;
         static int month = 11, day = 25;
-        public static string Text => $"2026-{month:00}-{day:00}";
-        public static string Slashes => $"{month:00}/{day:00}/2026";
+        public static string Text => On(0);
+        /// The day `s` seconds after the first midnight: a night that goes past twelve has the next day's date.
+        public static string On(double s) => Day(s).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public static string Slashes(double s) => Day(s).ToString("MM\\/dd\\/yyyy", CultureInfo.InvariantCulture);
+        static DateTime Day(double s) => new DateTime(2026, month, day).AddDays(Math.Max(0, Math.Floor(s / 86400)));
         /// `intro`: what the call's video opens with. Without a day in it, it is November 25th.
         public static void Of(string intro)
         {
@@ -76,12 +80,12 @@ namespace PaidLeave.Front
         public static string ClockStr(double t, bool full = false, string clock = null)
         {
             var (h, m, s) = Time(t, clock);
-            return full ? $"{CamDay.Text} T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
+            return full ? $"{CamDay.On(ClockBase(clock) + t)} T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
         }
         static string DayAndTime(double t, string clock)
         {
             var (h, m, s) = Time(t, clock);
-            return $"{CamDay.Slashes}  {h}:{m}:{s}";
+            return $"{CamDay.Slashes(ClockBase(clock) + t)}  {h}:{m}:{s}";
         }
 
         static bool Blinks(double t) => Math.Floor(t * 1.4) % 2 == 0;

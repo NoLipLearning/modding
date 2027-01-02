@@ -190,8 +190,8 @@ namespace PaidLeave.Core
             (state.Dt, state.Now) = (dt, now);
             News();
             screens().Turn(Now);
-            // Between the calls of a shift the last one's day stays.
-            if (Mode == "play" && on && play.World is { } w && w.opts.patrol != true) CamDay.Of(w.incident.intro);
+            // A shift is one day, whatever day each call's story names; its clock goes on from call to call (`PlayFacts.Stamp`).
+            if (Mode == "play" && on && play.World is { } w) CamDay.Of(play.Shift != null ? null : w.incident.intro);
             if (Mode != "play" || !on || Loads?.Invoke(dt) == true || !play.Frame(dt)) return;
             var over = (object)play.Shift ?? play.World;
             if (over == null || over == told) return;
