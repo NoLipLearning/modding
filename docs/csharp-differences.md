@@ -74,6 +74,12 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **Window panes stop falling people** (Jan 2, C# only, on with the harder car crashes or the wilder falls): in the browser game they fall through the glass and stay hanging over the sill. Shots and eyes go through as before, and the glass does not break.
 - **Shut doors stop falling people** (Jan 2, C# only, with the harder car crashes or the wilder falls, `LimpCars.ShutDoors`): before, nothing but feet and shots asked about doors, and somebody thrown against a shut one lay half way through it. Open and swinging doors, and gates, give way as before. Check: `chaos doors:1` and `doors:2` in `tools/unity/playcs`.
 
+## Quik Fuel shop (January 2, report #716)
+
+In native C# the two store aisles extend away from the drinks cases. Four more shelves line the back wall and two more coolers stand beside the first. The new fixtures block movement, sight and shots using the existing furniture rules. The original site markers stay put. Use the same build on both co-op seats.
+
+Stock rests on the boards, the checkout faces the clerk and the outdoor litter pass skips the store footprint. Exterior placements still consume the original sequence of random draws. The original report clip was unavailable, so the particular orange object still needs a visual check in Unity.
+
 ## Bug reports and their films
 
 - **A bug report carries the last forty lines of the game's log**, as the desktop app's do. Today's Unity build sends none. The player's own folder is written as `~`.
