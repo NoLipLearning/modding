@@ -511,3 +511,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   `Glances.Clock`, and in fights a few pictures still differ from run to run. `HASHAT=633` prints that picture, joint by joint.
 - **Keep heads and hands apart on the drawn bodies, not in the rules** (Jan 2): the drawing lags about a tenth of a second behind the rules and adds its own
   movement, so a medic who was clear in the rules was drawn with the nose in the patient's face. `People/Poses/HeadRoom.cs` does it last, with a limit on the speed, or he jerks.
+- **The C# game draws through `Show` in Core/StageUnity.cs, not through `Draw` in Stage.cs** (Jan 2): a light fix sent from `Draw` compiled, passed every
+  check and did nothing in the film. Whatever a picture begins or ends with goes in a method that both call (`LampsFrom`, `LampsTo`).
