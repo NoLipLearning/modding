@@ -48,6 +48,8 @@ namespace PaidLeave.Core
         static readonly Comparison<One> nearer = (a, b) => a.far != b.far ? a.far.CompareTo(b.far) : a.i.CompareTo(b.i);
         TypesFrame now;
         double wall;
+        /// Real seconds; a check that wants the same pictures every time puts its own here.
+        public static Func<double> Clock = () => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
         /// Off: everybody in every picture, to measure what it saves.
         public static bool On = true;
         /// How many were posed in this picture (for the checks).
@@ -61,7 +63,7 @@ namespace PaidLeave.Core
             Posed = 0;
             making = Making;
             lens = Math.Tan(camera.fov * Math.PI / 360) / Math.Tan(35 * Math.PI / 180);
-            wall = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+            wall = Clock();
             byDistance.Clear();
             var n = f.civilians?.Count ?? 0;
             for (var i = 0; i < n; i++)

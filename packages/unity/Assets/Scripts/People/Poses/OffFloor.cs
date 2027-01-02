@@ -88,7 +88,7 @@ namespace PaidLeave.People
             var high = _p.y - Hills.Y(_p.x, _p.z);
             // (Far under it is out of sight on purpose: taken away in the ambulance.)
             if (high > Upright || high < -5) return false;
-            hips.UpdateWorldMatrix(false, true);
+            piv.PlaceJoints(Joint.Hips);
             var deep = 0.0;
             foreach (var (joint, up, r) in Flesh)
             {

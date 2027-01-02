@@ -182,7 +182,7 @@ namespace PaidLeave.People
                 s.parts = new Solid[Parts.Length];
                 for (var i = 0; i < Parts.Length; i++) s.parts[i] = new Solid { turn = new Quaternion() };
             }
-            b.spine.UpdateWorldMatrix(true, true);
+            b.PlaceJoints(Joint.Spine);
             for (var i = 0; i < Parts.Length; i++)
             {
                 var (on, _, from, to, _, _) = Parts[i];
