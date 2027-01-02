@@ -187,7 +187,7 @@ namespace PaidLeave.Core
         public void SetHandLook(HandLook look) => rig.SetHandLook(look);
         public void CamOff(double lower, double reach, double press) => rig.CamOff(lower, reach, press);
         public void NoHands() => rig.NoHands();
-        public void Punch(double u, string hand) => rig.Punch(u, hand);
+        public void Punch(double u, string hand, string blow = null) => rig.Punch(u, hand, blow);
         public void Shove(double u) => rig.Shove(u);
         public void Gesture(List<HandPose> poses)
         {
@@ -215,6 +215,7 @@ namespace PaidLeave.Core
             new PaidLeave.People.Cuffing(world).Install();
             new PaidLeave.People.Pull(world).Install();
             if (haul) new PaidLeave.People.Hauling(world).Install();
+            if (haul) new PaidLeave.People.Clinch(world).Install();
         }
 
         static List<HandPose> Poses(IReadOnlyList<PaidLeave.People.HandPose> all)

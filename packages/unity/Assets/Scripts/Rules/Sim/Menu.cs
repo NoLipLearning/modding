@@ -253,7 +253,9 @@ namespace PaidLeave.Sim
             // Once his back is turned, "Turn around" makes way for "Walk back".
             var list = d.facingAway
                 ? ORDERS[d.state].ConvertAll(id => id == "turn" ? "walkback" : id)
-                : ORDERS[d.state];
+                : HandsUp.Wanting(w)
+                    ? new List<string> { "hands", Js.Spread(ORDERS[d.state]) }
+                    : ORDERS[d.state];
             return new List<string>(new JsSet<string>(list)).Slice(0, 5);
         }
 
@@ -354,6 +356,7 @@ namespace PaidLeave.Sim
                     // because you asked gets talked to; the talk line (why, license...) comes first instead.
                     return ThreatShown(w) ? "hands" : null;
                 case "hands_up":
+                    if (HandsUp.Wanting(w)) return "hands";
                     // Hands behind him already: there is nothing left to order, only the cuffs.
                     return d.handsBehind ? (Interactions.CanCuff(w) ? "cuff" : null) : "ground";
                 case "kneeling":

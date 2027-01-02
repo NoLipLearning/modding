@@ -69,7 +69,7 @@ namespace PaidLeave.Sim
         /// <summary>Holding the key this long puts cuffs on, or takes them off (s). A tap is shorter than `TAP` of it.</summary>
         internal const double CUFF_S = 1.6;
 
-        internal const double TAP = 0.22;
+        public const double TAP = 0.22;
 
         /// <summary>Walk away this far from somebody you have stopped and they take it as a yes (m).</summary>
         internal const double LEFT = 14;
@@ -140,7 +140,8 @@ namespace PaidLeave.Sim
             if (world != null && Cuffing(world, w)) return "cuffedStand";
             if (StreetWork.OnTheLine(w)) return "balance";
             if (s.work == "search") return "handsUp";
-            return s.mood == "hands" ? "handsUp" : s.mood == "phone" ? "holdPhone" : null;
+            if (s.mood == "hands") return HandsUp.StreetPose(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
+            return s.mood == "phone" ? "holdPhone" : HandsUp.StreetNo(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", world == null ? 0 : world.t - s.since);
         }
 
         /// <summary>Whoever the acting officer is facing and could do something about now, or -1.</summary>
@@ -279,6 +280,9 @@ namespace PaidLeave.Sim
             };
         }
 
+        /// <summary>Out of the handcuffs, they stand there and rub their wrists for this long before they go (s).</summary>
+        internal const double RUB_S = 1.5;
+
         /// <summary>
         /// The use key on somebody in the street. `pressed`: it went down this tick. True when the key was theirs
         /// (nothing else it could do happens).
@@ -330,6 +334,8 @@ namespace PaidLeave.Sim
                 // Only a press that started on them: walking up with the key down is not an arrest.
                 if (o.cuffProg <= 0 && !pressed) return false;
                 o.cuffProg += Types.DT / CUFF_S;
+                // Whoever has the key in the lock is the one they turn their back on.
+                if (o.cuffProg > TAP) s.by = world.officers.IndexOf(o);
                 if (o.cuffProg < 1) return true;
                 // For everybody: a partner still holding the key would take them straight off again.
                 foreach (var x in world.officers) x.cuffProg = 0;
@@ -339,6 +345,7 @@ namespace PaidLeave.Sim
                 if (s.phase == "cuffed")
                 {
                     Release(w);
+                    if (w.react != null) w.react.delay = RUB_S;
                     return true;
                 }
                 s.phase = "cuffed";
@@ -582,7 +589,10 @@ namespace PaidLeave.Sim
                     return false;
                 case "cuffed":
                     w.react = null;
-                    Follow(world, w, s);
+                    // The cuffs come off the way they went on: back turned, standing still.
+                    if (o != null && w.down != true && Cuffing(world, w))
+                        Turn(w, new XZ { x = 2 * w.pos.x - o.pos.x, z = 2 * w.pos.z - o.pos.z }, 9);
+                    else Follow(world, w, s);
                     return true;
                 case "riding":
                 {

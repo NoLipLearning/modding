@@ -593,6 +593,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing"
         );
 
@@ -620,6 +622,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing"
         );
 
@@ -808,6 +812,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing",
             "point",
             "shove",

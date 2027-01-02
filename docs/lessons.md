@@ -567,3 +567,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 - **A line for timing that stays in costs more than what it timed** (Jan 2): one in `Hud/Painter.cs` wrote a text for every drawing order, on a thread of its own, and in Unity
   everybody waits while memory is swept: Eric's gas pump call fell from 71 pictures a second to 27. Speed tests here missed it, as they never painted the display. Now they do, and
   `ALONE=waste node tools/unity/playcs/whole.mjs` (half a minute, on GitHub with every change to the Unity scripts) fails when a picture takes more new memory than it should.
+- **Something that has to be somewhere on time may not be eased there** (Jan 2): a punch was drawn 0.15 s after it landed, because three things smooth an arm one after the other: the pose's spring (`Life`), keeping
+  arms out of bodies (`ArmClear`), and `NoPop`. Each had to be told that this is a blow. Photograph the picture of the hit, not the pose.

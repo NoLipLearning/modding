@@ -299,7 +299,9 @@ namespace PaidLeave.Sim
             if (!DECAY_EXEMPT.Contains(d.state) && world.t - d.lastCmd > 8)
                 d.compliance = Math.Max(5, d.compliance - 1 * Types.DT);
 
-            switch (d.state)
+            var grip = Scuffle.Held(world);
+            if (grip != null) (target, yawT, yawRate, poseRate) = (grip.Value.pose, grip.Value.yaw, 12, grip.Value.rate);
+            else switch (d.state)
             {
                 case "in_car":
                     target = Js.Truthy(d.slump) ? SkeletonRules.POSES["slump"] : SkeletonRules.POSES["sit"];
@@ -649,7 +651,7 @@ namespace PaidLeave.Sim
                 case "hands_up":
                     target = d.handsBehind
                         ? StageRules.CuffedArms(SkeletonRules.POSES["idle"])
-                        : SkeletonRules.POSES["handsUp"];
+                        : HandsUp.SuspectPose(world);
                     yawT = faceYaw;
                     if (d.compliance < 22) DriverActions.SetState(world, "standing");
                     else if (d.intent == "flee" && d.compliance < 60) CheckFlee(world, dist);
@@ -922,7 +924,11 @@ namespace PaidLeave.Sim
                 yawT = acted.yaw;
                 poseRate = acted.rate;
             }
-            if (Js.Truthy(world.scene?.pose)) target = SceneRules.ScenePose(world, target);
+            // Told to show his hands, and he won't: arms folded, a shrug, a wave, a finger pointed back.
+            var nay = d.state == "standing" || d.state == "holding" && !d.phoneOut ? HandsUp.No(world, HandsUp.Suspect(world)) : null;
+            if (nay != null) target = nay;
+            // And whatever he was eating or fiddling with has to wait.
+            if (Js.Truthy(world.scene?.pose) && !(HandsUp.On && (nay != null || d.state == "hands_up"))) target = SceneRules.ScenePose(world, target);
             // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
             if (Tells.WindingUp(d, "draw") && d.state != "reaching") target = SkeletonRules.POSES["waistband"];
             if (d.state == "hands_up" || d.state == "standing")
@@ -966,7 +972,7 @@ namespace PaidLeave.Sim
                 d.blend.Put(i, SharedMath.Damp(d.blend.At(i) ?? 0, target.At(i) ?? 0, poseRate, Types.DT));
             var @out = d.blend.Slice();
             // A drunk sways whatever he is doing; the other moods' fidgets would undo a staged pose.
-            if (staged == null && acted == null || d.temper.kind == "drunk") DriverTemper.TemperPose(world, d, @out);
+            if (staged == null && acted == null && nay == null || d.temper.kind == "drunk") DriverTemper.TemperPose(world, d, @out);
             // Running, charging, pacing, circling, being shoved: whatever moves him, the legs step with it.
             DriverFight.WalkedThisTick(d);
             var afoot = d.state != "in_car" && !StageRules.Tied(d) && (d.blend.At(0) ?? 0) > 0.75 && Math.Abs(

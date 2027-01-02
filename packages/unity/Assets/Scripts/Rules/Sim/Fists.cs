@@ -192,13 +192,14 @@ namespace PaidLeave.Sim
             if (firePress && o.weapon == 0 && f.windAt < 0 && world.t >= f.nextAt)
             {
                 f.windAt = world.t;
-                f.hand = world.rng.Next() < 0.5 ? "L" : "R";
+                Combo.Next(world, f, world.rng.Next() < 0.5 ? "L" : "R");
                 world.events.Add(
                     Js.Make(new SimEvent {
                         t = world.t,
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "windup",
                         hit = false,
                     }, o1 =>
@@ -207,7 +208,7 @@ namespace PaidLeave.Sim
                     })
                 );
             }
-            if (f.windAt >= 0 && world.t - f.windAt >= PUNCH.windup - 1e-6)
+            if (f.windAt >= 0 && world.t - f.windAt >= Combo.Like(f.blow).windup - 1e-6)
             {
                 f.windAt = -1;
                 LandOfficerPunch(world, o, f);
@@ -338,10 +339,12 @@ namespace PaidLeave.Sim
 
         internal static void LandOfficerPunch(World world, Officer o, OfficerFists f)
         {
+            var PUNCH = Combo.Like(f.blow);
             var small = CrittersRules.CrittersInFront(world, o, PUNCH.reach + 0.5, PUNCH.cone).At(0);
             if (small != null)
             {
                 f.nextAt = world.t + PUNCH.recover;
+                Combo.Done(world, f, true);
                 var dir = new Vec3 { x = -V8.Sin(o.yaw), y = 0.4, z = -V8.Cos(o.yaw) };
                 CrittersRules.HurtCritter(world, small.id, "punch", dir);
                 world.events.Add(
@@ -350,6 +353,7 @@ namespace PaidLeave.Sim
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "land",
                         hit = true,
                         target = "critter",
@@ -399,6 +403,7 @@ namespace PaidLeave.Sim
             if (t?.kind == "cop")
             {
                 f.nextAt = world.t + PUNCH.recover;
+                Combo.Done(world, f, true);
                 PunchPartner(world, o, t.oi.Value);
                 world.events.Add(
                     Js.Make(new SimEvent {
@@ -406,6 +411,7 @@ namespace PaidLeave.Sim
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "land",
                         hit = true,
                         target = "officer",
@@ -419,6 +425,7 @@ namespace PaidLeave.Sim
             if (t == null && DogInReach(world, o, PUNCH.reach, PUNCH.cone))
             {
                 f.nextAt = world.t + PUNCH.recover;
+                Combo.Done(world, f, true);
                 K9Hurt.HurtDog(world, "punch", "body", new Vec3 { x = -V8.Sin(o.yaw), y = 0.3, z = -V8.Cos(o.yaw) });
                 world.events.Add(
                     Js.Make(new SimEvent {
@@ -426,6 +433,7 @@ namespace PaidLeave.Sim
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "land",
                         hit = true,
                         target = "k9",
@@ -439,12 +447,14 @@ namespace PaidLeave.Sim
             if (t == null)
             {
                 f.nextAt = world.t + PUNCH.missRecover;
+                Combo.Done(world, f, false);
                 world.events.Add(
                     Js.Make(new SimEvent {
                         t = world.t,
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "land",
                         hit = false,
                     }, o4 =>
@@ -455,6 +465,7 @@ namespace PaidLeave.Sim
                 return;
             }
             f.nextAt = world.t + PUNCH.recover;
+            Combo.Done(world, f, true);
             if (t.kind == "other")
             {
                 var c = t.p.kind == "civ" ? world.civilians.At(t.p.i) : null;
@@ -500,6 +511,7 @@ namespace PaidLeave.Sim
                         type = "punch",
                         by = "officer",
                         hand = f.hand,
+                        kind = f.blow,
                         phase = "land",
                         hit = true,
                         target = t.p.id,
@@ -546,10 +558,11 @@ namespace PaidLeave.Sim
                     df.cd = Math.Max(df.cd, PUNCH.stagger);
                     d.flinch = Math.Max(d.flinch, PUNCH.stagger);
                     d.fireCd = Math.Max(d.fireCd, PUNCH.stagger);
-                    PushBack(world, d.pos, o, 0.4);
+                    PushBack(world, d.pos, o, Combo.Push(f.blow));
                     var down = !compliant
                     && (wasStaggered
                     && world.rng.Next() < PUNCH.knockDown
+                    || !wasStaggered && Combo.Fresh(world, f.blow)
                     || d.hp <= 1);
                     world.events.Add(
                         Js.Make(new SimEvent {
@@ -557,6 +570,7 @@ namespace PaidLeave.Sim
                             type = "punch",
                             by = "officer",
                             hand = f.hand,
+                            kind = f.blow,
                             phase = "land",
                             hit = true,
                             target = "driver",

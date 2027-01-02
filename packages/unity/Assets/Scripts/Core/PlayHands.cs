@@ -10,7 +10,7 @@ namespace PaidLeave.Core
     public sealed partial class Play
     {
         /// Our own last punch (wind-up time and hand) and shove, for the chest camera.
-        (double t, string hand)? fistAt;
+        (double t, string hand, string blow)? fistAt;
         double shoveAt = -1;
         /// The fight for the gun (Dec 18): when he last yanked it and which way.
         double yankAt = -1, yankSide = 1;
@@ -62,7 +62,9 @@ namespace PaidLeave.Core
             var hauling = own.alive && own.seated != true ? d.holds?.Haul(oi, cam) : null;
             if (w.officer.cuffProg > 0)
             {
-                next = d.holds?.Hands(oi, cam) ?? PlayGestures.CuffLook(w.officer.cuffProg, w.t);
+                // Cuffs that are about to come off somebody are still on them, not in his own hands.
+                var off = w.walkers.Exists(x => x.stop?.phase == "cuffed" && x.stop.by == oi && SharedMath.Dist2d(x.pos, w.officer.pos) < 2.4);
+                next = d.holds?.Hands(oi, cam) ?? (off ? NoHands : PlayGestures.CuffLook(w.officer.cuffProg, w.t));
                 doing = "cuff";
             }
             else if (hauling != null)
