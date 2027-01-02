@@ -59,7 +59,7 @@ namespace PaidLeave.Core
             slow.RemoveAt(least);
             return true;
         }
-        (double at, float work, int sweeps, string parts, string ran, double steps) before;
+        (double at, float work, bool swept, string parts, string ran, double steps) before;
         readonly bool unswept = Environment.GetCommandLineArgs().Contains("--unswept");
         double ready, first = -1;
         int swept;
@@ -204,6 +204,8 @@ namespace PaidLeave.Core
             }
             var from = System.Diagnostics.Stopwatch.GetTimestamp();
             var around = speed == null ? default : Around.Now();
+            // (Counted for this very picture. It used to stand beside the picture before.)
+            var sweeps = GC.CollectionCount(0);
             try
             {
                 using (Timed.Of("the rest of a picture")) app.Frame(dt, clock * 1000);
@@ -259,9 +261,9 @@ namespace PaidLeave.Core
                 // Unity says how long a picture took once the next one begins, so what it was made of is kept until then.
                 var all = Time.unscaledDeltaTime * 1000;
                 if (pictures > 1 && all > 33 && Longest(all))
-                    slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(GC.CollectionCount(0) > before.sweeps ? "memory swept" : "no sweep")}, {before.steps:0} steps of the rules; {before.parts}")));
+                    slow.Add((all, FormattableString.Invariant($"  {before.at - lifted:0.0} s, picture {pictures - 1}: {all:0.0} ms, our C# {before.work:0.0}{before.ran}, {(before.swept ? "memory swept" : "no sweep")}, {before.steps:0} steps of the rules; {before.parts}")));
                 var tick = app.Play.World?.tick ?? 0;
-                before = (clock, work, GC.CollectionCount(0), Timed.Last, work < 25 ? "" : Around.Since(around), tick - steps);
+                before = (clock, work, GC.CollectionCount(0) > sweeps, Timed.Last, work < 25 ? "" : Around.Since(around), tick - steps);
                 steps = tick;
             }
             if (until >= 0 && !behindCard && clock > until)

@@ -144,6 +144,7 @@ namespace PaidLeave.Items
             normal.needsUpdate = true;
         }
         /// The normals of a net: `rows` of `many` corners, one row every `step` corners from `start` on. `closed`: it goes all the way round.
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         internal static void Net(float[] p, float[] to, int start, int many, int step, int rows, bool closed)
         {
             int w = step * 3;
@@ -287,6 +288,7 @@ namespace PaidLeave.Items
         static readonly double[] ring = new double[ROUND * 3];
         /// Evens the folds out round each ring: where one leg's share ends and the other's begins the hem came to ragged
         /// points on somebody sitting. Only as much as the cloth has moved: hanging straight it keeps its own folds.
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         static void Even(float[] pos, float[] rest, int times)
         {
             const int w = (ROUND + 1) * 3, seam = ROUND * 3;
@@ -325,6 +327,7 @@ namespace PaidLeave.Items
         /// cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
         /// `near`: a smaller move than this leaves the cloth as it lies.
         /// (Done for everybody in a long coat in every picture, so it is all plain numbers in here.)
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public static void DrapeSkirt(Mesh skirt, People.Leg[] legs, double near = 0.004)
         {
             var g = skirt.geometry;
