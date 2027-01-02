@@ -85,6 +85,9 @@ namespace PaidLeave.Sim
         public XZ from;
         /// <summary>Somebody in the crowd is talking until then.</summary>
         public double talkTo;
+        /// <summary>How many parts it has (fewer as a call in a shift), and when this one began.</summary>
+        public double last = Protest.LAST;
+        public double partAt;
     }
 
     public sealed partial class Civilian { public Suit suit; }
@@ -121,6 +124,46 @@ namespace PaidLeave.Sim
         public const int LOOKS = 5;
         /// <summary>The march is this many waves long. Then everybody has gone home.</summary>
         public const int LAST = 5;
+        /// <summary>In a shift it is one call of several: shorter.</summary>
+        public const int LAST_IN_SHIFT = 3;
+        /// <summary>The march as an ordinary call (Eric, Jan 2: "make the riot mode in normal calls"). It borrows the bar fight's street, like the mode.</summary>
+        public const string CALL = "hot-air";
+        public const string PLACE = "Mill Road";
+        const string ADDRESS = "Mill Road, by the station";
+
+        /// <summary>`street`: the call whose street it is (`Horde.HORDE_INCIDENT`).</summary>
+        public static IIncident Call(IIncident street)
+        {
+            var i = (IIncident)street.Copy();
+            (i.id, i.title, i.when) = (CALL, "Protest in the road", new List<string> { "day", "dusk" });
+            i.dispatch = new List<IncidentDispatch> { new IncidentDispatch { at = 1.2, text = "Unit twelve, about thirty people at {address}, all in inflatable animal suits. They want paid leave. So do I. Riot gear's in your trunk." } };
+            (i.triggers, i.endings, i.objectives, i.twists, i.maxTwists) = (new List<Trigger>(), null, null, null, null);
+            return i;
+        }
+        public static bool IsCall(string id) => id == CALL;
+
+        /// <summary>Every other shift has one, once it is going: left to chance among fifty calls, nobody would ever meet it.</summary>
+        public static bool Due(Shift shift) =>
+            shift.calls.Count > 0 && shift.opts.firstShift != true && shift.opts.early != true && !ShiftShape.BigNext(shift) && !shift.calls.Exists(c => IsCall(c.incidentId)) && ShiftRules.Seeded(shift.seed, 97, 2) == 0;
+
+        /// <summary>Dispatch sends you to the crossing, not to the bar.</summary>
+        public static void Sent(ShiftCall c) => (c.place, c.address, c.at) = (PLACE, ADDRESS, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z });
+
+        /// <summary>In the shift's world the officers come as they are, by car and with what they carry; the big cans are in the trunk.</summary>
+        public static void Arrived(World world)
+        {
+            foreach (var o in world.officers) (o.pepper, o.weapon) = (TANK, 0);
+        }
+
+        /// <summary>What the shift's report says of it: no grade goes down for a march.</summary>
+        public static ShiftCallResult Result(World world)
+        {
+            var (h, over) = (world.horde, world.officers.Exists(o => o.alive));
+            var clear = over && h.protest.clearAt >= 0;
+            var score = !over ? 60 : Math.Min(100, (clear ? 85 : 70) + h.downed);
+            return new ShiftCallResult { score = score, grade = score >= 95 ? "S" : score >= 85 ? "A" : score >= 70 ? "B" : "C", outcome = !over ? "Flattened by a balloon" : clear ? $"Street cleared, {Js.Str(h.downed)} suits popped" : "Left them to it" };
+        }
+
         /// <summary>In the order they go on.</summary>
         public static readonly string[] GEAR = { "riotLegs", "riotArmor", "riotArms", "riotMask", "riotHelmet", "riotShield" };
         const int SIGNS = 12;
@@ -144,6 +187,9 @@ namespace PaidLeave.Sim
         static readonly string[] HOME_LINES = { "I'm going home.", "I only came for the snacks.", "I've got work tomorrow.", "Nope. I'm done.", "My mom's parked on Fifth.", "I'm not getting that deposit back." };
 
         public static bool On(World world) => world.horde?.protest != null;
+        /// <summary>Nobody calls a street clear with forty balloons in it. (After a good while you may leave them to it: no call ever holds somebody for good.)</summary>
+        public static bool Marching(World world) => On(world) && world.t < LEAVE && !(world.horde.wave >= world.horde.protest.last && world.horde.protest.clearAt >= 0);
+        const double LEAVE = 240;
         /// <summary>A rioter who is hit is out of the round; somebody who falls over in a balloon gets up again.</summary>
         public static bool StaysDown(World world) => world.horde != null && world.horde.protest == null;
 
@@ -167,7 +213,6 @@ namespace PaidLeave.Sim
             var rng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, 0x1f1a7ab1), 0));
             h.center = new XZ { x = CENTER.x, z = CENTER.z };
             h.props = new List<HordeProp>();
-            h.nextWaveAt = -1;
             var order = new List<string> { "pairs", "conga", "riot" };
             // The first two teach, the big one comes last; what is between is anybody's guess.
             for (var i = order.Count - 1; i > 0; i--)
@@ -175,7 +220,9 @@ namespace PaidLeave.Sim
                 var j = (int)Math.Floor(rng.Next() * (i + 1));
                 (order[i], order[j]) = (order[j], order[i]);
             }
-            h.protest = new ProtestState { phase = "gear", at = world.t, rng = rng.State(), order = order, chantAt = world.t + 4 };
+            h.protest = new ProtestState { phase = "gear", at = world.t, rng = rng.State(), order = order, chantAt = world.t + 4, last = world.opts.inShift == true ? LAST_IN_SHIFT : LAST };
+            // They come while you dress: nobody waits in an empty street (Eric's clip, Jan 2).
+            h.nextWaveAt = world.t + 1.5;
             // The bar fight this street is borrowed from never happens.
             (world.incident.triggers ?? new List<Trigger>()).ForAll((_, i) => world.mission.triggersFired.Put(i, true));
             var o = world.officer;
@@ -183,10 +230,13 @@ namespace PaidLeave.Sim
             o.yaw = Math.PI / 2;
             // (No flashlight in broad daylight: in a fog it makes a glowing middle, like a fire.)
             foreach (var x in world.officers) (x.pepper, x.weapon, x.fl) = (TANK, 0, false);
-            Radio(world, "Dispatch: Unit 12, the Paid Leave for All march is on Mill Road. They want what you've got. Riot gear's in the van.");
+            // (Said at once, whatever the radio was busy with: it is of no use when they are already upon you.)
+            Radio(world, world.opts.inShift == true
+                ? "Dispatch: Unit 12, that's them. Get the riot gear on before they get to you."
+                : "Dispatch: Unit 12, the Paid Leave for All march is on Mill Road. They want what you've got. Riot gear's in the van.", true);
         }
 
-        static void Radio(World world, string text) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text });
+        static void Radio(World world, string text, bool now = false) => world.events.Add(new SimEvent { t = world.t, type = "radio", text = text, urgent = now ? true : (bool?)null });
         static void Happens(World world, Civilian c, string phase) =>
             world.events.Add(new SimEvent { t = world.t, type = "suit", id = c.id, kind = c.suit.kind, phase = phase, at = new Vec3(c.pos), ry = c.yaw, big = c.suit.size > 1 ? "two" : null });
 
@@ -202,14 +252,16 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>The use key puts on the next piece, one at a time. True: the key was for that.</summary>
+        /// (Seen from outside each piece takes its time: Core/SuitUp.cs, `--suit-up`.)
+        public static bool SuitUp = false;
         public static bool PutOn(World world, bool pressed)
         {
             if (!On(world)) return false;
             var o = world.officer;
             o.gear ??= new List<string>();
-            if (!pressed || o.gear.Count >= GEAR.Length || world.t < o.gearAt || !o.alive) return false;
+            if (!pressed || o.gear.Count >= GEAR.Length || world.t < o.gearAt || !o.alive || o.seated == true) return false;
             o.gear = new List<string>(o.gear) { GEAR[o.gear.Count] };
-            o.gearAt = world.t + 0.45;
+            o.gearAt = world.t + (SuitUp ? 0.8 : 0.45);
             double oi = world.officers.IndexOf(o);
             world.events.Add(new SimEvent { t = world.t, type = "riotGear", kind = o.gear[o.gear.Count - 1], oi = oi > 0 ? oi : (double?)null });
             if (o.gear.Count == GEAR.Length) o.weapon = 3;
@@ -394,7 +446,7 @@ namespace PaidLeave.Sim
 
         // ---- The march ----
 
-        static double Size(double wave) => wave <= 1 ? 7 : Math.Min(POOL - 6, 7 + wave * 3);
+        static double Size(double wave) => Math.Min(POOL - 6, 8 + wave * 5);
 
         public static void Update(World world)
         {
@@ -411,8 +463,8 @@ namespace PaidLeave.Sim
                 var ready = world.officers.TrueForAll(o => o.ai != null || o.away == true || o.gear?.Count == GEAR.Length);
                 if (ready || world.t > p.at + 30)
                 {
-                    (p.phase, p.at) = ("march", world.t);
-                    h.nextWaveAt = world.t + 1.5;
+                    (p.phase, p.at, p.partAt) = ("march", world.t, world.t);
+                    Radio(world, Tip(p.kind));
                 }
             }
             Waves(world, rng);
@@ -470,12 +522,12 @@ namespace PaidLeave.Sim
             if (p.phase == "march" && h.wave > 0 && h.toSpawn <= 0)
             {
                 // Past this the rest of them have had enough, one after the other.
-                if (p.broke < 0 && p.done >= Size(h.wave) * (h.wave < 3 ? 0.7 : 0.6))
+                if (p.broke < 0 && (p.done >= Size(h.wave) * 0.5 || p.done >= 3 && world.t > p.partAt + 50))
                 {
                     p.broke = world.t;
-                    if (h.wave > 1) Radio(world, h.wave >= LAST ? "Dispatch: they're breaking up. Let them go." : "Dispatch: that one's had enough. Some of them are leaving.");
+                    if (h.wave > 1) Radio(world, h.wave >= p.last ? "Dispatch: they're breaking up. Let them go." : "Dispatch: that one's had enough. Some of them are leaving.");
                 }
-                if (h.wave >= LAST)
+                if (h.wave >= p.last)
                 {
                     if (here > 0) p.clearAt = -1;
                     else if (p.clearAt < 0) p.clearAt = world.t + 2.5;
@@ -486,9 +538,9 @@ namespace PaidLeave.Sim
                         MissionRules.EndMission(world, 6, "hordeOver");
                     }
                 }
-                else if (left == 0 && h.nextWaveAt < 0)
+                else if (left <= 4 && p.broke >= 0 && h.nextWaveAt < 0)
                 {
-                    h.nextWaveAt = world.t + 3.5;
+                    h.nextWaveAt = world.t + 1.5;
                     world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = true });
                 }
             }
@@ -497,8 +549,8 @@ namespace PaidLeave.Sim
                 h.wave++;
                 h.nextWaveAt = -1;
                 h.toSpawn = Size(h.wave);
-                (p.done, p.broke, p.from) = (0, -1, null);
-                p.kind = h.wave == 1 ? "march" : h.wave == 2 ? "guards" : h.wave >= LAST ? "parade" : // (The riot always comes, and last before the parade: it is what all of it grows into.)
+                (p.done, p.broke, p.from, p.partAt) = (0, -1, null, world.t);
+                p.kind = h.wave == 1 ? "march" : h.wave >= p.last ? "parade" : p.last < LAST ? p.order[0] : h.wave == 2 ? "guards" : // (The riot always comes, and last before the parade: it is what all of it grows into.)
                     h.wave == 4 ? "riot" : p.order.Find(k => k != "riot");
                 foreach (var o in world.officers)
                 {
@@ -506,15 +558,8 @@ namespace PaidLeave.Sim
                     if (o.alive) o.hp = 100;
                 }
                 world.events.Add(new SimEvent { t = world.t, type = "hordeWave", wave = h.wave, cleared = false });
-                Radio(world, p.kind switch
-                {
-                    "march" => "Dispatch: spray does nothing from the front. Those suits have a fan. It's on the butt.",
-                    "guards" => "Dispatch: they've worked it out. They're watching their behinds.",
-                    "pairs" => "Dispatch: they're going butt to butt. Shove them apart.",
-                    "conga" => "Dispatch: be advised, it's a conga line. Start at the back.",
-                    "riot" => "Dispatch: it's a riot now. They bounce.",
-                    _ => "Dispatch: they brought the parade balloon. It's got a fan like a truck.",
-                });
+                // (While they dress they have other things on their mind.)
+                if (p.phase == "march") Radio(world, Tip(p.kind));
             }
             if (h.toSpawn > 0 && world.tick % 6 == 0)
             {
@@ -522,6 +567,16 @@ namespace PaidLeave.Sim
                 if (free != null) Arrive(world, free, rng);
             }
         }
+
+        static string Tip(string kind) => kind switch
+        {
+            "march" => "Dispatch: spray does nothing from the front. Those suits have a fan. It's on the butt.",
+            "guards" => "Dispatch: they've worked it out. They're watching their behinds.",
+            "pairs" => "Dispatch: they're going butt to butt. Shove them apart.",
+            "conga" => "Dispatch: be advised, it's a conga line. Start at the back.",
+            "riot" => "Dispatch: it's a riot now. They bounce.",
+            _ => "Dispatch: they brought the parade balloon. It's got a fan like a truck.",
+        };
 
         /// <summary>A place in the pool: somebody off stage, or whoever has been lying there the longest.</summary>
         static Civilian Free(World world)
@@ -785,6 +840,17 @@ namespace PaidLeave.Sim
                 Tells.CivilianTell(world, c.id, "swing", 0.7);
                 return;
             }
+            // With their back to a wall, or in a shop with you in the door, you never get at the fan, and they never get away: then they make a run for it, past you or over you.
+            if (!blind && !s.coming && d < 2.6 && world.t > s.bumped + 5 && Turn(world, s, 15) && Charging(world) < 2 + world.officers.Count
+                && (!Nav.Walkable(world.level, c.pos, new Vec3 { x = c.pos.x - V8.Sin(c.yaw) * 1.3, y = 0, z = c.pos.z - V8.Cos(c.yaw) * 1.3 })
+                    || !Nav.Walkable(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z })))
+            {
+                var way = Nav.FindPath(world.level, c.pos, new Vec3 { x = CENTER.x, y = 0, z = CENTER.z })?.Find(q => SharedMath.Dist2d(q, c.pos) > 1) ?? new Vec3 { x = CENTER.x, y = 0, z = CENTER.z };
+                double x = way.x - c.pos.x, z = way.z - c.pos.z, l = Math.Max(0.5, V8.Hypot(x, z));
+                (s.act, s.at, s.to) = ("charge", world.t, new XZ { x = x / l, z = z / l });
+                Tells.CivilianTell(world, c.id, "swing", 0.7);
+                return;
+            }
             var (vx, vz) = (0.0, 0.0);
             double yaw = c.yaw, turn = 2.2;
             if (lead != null && !blind)
@@ -922,6 +988,8 @@ namespace PaidLeave.Sim
             c.pos.x += vx * Types.DT;
             c.pos.z += vz * Types.DT;
             Solid(world, c);
+            // A shut door goes open, belly first. (They went straight through it, and one was shut in the donut shop with nobody able to spray them.)
+            if (Turn(world, c.suit, 4) && (vx != 0 || vz != 0)) Doors.BurstDoors(world, c.pos);
             c.pos.y = SharedTerrain.HeightAt(world.level, c.pos.x, c.pos.z);
         }
         static void Solid(World world, Civilian c)
@@ -1222,7 +1290,7 @@ namespace PaidLeave.Sim
             // Winds up on the spot first, and cannot change their mind much after.
             if (since < 0.7)
             {
-                s.to = new XZ { x = ox / d, z = oz / d };
+                if (s.role is "riot" or "parade") s.to = new XZ { x = ox / d, z = oz / d };
                 Mobs.Show(c, Arms(SkeletonRules.POSES["shoved"], 0.5, 1, 0.5, 1), V8.Atan2(ox, oz), 0, 10);
                 return;
             }
@@ -1237,8 +1305,8 @@ namespace PaidLeave.Sim
             {
                 Bounce(world, c, o, s.to, rng);
                 (s.act, s.at, s.bumped) = ("spent", world.t, world.t);
-                // They come off it as well.
-                CarHit.Reel(world, c.id, new XZ { x = -s.to.x, z = -s.to.z }, 2.2);
+                // They come off it as well. (Who only wanted out is out.)
+                if (s.role is "riot" or "parade") CarHit.Reel(world, c.id, new XZ { x = -s.to.x, z = -s.to.z }, 2.2);
                 return;
             }
             if (since > 2.6 || since > 1 && went < 0.8) (s.act, s.at, s.bumped) = ("spent", world.t, world.t);

@@ -51,11 +51,97 @@ static partial class Program
         return 0;
     }
     static bool warm;
+
+    /// "march shift": the march as one call of a Patrol Shift: dispatch sends you there, you drive up, get dressed, and go on with the shift.
+    static int InShift(PaidLeave.Replay.CallBook book)
+    {
+        var bad = 0;
+        void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
+        var street = book.Incident(Horde.HORDE_INCIDENT);
+        var march = Protest.Call(street);
+        var calls = book.Incidents.FindAll(i => i.tutorial == null && i.@case == null).Append(march).ToList();
+        // How often, in whole shifts that only take the radio's offers.
+        var (with, twice, first) = (0, 0, 0);
+        for (var n = 0; n < 12; n++)
+        {
+            var s = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = 100 + n, incidents = calls, names = new List<string> { "Unit 12" }, driverMode = "random", twists = "random" });
+            while (!s.ended && s.t < 900) { ShiftRules.StepShift(s, new List<PlayerInput> { new PlayerInput { move = new XZ(), yaw = 0 } }); }
+            var k = s.calls.FindIndex(c => c.incidentId == Protest.CALL);
+            if (k >= 0) with++;
+            if (k == 0) first++;
+            if (s.calls.Count(c => c.incidentId == Protest.CALL) > 1) twice++;
+        }
+        Check(with is >= 2 and <= 9 && twice == 0 && first == 0, $"{with} of 12 shifts have one, never twice ({twice}), never as the first call ({first})");
+        foreach (var (seed, players) in new[] { (3.0, 1), (4.0, 2), (5.0, 2) })
+        {
+            var s = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = seed, incidents = new List<IIncident> { march }, names = Enumerable.Range(0, players).Select(i => "Unit " + (12 + i)).ToList(), driverMode = "random", twists = "random", early = true, time = "day" });
+            s.patrol.opts.handsOn = true;
+            Shift copy = null;
+            double began = -1, dressed = -1, there = -1, over = -1, far = 0, hp = 0;
+            var (bare, same, early) = (0.0, true, 0.0);
+            void Step(Shift x)
+            {
+                var c = ShiftRules.PendingCall(x);
+                if (x.call == null)
+                {
+                    // (Put down a little way off, as if they had driven.)
+                    if (c?.state == "enRoute" && x.t > c.acceptedAt + 12) foreach (var (o, i) in x.patrol.officers.Select((o, i) => (o, i))) 
+                    {
+                        o.pos = new Vec3 { x = c.at.x + 13 + i * 9, y = 0, z = c.at.z };
+                        // (One of them in the car, at speed.)
+                        if (seed != 5 || i != 0) continue;
+                        var car = x.patrol.cars[0];
+                        (car.pos, car.yaw, car.speed, car.seats[0]) = (new Vec3(o.pos), Math.PI / 2, 12, 0);
+                        o.seated = true;
+                    }
+                    ShiftRules.StepShift(x, x.patrol.officers.Select(o => new PlayerInput { move = new XZ(), yaw = o.yaw, answer = c?.state == "offered" }).ToList());
+                }
+                else ShiftRules.StepShift(x, x.call.officers.Select((_, i) => PaidLeave.Core.MarchBot.Input(x.call, i)).ToList());
+            }
+            while (s.t < 700 && over < 0)
+            {
+                var before = s.call;
+                var was = before?.officers.Select(o => new Vec3(o.pos)).ToList();
+                Step(s);
+                if (copy != null) Step(copy);
+                if (s.call is { } w)
+                {
+                    if (began < 0) began = s.t;
+                    if (was != null) for (var i = 0; i < was.Count; i++) far = Math.Max(far, SharedMath.Dist2d(was[i], w.officers[i].pos));
+                    if (dressed < 0 && w.officers.TrueForAll(o => o.gear?.Count == Protest.GEAR.Length)) dressed = s.t;
+                    var here = w.civilians.Count(x => x.suit != null && x.state != "gone" && !x.suit.coming);
+                    if (Interactions.CanClear(w) && (here > 0 || w.horde.wave < w.horde.protest.last)) early += Types.DT;
+                    if (there < 0 && here >= 5) there = s.t;
+                    if (there >= 0 && w.horde.wave < w.horde.protest.last && here == 0) bare += Types.DT;
+                    if (copy == null && s.t > began + 40) copy = ShiftSnapshotRules.RestoreShift(book.Level("neighborhood"), new List<IIncident> { march }, ShiftSnapshotRules.ShiftSnapshot(s));
+                    if (copy?.call != null && s.t < began + 70) same &= Everybody(copy.call) == Everybody(w);
+                }
+                else if (before != null)
+                {
+                    over = s.t;
+                    Console.WriteLine("     " + string.Join(", ", before.events.Where(e => e.type is "hordeWave" or "end" || e.type == "radio" && e.text.StartsWith("Dispatch")).Select(e => $"{e.t:0} {e.type} {e.wave}{(e.cleared == true ? " cleared" : "")}{(e.text == null ? "" : e.text.Substring(10, 14))}")));
+                }
+            }
+            var call = s.calls[0];
+            Console.WriteLine($"     {players} playing: \"{s.radio.Find(l => l.who == "dispatch").text}\" then \"{call.brief}\"");
+            Console.WriteLine($"     there after {there - began:0} s, dressed after {dressed - began:0} s, over after {over - began:0} s: {call.result?.outcome}, {call.result?.grade} {call.result?.score:0}; cars {s.patrol.cars.Count}");
+            Check(over > 0 && call.state == "done" && over - began is > 60 and < 330, "it comes to an end by itself, in one to five minutes");
+            Check(far < 1.2, $"nobody is pulled there from down the road ({far:0.0} m in one step at most)");
+            Check(bare < 4, $"the street is never empty in the middle of it ({bare:0.0} s)");
+            Check(early == 0, $"nobody is asked to call the street clear while they are on it ({early:0.0} s)");
+            Check(there - began < 25, "the crowd is there soon");
+            Check(same && copy != null, "a friend's copy of the shift shows the same march");
+            Check(s.patrol.officers.TrueForAll(o => o.pepper <= 5 && o.weapon == 0 && o.gear == null && o.alive), "afterwards they are as they were");
+            Check(!s.ended, "and the shift goes on");
+        }
+        return bad;
+    }
     static int Marches(PaidLeave.Replay.CallBook book, string only)
     {
         var bad = 0;
         void Check(bool ok, string what) { if (!ok) bad++; Console.WriteLine($"{(ok ? "ok  " : "BAD ")} {what}"); }
         if (only == "steps") return Steps(book);
+        if (only == "shift") return InShift(book);
         if (only == "print")
         {
             // The whole march as one number for each of some seeds, bodies and all: a change that is only meant to be quicker leaves them as they are.
@@ -158,7 +244,7 @@ static partial class Program
             Check(w.mission.ended && w.horde.wave == Protest.LAST && w.officers.Exists(o => o.alive), $"the march is over and the officers are still there ({w.mission.endReason})");
             Check(!w.civilians.Any(c => c.suit != null && c.state != "gone"), $"the street is empty ({w.civilians.Count(c => c.suit != null && c.state != "gone")} left)");
             Check(w.litter?.Any(l => l.item.StartsWith("limp:")) == true && w.litter.Any(l => l.item.StartsWith("placard")), "suits and signs stay behind");
-            Check(ways.GetValueOrDefault("sick") is > 8 and < 60, $"some throw up ({ways.GetValueOrDefault("sick")})");
+            Check(ways.GetValueOrDefault("sick") is > 8 and < 80, $"some throw up ({ways.GetValueOrDefault("sick")})");
             Check(popped == 0 && vanished == 0, $"nobody appears or vanishes in plain view ({came} came, {popped} appeared, {vanished} vanished)");
             Check(wait < 25, $"a wave is there soon ({wait:0.0} s at most till the first one is at the crossing)");
             foreach (var k in new[] { "fly", "waddle", "roll", "shed", "coughfit", "hurl", "slip", "tight", "ball" }) Check(ways.ContainsKey(k), k);

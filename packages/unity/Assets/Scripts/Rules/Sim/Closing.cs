@@ -136,6 +136,8 @@ namespace PaidLeave.Sim
 
         public static void UpdateClosing(World w)
         {
+            // (A march is not one person you can walk away from.)
+            if (Protest.On(w)) return;
             var m = w.mission;
             if (Off(w) || m.ended || !w.officer.alive || w.officer.down != null) return;
             var real = w.incident.real != null;
