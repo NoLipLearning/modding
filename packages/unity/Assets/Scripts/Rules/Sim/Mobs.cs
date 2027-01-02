@@ -65,6 +65,8 @@ namespace PaidLeave.Sim
         public double lastX, lastZ, markX, markZ;
         /// <summary>Somebody is falling against them: when it reaches them (0: nobody), which way and how hard.</summary>
         public double topple, toppleX, toppleZ, toppleV;
+        /// On the way out from among the fallen, until then: no other fright turns them round.
+        public double outBy;
         public double stuck;
         /// <summary>Ticks between two people on the ground with no way out.</summary>
         public double wedged;
@@ -126,8 +128,10 @@ namespace PaidLeave.Sim
         const double REACH = 0.3;
         /// <summary>Beside somebody on their knees (m).</summary>
         const double LOW = 0.76;
+        /// <summary>And in front of somebody getting up, where their head is, this much further (m).</summary>
+        const double HEAD = 0.4;
         /// <summary>And nobody's feet come nearer than this to somebody who lies there, measured from the middle of them (m).</summary>
-        const double LIE = 0.6, KNEES = 0.75;
+        const double LIE = 0.6, KNEES = 0.75, NEXT_TO = 0.8;
         /// <summary>Standing in a crowd they are this far apart (m).</summary>
         const double APART = 0.8;
         const double R = 0.28;
@@ -281,7 +285,7 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians)
             {
                 var m = c.mob;
-                if (m == null || m.held || !Up(c)) continue;
+                if (m == null || m.held || !Up(c) || world.t < m.outBy) continue;
                 var d = Math.Sqrt((c.pos.x - x) * (c.pos.x - x) + (c.pos.z - z) * (c.pos.z - z));
                 if (d > r) continue;
                 // A shot sends nearly everybody off. Anything less, only those right beside it; the others jump, and then look.
@@ -434,6 +438,7 @@ namespace PaidLeave.Sim
                 if (c.state == "down")
                 {
                     if (!m.held) Show(c, SkeletonRules.POSES["down"], c.yaw, 0, 9);
+                    Turns(world, c);
                     continue;
                 }
                 double x = c.pos.x, z = c.pos.z;
@@ -462,7 +467,7 @@ namespace PaidLeave.Sim
                     if (own && Runs(c) && world.rising?[c.id] == null && floor.Lying(c.pos.x, c.pos.z, out _, out _) < LIE - 0.08 && ++m.wedged > 4)
                     {
                         m.wedged = 0;
-                        Act(c, "duck", world.t + 0.8 + m.nerve);
+                        if (!Out(world, c, solids)) Act(c, "duck", world.t + 0.8 + m.nerve);
                     }
                 }
                 else m.wedged = 0;
@@ -487,6 +492,8 @@ namespace PaidLeave.Sim
                 (m.lastX, m.lastZ) = (c.pos.x, c.pos.z);
                 // Still getting up they aren't stuck, and their legs don't run.
                 var rises = world.rising?[c.id] != null;
+                // Nobody crouches among those who lie there while there is a way out.
+                if (m.act == "duck" && !rises && !reeling && c.state == "idle" && floor.Lying(c.pos.x, c.pos.z, out _, out _) < NEXT_TO) Out(world, c, solids);
                 Stuck(world, c, rises ? 0 : want);
                 Show(c, Pose(world, c, reeling), yaw, rises ? 0 : Math.Min(speed, got), c.mob.act == "flinch" || c.mob.act == "duck" ? 14 : 7);
             }
@@ -512,26 +519,55 @@ namespace PaidLeave.Sim
                         if (n == i || c.mob == null || o.mob != null && n < i || !Stands(world, o)) continue;
                         double x = c.pos.x - o.pos.x, z = c.pos.z - o.pos.z, d = Math.Sqrt(x * x + z * z);
                         if (d < 0.01) (x, z, d) = (V8.Sin(c.mob.beat) * 0.01, V8.Cos(c.mob.beat) * 0.01, 0.01);
-                        var (room, mine) = Room(c, o, x, z, d);
+                        var (room, mine) = Room(world, c, o, x, z, d);
                         if (d >= room - 1e-4) continue;
                         // Twenty centimetres a tick at most.
                         var k = Math.Min(Runs(c) || Runs(o) || d < BODY ? 0.2 : 0.03, room - d) / d;
                         if (o.mob == null) mine = 1;
-                        c.pos.x += x * k * mine;
-                        c.pos.z += z * k * mine;
-                        Settle(world, c, solids);
-                        if (o.mob != null)
-                        {
-                            o.pos.x -= x * k * (1 - mine);
-                            o.pos.z -= z * k * (1 - mine);
-                            Settle(world, o, solids);
-                        }
+                        // On all fours they shuffle aside; the others step back for them.
+                        bool low = world.rising?[c.id] != null, other = world.rising?[o.id] != null;
+                        if (low || other) k = Math.Min(k, 0.05 / d);
+                        if (low && other && round > 0) continue;
+                        Aside(world, c, x * k * mine, z * k * mine, solids);
+                        if (o.mob != null) Aside(world, o, -x * k * (1 - mine), -z * k * (1 - mine), solids);
                         any = true;
                     }
                 }
                 if (!any) return;
                 // Out of each other's way, but not onto somebody who lies there.
                 if (floor.lying.Count > 0) foreach (var c in floor.all) if (c.mob != null && world.rising?[c.id] == null && Stands(world, c) && OffLying(world, c)) Settle(world, c, solids);
+            }
+        }
+        /// <summary>One after the other: nobody starts getting up where their head would meet that of somebody who is doing so already.</summary>
+        static void Turns(World world, Civilian c)
+        {
+            // They make up their mind twice: as they are first drawn moving (Ragdolls.EARLY), and as they push themselves up.
+            const double EARLY = 1.3, FRONT = 0.75, CLOSE = 0.7;
+            if (!(world.bodies?[c.id] is { upAt: { } at } mine) || mine.rd == null || world.t >= at) return;
+            var last = world.t >= at - Types.DT * 1.5;
+            if (!last && (world.t < at - EARLY - Types.DT * 1.5 || world.t >= at - EARLY)) return;
+            static (double x, double z, double tx, double tz) On(Ragdoll rd)
+            {
+                int hips = (int)RagdollBody.P.pelvis * 3;
+                var way = Bodies.HeadWay(rd);
+                return (rd.pos[hips], rd.pos[hips + 2], V8.Sin(way) * FRONT, V8.Cos(way) * FRONT);
+            }
+            var (x, z, tx, tz) = On(mine.rd);
+            foreach (var o in world.civilians)
+            {
+                if (o == c || !Near(o.pos, c.pos, 3)) continue;
+                double ox, oz, ux, uz;
+                if (world.rising?[o.id] != null) (ox, oz, ux, uz) = (o.pos.x, o.pos.z, V8.Sin(o.yaw) * FRONT, V8.Cos(o.yaw) * FRONT);
+                else if (o.state == "down" && world.bodies[o.id] is { upAt: { } up } b && b.rd != null && world.t >= up - (last ? 0 : EARLY)) (ox, oz, ux, uz) = On(b.rd);
+                else continue;
+                for (var i = 0; i <= 3; i++)
+                    for (var j = 0; j <= 3; j++)
+                    {
+                        double dx = x + tx * i / 3 - ox - ux * j / 3, dz = z + tz * i / 3 - oz - uz * j / 3;
+                        if (dx * dx + dz * dz > CLOSE * CLOSE) continue;
+                        mine.upAt = at + 0.4;
+                        return;
+                    }
             }
         }
         /// <summary>Two of them landing in the same place roll off each other, as long as they haven't come to rest.</summary>
@@ -548,11 +584,11 @@ namespace PaidLeave.Sim
             void Shift(Ragdoll rd, double x, double z)
             {
                 int hips = (int)RagdollBody.P.pelvis * 3, head = (int)RagdollBody.P.head * 3;
-                foreach (var k in new ReadOnlySpan<int>(new[] { hips, head }))
+                foreach (var k in new ReadOnlySpan<int>(new[] { hips, head, (int)RagdollBody.P.footL * 3, (int)RagdollBody.P.footR * 3 }))
                 {
                     var at = new Vec3 { x = rd.pos[k] + x, y = 0, z = rd.pos[k + 2] + z };
                     var (ax, az) = (at.x, at.z);
-                    Player.Collide(at, 0.2, solids, world.level.bounds);
+                    Player.Collide(at, 0.35, solids, world.level.bounds);
                     if (at.x != ax || at.z != az) return;
                 }
                 foreach (var a in new[] { rd.pos, rd.prev, rd.lastTick })
@@ -609,10 +645,16 @@ namespace PaidLeave.Sim
         static bool Kneels(Civilian c) => c.state is "kneel" or "cower" || c.mob?.act == "duck" && c.state != "down";
         static bool Runs(Civilian c) => c.mob?.act == "flee";
         /// <summary>How far these two have to be from each other, and how much of it is up to the first. (x, z) goes from the second to the first, `d` long.</summary>
-        static (double room, double mine) Room(Civilian c, Civilian o, double x, double z, double d)
+        static (double room, double mine) Room(World world, Civilian c, Civilian o, double x, double z, double d)
         {
             static double Ahead(Civilian c, double x, double z) => Runs(c) ? Math.Max(0, x * V8.Sin(c.yaw) + z * V8.Cos(c.yaw)) : 0;
-            bool low = Kneels(c), other = Kneels(o);
+            bool low = Kneels(c), other = Kneels(o), rises = world.rising?[c.id] != null, also = world.rising?[o.id] != null;
+            if (rises || also)
+            {
+                // Somebody getting up has their head well in front of them. The others make room.
+                double Head(Civilian p, double tx, double tz) => Math.Max(0, tx * V8.Sin(p.yaw) + tz * V8.Cos(p.yaw)) * HEAD;
+                return (LOW + (rises ? Head(c, -x / d, -z / d) : 0) + (also ? Head(o, x / d, z / d) : 0), rises == also ? 0.5 : rises ? 0 : 1);
+            }
             // Hands on their head, elbows out; and whoever is on their feet steps aside.
             var wide = low || other ? LOW : 0;
             var half = low == other ? 0.5 : low ? 0 : 1;
@@ -620,6 +662,14 @@ namespace PaidLeave.Sim
             double a = Ahead(c, -x / d, -z / d), b = Ahead(o, x / d, z / d);
             // Whoever has the other in front of them keeps back.
             return (Math.Max(wide, RUNNING + REACH * Math.Max(a, b)), low != other ? half : Math.Max(0, Math.Min(1, 0.5 + (a - b) * 0.8)));
+        }
+        static void Aside(World world, Civilian c, double x, double z, List<IAabb> solids)
+        {
+            double ax = c.pos.x, az = c.pos.z;
+            (c.pos.x, c.pos.z) = (ax + x, az + z);
+            Settle(world, c, solids);
+            // Whoever is getting up is held on their spot: that goes along.
+            if (world.rising?[c.id] is { } up) (up.x, up.z) = (up.x + c.pos.x - ax, up.z + c.pos.z - az);
         }
         static void Settle(World world, Civilian c, List<IAabb> solids)
         {
@@ -815,6 +865,34 @@ namespace PaidLeave.Sim
             if (m.act == "flee") Act(c, "duck", world.t + 1 + m.nerve * 1.5);
         }
 
+        /// <summary>In among the fallen: the way out that is least out of their way, and they run there. False: there is none.</summary>
+        static bool Out(World world, Civilian c, List<IAabb> solids)
+        {
+            var m = c.mob;
+            double ax = c.pos.x - m.from.x, az = c.pos.z - m.from.z, l = Math.Sqrt(ax * ax + az * az);
+            if (l < 0.01) return false;
+            (ax, az) = (ax / l, az / l);
+            bool Open(double x, double z)
+            {
+                foreach (var b in solids) if (x > b.minX - R && x < b.maxX + R && z > b.minZ - R && z < b.maxZ + R) return false;
+                return floor.Lying(x, z, out _, out _) > LIE - 0.1;
+            }
+            for (var i = 0; i < 16; i++)
+            {
+                var turn = (i + 1) / 2 * (Math.PI / 8) * (i % 2 == 0 ? 1 : -1) * (m.beat > Math.PI ? 1 : -1);
+                double s = V8.Sin(turn), k = V8.Cos(turn), x = ax * k + az * s, z = az * k - ax * s;
+                var open = true;
+                for (var far = 0.35; open && far < 2; far += 0.3) open = Open(c.pos.x + x * far, c.pos.z + z * far);
+                if (!open) continue;
+                m.bend = turn;
+                m.then = null;
+                m.outBy = world.t + 0.9;
+                Act(c, "flee", world.t + 1.2 + m.nerve);
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>People keep out of each other. A runner bumps whoever stands there, and trips over whoever lies there.</summary>
         static void Press(World world, Civilian c, Rng rng, ref double vx, ref double vz, ref int down)
         {
@@ -913,7 +991,7 @@ namespace PaidLeave.Sim
                 (x, z) = (x / d, z / d);
                 var on = vx * x + vz * z;
                 if (on <= 0) continue;
-                var (room, _) = Room(c, o, -x * d, -z * d, d);
+                var (room, _) = Room(world, c, o, -x * d, -z * d, d);
                 var theirs = Runs(o) ? Math.Max(0, o.mob.speed * (V8.Sin(o.yaw) * x + V8.Cos(o.yaw) * z)) : 0;
                 var over = on - theirs - Math.Max(0, d - room) * 6;
                 if (over <= 0) continue;
