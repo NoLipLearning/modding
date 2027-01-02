@@ -1,0 +1,28 @@
+name: Unity new memory
+# Does a picture of three big calls take as little new memory as it did? In Unity everybody waits while memory is swept: one forgotten line in the
+# display's painter took a call from 71 pictures a second to 27 (Jan 2). Memory, not time: that is the same on every computer.
+on:
+  pull_request:
+    paths:
+      - 'packages/unity/Assets/Scripts/**'
+      - 'tools/unity/playcs/**'
+      - '.github/workflows/unity-waste.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-waste-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  waste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: npm ci
+      - run: node tools/unity/playcs/whole.mjs
+        env: { ALONE: waste }

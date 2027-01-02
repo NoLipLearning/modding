@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SENTRY } from './address.mjs';
 
 const bridge = (f) => resolve(dirname(fileURLToPath(import.meta.url)), '../bridge', f);
 const mic = bridge('mic.ts');
@@ -16,7 +17,7 @@ const SIDE = {
 const ALLOW =
   'Allow this game to use it: on a Mac in System Settings, Privacy & Security, Microphone; on Windows in Settings, Privacy & security, Microphone. Then start the game again.';
 /** Does this build send videos (bridge/sentry.ts)? If not, the game must not say so. */
-const SENDS = !!process.env.SENTRY_DSN;
+const SENDS = !!SENTRY;
 const NO_SAVE = 'The file could not be saved to your Downloads.';
 /** Eric (Dec 28): whoever sends a bug report gets no video file on their computer, unless they tick the box for one. */
 const NO_FILE = [

@@ -1060,7 +1060,11 @@ namespace PaidLeave.Core
                 double most = 0.12 + 0.6 * (1 - tight);
                 (neck.rotation.x, neck.rotation.y, neck.rotation.z) = (SharedMath.Clamp(neck.rotation.x, -most, most), SharedMath.Clamp(neck.rotation.y, -most, most), SharedMath.Clamp(neck.rotation.z, -most, most));
             }
-            if (suited) Inflatable.KeepIn(h.Dressed.carry, neck, PaidLeave.People.Rig.NeckY);
+            if (suited)
+            {
+                Inflatable.KeepIn(h.Dressed.carry, neck, PaidLeave.People.Rig.NeckY);
+                Inflatable.ArmsOut(h.Dressed.carry, h.Bones.arms, f.t);
+            }
             else if (neck.position.z != 0) neck.position.Set(0, PaidLeave.People.Rig.NeckY, 0);
             Holds.Bystander(id, h, f, c.body == null);
         }

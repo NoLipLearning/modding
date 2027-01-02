@@ -58,6 +58,13 @@ namespace PaidLeave.Core
             return next;
         }
 
+        /// The computer has just woken up and has much else to do: what came before doesn't count, and what comes now not for a while.
+        public void Woke()
+        {
+            (AvgMs, over, under, cooldown) = (budget, 0, 0, 10);
+            heavy.Clear();
+        }
+
         public void Reset(string q)
         {
             // The ladder stops at High; Ultra is a fixed choice only.

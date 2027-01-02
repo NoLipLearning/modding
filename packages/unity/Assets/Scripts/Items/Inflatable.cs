@@ -32,6 +32,8 @@ namespace PaidLeave.Items
             public readonly List<float> paint = new List<float>();
             public readonly List<int> faces = new List<int>();
             public bool limb, raw;
+            /// How many of `faces` are the skin itself: what comes after is stuck on it (eyes, beaks, sprinkles).
+            public int skin = -1;
             /// A head is large: what the cuts say of anything above the shoulders is drawn this much higher.
             public double tall = 1;
             BufferAttribute ink;
@@ -510,6 +512,7 @@ namespace PaidLeave.Items
                     s.Add(new BoxGeometry(0.02, 0.055, 0.012), 0xd8b040, new Vector3(zip[0].x, zip[0].y - 0.02, zip[0].z + 0.02));
                 }
             }
+            s.skin = s.faces.Count;
             c.more?.Invoke(s);
             return s;
         }
@@ -694,6 +697,9 @@ namespace PaidLeave.Items
             public Object3D head;
             /// How far that head was put back so as not to come out of the window.
             public readonly Vector3 kept = new Vector3();
+            /// How far each arm was turned out of the cloth last time (`ArmsOut`).
+            public ArmOut[] arms;
+            public double armsAt = double.NaN;
         }
         const string PIECE = "suit";
 

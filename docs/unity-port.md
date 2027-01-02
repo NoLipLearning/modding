@@ -9,7 +9,7 @@ No tick means nobody has looked at it closely in Unity yet; most of those run th
 
 Known to be missing:
 
-- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`; check: `tools/unity/stories/coop.sh friends`, then `tones.py` on the video), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
+- Crash reports and the video of a bug report go to Sentry (`bridge/sentry.ts`, `Net/Reports.cs`) from a build that was given `SENTRY_DSN` when the game was bundled, or finds the address in the file `.paid-leave-sentry` in the home folder of the computer that builds (`build/address.mjs`) (Eric said yes on Dec 28; the address is not in this repository). A crash goes by itself, a video only when the player presses Send. Friends' voices are on no film (`friendGraph` in `audio/sfx.ts`; check: `tools/unity/stories/coop.sh friends`, then `tones.py` on the video), and such a build leaves no video file on the player's computer unless they tick the box. A build without the address sends nothing and puts the video in the player's Downloads. A crash of Unity itself is not reported.
 - Bug reports, their film, scores and the anonymous numbers are C# (`Tape/Moments.cs`, `Net/Desk.cs`; `bridge/bugs.ts` gives them the names `app.ts` knows). `--old-reports` runs the browser's own code. `node tools/unity/reports/compare.mjs` holds the two against each other without Unity. Four things did not work in Unity before: a scored call went without its replay, a report did not say what kind of computer it came from, a film that took more than two minutes to send was given up, and nobody was told that the game ends (the quit number, and your seat in a co-op game). A crash now also says which call and seed it was.
 - Films and clips on Windows (`Assets/Scripts/Tape/FilmWindows.cs`) are written but nobody has run them.
 - The player's own voice is not on a bug video in Unity (in the browser it is, unless they are muted).
@@ -468,3 +468,6 @@ when he fights the cuffs on the ground; his own two hands overlap there; his cuf
 sleeve is a big plain shape at the side for a moment while he kneels; the glove goes a little through his palm;
 his right hand goes through the open patrol car door when he is shoved beside it (before this too); in the fight over the gun his nose fills the lens for a moment as he grabs it, and his left forearm
 lies across his chin.
+
+**New memory (Jan 2).** `ALONE=waste node tools/unity/playcs/whole.mjs` plays three big calls with the bot, paints their display as the game does and limits the new memory of a
+picture (`tools/unity/playcs/Painted.cs`). GitHub runs it with every change to the Unity scripts (`unity-waste.yml`). `ALONE=speed` tells the painter's time as well.

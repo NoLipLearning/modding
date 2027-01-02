@@ -97,7 +97,7 @@ static class Program
         var wrong = new List<string>();
         var film = new FilmDoor(tapes, films, () => true, wrong.Add);
         var gone = false;
-        var door = new ReportDoor(new Desk(posts, store, "Test OS"), away, "abc 2027-01-01", "Unity on Test OS", rec => gone ? null : "{\"whole\":" + rec["film"] + "}");
+        var door = new ReportDoor(new Desk(posts, store, "Test OS"), away, "abc 2027-01-01", "Unity on Test OS", rec => gone ? null : "{\"whole\":" + rec["film"] + "}", new Outbox(store));
         Clock.Fault = e => Must(false, "nothing goes wrong: " + e);
 
         var clock = Stopwatch.StartNew();
@@ -196,8 +196,43 @@ static class Program
         door.Send("rating", "x", null, r => said = r);
         Run(0.4);
         Must(said["ok"].IsFalse && said["reason"].Text == "Not set up.", "the server's no comes back with its reason");
-        (status, answer) = (200, "{}");
+        // Eric's seventh report in ten minutes was refused, and his words were gone (Jan 2).
         Came();
+        int Waiting() => new Outbox(store).Count;
+        Must(Waiting() == 0, "a report that arrived is not kept, nor a score");
+        door.Computer = () => Json.Object(("battery", "4 %"));
+        (status, answer) = (429, "{\"ok\":false,\"reason\":\"Too many.\"}");
+        door.Send("bug", "The seventh \u201cone\u201d", Json.Object(("call", "traffic-stop")), r => said = r);
+        Run(0.4);
+        Must(said["ok"].IsFalse && said["kept"].IsTrue && Waiting() == 1, "a report the server refuses for now is kept");
+        PaidLeave.Online.Server.Online = "http://127.0.0.1:1/";
+        door.Send("bug", "No line", Json.Object(("call", "bar-fight")), r => said = r);
+        Run(0.6);
+        Must(said["kept"].IsTrue && Waiting() == 2, "   and one without a line to the server");
+        PaidLeave.Online.Server.Online = $"http://127.0.0.1:{port}/";
+        (status, answer) = (400, "{\"ok\":false,\"reason\":\"Not a report.\"}");
+        door.Send("bug", "Never", Json.Object(("call", "x")), r => said = r);
+        Run(0.4);
+        Must(said["ok"].IsFalse && !said["kept"].IsTrue && Waiting() == 2, "one it will never take is not");
+        Must(store.Flush(), "they are on the disk");
+        using (var copy = new Store(Path.Combine(args[0], "saves")))
+            Must(new Outbox(copy).Count == 2, "   and there when the game starts again");
+        Came();
+        // The next time the game starts.
+        var next = new ReportDoor(new Desk(posts, store, "Test OS"), away, "abc 2027-01-01", "Unity on Test OS", _ => null, new Outbox(store));
+        (status, answer) = (429, "{}");
+        next.Resend(100, 700);
+        Run(0.5);
+        Must(Came().Length == 1 && Waiting() == 2, "still refused: asked once, and both stay");
+        (status, answer) = (200, "{\"ok\":true,\"issue\":13}");
+        Run(3.2);
+        var late = Came().Select(c => JObject.Parse(Encoding.UTF8.GetString(c.body))).ToArray();
+        Must(late.Length == 2 && Waiting() == 0, $"then both go out by themselves ({late.Length})");
+        Must((string)late[0]["text"] == "The seventh \u201cone\u201d" && (string)late[0]["context"]["battery"] == "4 %" && ((string)late[0]["context"]["sentLater"]).StartsWith("written 20") && (string)late[1]["text"] == "No line", "   word for word, in order, and saying when they were written");
+        Run(1.6);
+        Must(Came().Length == 0, "   once");
+        door.Computer = null;
+        (status, answer) = (200, "{}");
         door.Count(Json.Object(("type", "session")), true);
         door.Count(Json.Object(("type", "fun"), ("score", 3)), false);
         door.Flush(true);
