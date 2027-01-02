@@ -11,12 +11,12 @@ namespace PaidLeave.People
     public sealed class HeadRoom
     {
         /// Middle of a head to middle of the next, and to the line down a trunk, with room for a nose (m).
-        const double HEADS = 0.56, TRUNK = 0.39;
+        const double HEADS = 0.68, TRUNK = 0.39;
         /// As far as he straightens up (rad) and is moved (m).
         const double UP = 0.75, OFF = 0.45;
 
-        static readonly Vector3 _h = new Vector3(), _his = new Vector3(), _neck = new Vector3(), _hips = new Vector3(), _p = new Vector3(), _from = new Vector3();
-        static readonly Quaternion _was = new Quaternion(), _turn = new Quaternion();
+        static readonly Vector3 _h = new Vector3(), _his = new Vector3(), _neck = new Vector3(), _hips = new Vector3(), _p = new Vector3(), _from = new Vector3(), _nose = new Vector3(), _mask = new Vector3(), _to = new Vector3();
+        static readonly Quaternion _was = new Quaternion(), _turn = new Quaternion(), _was2 = new Quaternion();
         static readonly Vector3 X = new Vector3(1, 0, 0);
 
         static Vector3 Head(Bones b, Vector3 to)
@@ -25,22 +25,56 @@ namespace PaidLeave.People
             return b.neck.LocalToWorld(to.Set(0, Rig.HeadY, 0));
         }
 
-        /// How deep his head is in the head or trunk measured last; `_from` is the spot it is in.
+        /// Out from the middle of a head: the tip of a nose, the front of an oxygen mask (m); and the room each of them keeps.
+        const double NOSE = 0.3, MASK = 0.26, NOSE_OFF = 0.33, MASK_OFF = 0.34;
+
+        static void In(Vector3 mine, Vector3 his, double apart, ref double deep)
+        {
+            var d = apart - mine.DistanceTo(his);
+            if (d <= deep) return;
+            deep = d;
+            _from.Copy(his);
+        }
+
+        /// How deep his head, nose and all, is in the head (with a mask on it) or trunk measured last; `_from` is the spot it is in.
         static double Deep(Bones b)
         {
             Head(b, _h);
-            var deep = HEADS - _h.DistanceTo(_his);
-            _from.Copy(_his);
-            for (var i = 0; i <= 4; i++)
-            {
-                _p.LerpVectors(_neck, _hips, i / 4.0);
-                var d = TRUNK - _h.DistanceTo(_p);
-                if (d <= deep) continue;
-                deep = d;
-                _from.Copy(_p);
-            }
+            b.neck.LocalToWorld(_nose.Set(0, Rig.HeadY, NOSE));
+            var deep = -9.0;
+            In(_h, _his, HEADS, ref deep);
+            In(_nose, _his, NOSE_OFF, ref deep);
+            In(_h, _mask, MASK_OFF, ref deep);
+            for (var i = 0; i <= 4; i++) In(_h, _p.LerpVectors(_neck, _hips, i / 4.0), TRUNK, ref deep);
             return deep;
         }
+
+        /// A hand on the patient's chest has no fingers in his face: the arm is turned out of it at the shoulder.
+        static void HandsOut(Bones b)
+        {
+            foreach (var arm in b.arms)
+                for (var i = 0; i < 4; i++)
+                {
+                    arm.hand.UpdateWorldMatrix(true, false);
+                    var deep = 0.0;
+                    for (var j = 0; j < 3; j++)
+                    {
+                        arm.hand.LocalToWorld(_p.Set(0, -0.07 * j, 0));
+                        var d = FINGERS - _p.DistanceTo(_his);
+                        if (d <= deep) continue;
+                        deep = d;
+                        _from.Copy(_p);
+                    }
+                    if (deep <= 0.002) break;
+                    arm.sh.LocalToWorld(_p.Set(0, 0, 0));
+                    // From the shoulder to the finger now, and to where it has to go; both in the chest's space.
+                    _was2.Copy(b.spine.GetWorldQuaternion(_turn)).Invert();
+                    _to.SubVectors(_from, _his).Normalize().MultiplyScalar(deep * 1.1).Add(_from).Sub(_p).ApplyQuaternion(_was2).Normalize();
+                    _from.Sub(_p).ApplyQuaternion(_was2).Normalize();
+                    arm.sh.quaternion.Premultiply(_turn.SetFromUnitVectors(_from, _to));
+                }
+        }
+        const double FINGERS = 0.25;
 
         /// How far a medic has straightened up and is drawn off his place, so that he never jerks.
         sealed class Kept { public double lean, x, z, t = -9; }
@@ -65,6 +99,7 @@ namespace PaidLeave.People
             if (V8.Hypot(b.root.position.x - _hips.x, b.root.position.z - _hips.z) > 2.2) return false;
             Head(him, _his);
             him.neck.LocalToWorld(_neck.Set(0, 0, 0));
+            him.neck.LocalToWorld(_mask.Set(0, Rig.HeadY - 0.05, MASK));
             return true;
         }
 
@@ -128,6 +163,8 @@ namespace PaidLeave.People
             }
             (k.lean, k.x, k.z) = (lean, x, z);
             Put(b, lean, x, z);
+            foreach (var man in patients)
+                if (man != null && man.Bones != b && See(b, man.Bones)) HandsOut(b);
             b.root.UpdateWorldMatrix(true, true);
         }
     }
