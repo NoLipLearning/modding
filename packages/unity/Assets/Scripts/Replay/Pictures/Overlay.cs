@@ -338,21 +338,26 @@ namespace PaidLeave.Replay
             // With a press statement the summary takes the left column and the statement the right.
             var press = s.plan.press ?? new List<string>();
             if (press.Count > 0) PressPanel(ctx, press);
-            foreach (var line in s.plan.summary)
+            var lines = s.plan.summary.Select(l => WrapLines(ctx, l, press.Count > 0 ? 560 : 980, 22)).ToList();
+            // A long summary draws closer together, so that it ends above the newspaper.
+            var room = (NewsTop(ctx, s) - 14 - y) / (lines.Sum(ls => ls.Count * 32 + 10) + 20);
+            var tight = Math.Min(1, room);
+            var size = Math.Min(22, Math.Floor(32 * tight * 0.8));
+            foreach (var ls in lines)
             {
-                foreach (var l in WrapLines(ctx, line, press.Count > 0 ? 560 : 980, 22))
+                foreach (var l in ls)
                 {
-                    ctx.Font = "500 22px \"Barlow\",sans-serif";
+                    ctx.Font = $"500 {(int)size}px \"Barlow\",sans-serif";
                     ctx.FillStyle = "#e6e8ec";
                     ctx.TextAlign = "left";
                     ctx.FillText(l, 150, y);
-                    y += 32;
+                    y += 32 * tight;
                 }
-                y += 10;
+                y += 10 * tight;
             }
             var o = s.plan.shots.Count(x => x.by == "officer");
             var d = s.plan.shots.Count(x => x.by == "driver");
-            Txt(ctx, $"ROUNDS FIRED — OFFICER: {o}   DRIVER: {d}", 150, y + 20, 16, "#aab2c0");
+            Txt(ctx, $"ROUNDS FIRED — OFFICER: {o}   DRIVER: {d}", 150, y + 20 * tight, 16, "#aab2c0");
             NewsClip(ctx, s);
         }
 
@@ -390,6 +395,9 @@ namespace PaidLeave.Replay
         }
 
         /// The fake local-news clipping along the bottom of the end card.
+        /// Above the buttons, which covered its last line.
+        static double NewsTop(Pen ctx, OverlayState s) =>
+            Math.Min(H - 70, s.floor - 8) - (s.plan.news == null ? 0 : 84 + WrapLines(ctx, s.plan.news.headline, W - 340, 28).Count * 32);
         static void NewsClip(Pen ctx, OverlayState s)
         {
             var n = s.plan.news;
@@ -397,8 +405,7 @@ namespace PaidLeave.Replay
             const double x = 150, w = W - 300;
             var head = WrapLines(ctx, n.headline, w - 40, 28);
             var h = 84 + head.Count * 32;
-            // Above the buttons, which covered its last line.
-            var y = Math.Min(H - 70, s.floor - 8) - h;
+            var y = NewsTop(ctx, s);
             ctx.FillStyle = "#ece6d6";
             ctx.FillRect(x, y, w, h);
             ctx.FillStyle = "#1a1812";

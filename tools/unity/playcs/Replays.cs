@@ -90,6 +90,13 @@ static partial class Sweep
             k.Want(p.Phase == "outro", $"{call}: the video comes to its summary");
             if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot("summary-" + call);
             k.Want(k.Lowest("italic 18px") < k.App.Video.Page.Floor, $"{call}: the newspaper ends above the buttons ({k.Lowest("italic 18px"):0}, and they begin at {k.App.Video.Page.Floor:0})");
+            // With a long summary and a headline of two lines as well.
+            p.ThePlan.summary.AddRange(Enumerable.Repeat("One more sentence that is long enough to need two lines beside the press release of the department.", 3));
+            p.ThePlan.news.headline += ", and a Second Line Because This Headline Goes On for a While";
+            k.Turn(0.3, null);
+            if (Environment.GetEnvironmentVariable("SHOTS") != null) k.Shot("long-" + call);
+            var (rounds, paper) = (k.Row("ROUNDS FIRED"), k.Row(p.ThePlan.news.paper));
+            k.Want(rounds > 220 && rounds < paper - 30, $"{call}: a long summary ends above the newspaper ({rounds:0}, and its name is at {paper:0})");
             k.Want(!k.Edged("FOR IMMEDIATE RELEASE"), $"{call}: the press release has no dark edge round its words");
             k.App.Video.Videos.Exit();
         }
