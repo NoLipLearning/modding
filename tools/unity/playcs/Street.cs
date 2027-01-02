@@ -144,6 +144,44 @@ static partial class Sweep
         k.Want(Ids().SequenceEqual(new[] { "ask:street:ask", "ask:street:id" }), $"in cuffs they can still be asked ({string.Join(", ", Ids())})");
         Free(calm);
 
+        // The line goes along the sidewalk, not into the lane, where cars went by at arm's length (film, Jan 2).
+        int onWalk = 0, intoRoad = 0;
+        foreach (var wi in folk)
+        {
+            var w = W().walkers[wi];
+            if (Sim.StreetWork.OnRoad(W(), w.pos.x, w.pos.z)) continue;
+            for (var a = 0; a < 8; a++)
+            {
+                var o = new Sim.Officer { pos = new Sim.Vec3 { x = w.pos.x + Math.Sin(a * Math.PI / 4) * 1.5, y = 0, z = w.pos.z + Math.Cos(a * Math.PI / 4) * 1.5 } };
+                var way = Sim.StreetWork.Line(W(), w, o);
+                onWalk++;
+                if (Enumerable.Range(1, 9).Any(n => Sim.StreetWork.OnRoad(W(), w.pos.x + way.x * 0.3 * n, w.pos.z + way.z * 0.3 * n, 0))) intoRoad++;
+            }
+        }
+        k.Want(onWalk > 50 && intoRoad == 0, $"the line stays off the road ({intoRoad} of {onWalk} lead into it)");
+
+        // Somebody who is on the road already: the cars wait for them, and honk.
+        {
+            var w = W().walkers[calm];
+            var car = W().cars.Where(c => c.ai?.mode == "drive" && c.rail == null && Math.Abs(c.speed) > 4)
+                .FirstOrDefault(c => Sim.StreetWork.OnRoad(W(), c.pos.x + Math.Sin(c.yaw) * 16, c.pos.z + Math.Cos(c.yaw) * 16));
+            k.Want(car != null, "a car is driving on a straight road");
+            if (car != null)
+            {
+                double fx = Math.Sin(car.yaw), fz = Math.Cos(car.yaw), near = 99;
+                w.pos = new Sim.Vec3 { x = car.pos.x + fx * 16, y = 0, z = car.pos.z + fz * 16 };
+                W().officer.pos = new Sim.Vec3 { x = w.pos.x + fx * 2, y = 0, z = w.pos.z + fz * 2 };
+                w.stop = new Sim.Stop { by = 0, phase = "held", work = "test", step = 3, gone = 0, at = W().t, way = new Sim.XZ { x = fz, z = -fx } };
+                Go(7, () =>
+                {
+                    foreach (var c in W().cars) if (Math.Abs(c.speed) > 1) near = Math.Min(near, Sim.EmsCrew.Clearance(c, w.pos));
+                    return !Sim.StreetWork.OnTheLine(w);
+                });
+                k.Want(near > 1.2, $"cars stop for somebody walking the line on the road (nearest moving one {near:0.0} m)");
+                Free(calm);
+            }
+        }
+
         // A co-op copy of the world carries all of it.
         var one = new Sim.Stop { work = "test", step = 3, at = 4, did = new List<string> { "test" }, way = new Sim.XZ(), gone = 1 };
         var two = new Sim.Stop(one);

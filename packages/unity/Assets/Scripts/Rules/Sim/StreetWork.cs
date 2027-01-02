@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PaidLeave.Sim
 {
@@ -207,17 +208,27 @@ namespace PaidLeave.Sim
 
         internal const double NINE = 2.7;
 
-        /// <summary>A way to walk with nothing in it: across in front of the officer, or whichever way is open longest.</summary>
-        internal static XZ Line(World world, Walker w, Officer o)
+        /// <summary>Is this on the road, or a step from it?</summary>
+        public static bool OnRoad(World world, double x, double z, double by = 0.4) =>
+            world.level.surfaces?.Exists(r => r.kind == "road" && x > r.area.minX - by && x < r.area.maxX + by && z > r.area.minZ - by && z < r.area.maxZ + by) == true;
+
+        /// <summary>On the line, and it leads over the road: the cars wait for it (Traffic.cs).</summary>
+        internal static bool LineOnRoad(World world, Walker w) => OnTheLine(w) && OnRoad(world, w.pos.x, w.pos.z);
+
+        /// <summary>
+        /// A way to walk with nothing in it: across in front of the officer, or whichever way is open longest. Along the
+        /// sidewalk: on film (Jan 2) it led into the lane, and cars went by at arm's length.
+        /// </summary>
+        public static XZ Line(World world, Walker w, Officer o)
         {
             double dx = w.pos.x - o.pos.x, dz = w.pos.z - o.pos.z, l = Js.Or(V8.Hypot(dx, dz), 1);
             XZ best = null;
             double far = -1;
-            foreach (var turn in new[] { Math.PI / 2, -Math.PI / 2, Math.PI / 4, -Math.PI / 4, 0 })
+            foreach (var turn in new[] { 6, -6, 7, -7, 5, -5, 4, -4, 3, -3, 8, -8, 2, -2, 1, -1, 0 }.Select(n => n * Math.PI / 12))
             {
                 double c = V8.Cos(turn), s = V8.Sin(turn);
                 var dir = new XZ { x = (dx * c - dz * s) / l, z = (dx * s + dz * c) / l };
-                var open = 0.0;
+                double open = 0, road = 0;
                 for (; open < NINE + 0.3; open += 0.3)
                 {
                     var p = new Vec3(w.pos) { x = w.pos.x + dir.x * (open + 0.3), z = w.pos.z + dir.z * (open + 0.3) };
@@ -225,7 +236,9 @@ namespace PaidLeave.Sim
                     VehicleRules.CollideCars(world, at, 0.3);
                     Player.Collide(at, 0.3, StopCar.GeometryNow(world).solids, world.level.bounds);
                     if (V8.Hypot(at.x - p.x, at.z - p.z) > 0.02) break;
+                    if (OnRoad(world, p.x, p.z)) road += 0.3;
                 }
+                open -= road * 0.7;
                 if (open > far + 0.01) (best, far) = (dir, open);
             }
             return best;
