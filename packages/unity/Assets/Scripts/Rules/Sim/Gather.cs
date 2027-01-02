@@ -117,6 +117,9 @@ namespace PaidLeave.Sim
 
         /// <summary>So many people within this distance of an officer (m) are enough; those further off than the other have gone out of their life.</summary>
         const int ENOUGH = 14;
+        /// <summary>Fewer than this close by (m), and a few more may come as long as they walk right past the officer.</summary>
+        const int CLOSE = 4, MOST = 18;
+        const double CLOSE_BY = 20;
         const double NEAR_BY = 60, FAR_OFF = 85;
         /// <summary>A place on somebody's walk, and the corner they walk to from there.</summary>
         sealed class Step { public Walk walk; public int next; public double x, z, dx, dz, along; }
@@ -146,9 +149,14 @@ namespace PaidLeave.Sim
             if (eyes.Count == 0) return;
             var me = eyes[(int)(world.tick / 30 % eyes.Count)];
             double To(Vec3 e, double x, double z) => Math.Sqrt((e.x - x) * (e.x - x) + (e.z - z) * (e.z - z));
-            var near = 0;
-            foreach (var w in world.walkers) if (w.down != true && w.post == null && To(me, w.pos.x, w.pos.z) < NEAR_BY) near++;
-            if (near >= ENOUGH) return;
+            int near = 0, close = 0;
+            foreach (var w in world.walkers)
+            {
+                if (w.down == true || w.post != null || To(me, w.pos.x, w.pos.z) is var off && off >= NEAR_BY) continue;
+                near++;
+                if (off < CLOSE_BY) close++;
+            }
+            if (near >= (close < CLOSE ? MOST : ENOUGH)) return;
             // The group that is furthest off, with nobody in it who has something else on.
             var bands = new SortedDictionary<double, (double far, List<Walker> who)>();
             foreach (var w in world.walkers)
@@ -165,13 +173,18 @@ namespace PaidLeave.Sim
             foreach (var b in bands.Values) if (b.far > most && !b.who.Exists(w => Seen(world.level, eyes, w.pos.x, w.pos.z))) (most, go) = (b.far, b.who);
             if (go == null) return;
             var rng = RngRules.CreateRng(Js.Ushr(Js.Xor32(world.seed, world.tick * 7919 + 0x2f6d), 0));
-            var all = StepsOf(world.level);
+            // Best of all those who walk right past the officer from there; they also come who only pass through the street.
+            List<Step> past = new List<Step>(), others = new List<Step>();
+            foreach (var s in StepsOf(world.level))
+            {
+                if (To(me, s.x, s.z) is var d && (d < 26 || d > NEAR_BY) || !Traffic.RunsNow(world, s.walk.when)) continue;
+                (Passes(s, me) ? past : others).Add(s);
+            }
             for (var k = 0; k < 24; k++)
             {
+                var all = past.Count > 0 && (k < 16 || near >= ENOUGH) ? past : others;
+                if (all.Count == 0 || near >= ENOUGH && all == others) return;
                 var s = all[(int)Math.Floor(rng.Next() * all.Count)];
-                // Not in the next street already, and for the first few tries only those who come this way.
-                double d = To(me, s.x, s.z);
-                if (d < 26 || d > NEAR_BY || k < 14 && (me.x - s.x) * s.dx + (me.z - s.z) * s.dz < 0 || !Traffic.RunsNow(world, s.walk.when)) continue;
                 var fits = true;
                 for (var i = 0; fits && i < go.Count; i++)
                 {
@@ -192,6 +205,23 @@ namespace PaidLeave.Sim
             }
         }
 
+        /// <summary>Whoever walks on from there comes within a few steps of this spot, before or after the next corner.</summary>
+        static bool Passes(Step s, Vec3 me)
+        {
+            double x = s.x, z = s.z, left = 75;
+            var points = s.walk.points;
+            for (int i = s.next, k = 0; k < points.Count && left > 0; k++, i = (i + 1) % points.Count)
+            {
+                double dx = points[i].x - x, dz = points[i].z - z, l = Math.Sqrt(dx * dx + dz * dz);
+                if (l < 0.01) continue;
+                var on = Math.Max(0, Math.Min(Math.Min(l, left), ((me.x - x) * dx + (me.z - z) * dz) / l));
+                double ox = me.x - x - dx / l * on, oz = me.z - z - dz / l * on;
+                if (ox * ox + oz * oz < 36) return true;
+                (x, z, left) = (points[i].x, points[i].z, left - l);
+            }
+            return false;
+        }
+
         /// <summary>One of them could see some of somebody who stands there, whichever way they look. Cars and trees hide nobody.</summary>
         public static bool Seen(Level level, List<Vec3> eyes, double x, double z)
         {
@@ -200,11 +230,11 @@ namespace PaidLeave.Sim
             foreach (var e in eyes)
             {
                 double ex = e.x - x, ez = e.z - z, l = Math.Max(0.1, Math.Sqrt(ex * ex + ez * ez));
-                // Both shoulders (with a step to spare), over the head and at the knee.
-                for (var k = 0; k < 4; k++)
+                // From shoulder to shoulder (with a step to spare), over the head and at the knee.
+                for (var k = 0; k < 8; k++)
                 {
-                    var side = k % 2 == 0 ? 0.9 : -0.9;
-                    var to = new Vec3 { x = x + ez / l * side, y = y + (k < 2 ? 1.7 : 0.5), z = z - ex / l * side };
+                    var side = k % 4 * 0.6 - 0.9;
+                    var to = new Vec3 { x = x + ez / l * side, y = y + (k < 4 ? 1.7 : 0.5), z = z - ex / l * side };
                     var d = SharedMath.Sub(to, e);
                     var far = V8.Hypot(d.x, d.y, d.z);
                     var way = SharedMath.Normalize(d);
@@ -224,7 +254,7 @@ namespace PaidLeave.Sim
         /// <summary>`officer` and `suspect`: where they are as it starts. Null: nobody comes to this one.</summary>
         public static List<MobPlan> Plans(Level level, IIncident incident, IWorldOpts opts, XZ officer, XZ suspect)
         {
-            if (opts.patrol == true || opts.horde == true || opts.act != null || opts.driverMode == "asHappened" || incident.real != null || incident.tutorial != null) return null;
+            if (opts.patrol == true || opts.horde == true || opts.act != null || incident.real != null || incident.tutorial != null) return null;
             if (!CALLS.TryGetValue(incident.id, out var who)) return null;
             var clear = Way(level, officer, suspect);
             var all = new List<MobPlan>();

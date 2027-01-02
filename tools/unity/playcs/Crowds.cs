@@ -550,6 +550,21 @@ static partial class Program
             Check(all > 30 && same < all / 12 && away > all / 5 && wrong == 0, $"after a shot they stand somewhere else ({all} who ran: {same} on the old spot, {away} well away, {wrong} on the road or in a door; {before / all:0.0} m off before, {after / all:0.0} m now)");
         }
 
+        // Whatever the player chose for the driver in the settings: "as it happened" is what they come with.
+        {
+            var none = new List<string>();
+            foreach (var mode in new[] { "asHappened", "random", "comply", "flee", "fight" })
+                foreach (var id in Gather.Calls)
+                {
+                    var call = book.Incident(id);
+                    var w = WorldRules.CreateWorld(book.Level(call.level ?? "neighborhood"), call, new WorldOpts { seed = 5, driverMode = mode, twists = mode == "asHappened" ? "asHappened" : "random", crowds = true, crowd = 0.5 });
+                    if (!w.civilians.Exists(c => c.mob != null)) none.Add(mode + " " + id);
+                }
+            Check(none.Count == 0, $"every call has its onlookers, whatever the settings say about the driver ({string.Join(", ", none)})");
+            var real = book.Real.Count(i => WorldRules.CreateWorld(book.Level(i.level ?? "neighborhood"), i, new WorldOpts { seed = 5, driverMode = "asHappened", twists = "asHappened", crowds = true }).civilians.Exists(c => c.mob != null));
+            Check(real == 0, $"and the real calls are as they happened ({real} of {book.Real.Count()} have some)");
+        }
+
         // No two people beside each other in the same top.
         {
             int groups = 0, twins = 0, tops = 0, people = 0;
@@ -564,45 +579,49 @@ static partial class Program
                     groups += w.opts is WorldOpts { mobs: { } m } ? m.Count : 0;
                     for (var i = 0; i < on.Count; i++) for (var j = i + 1; j < on.Count; j++)
                     {
-                        if (on[i].c.mob.plan != on[j].c.mob.plan && SharedMath.Dist2d(on[i].c.pos, on[j].c.pos) > 6 || Wardrobe.Apart(on[i].l.top, on[j].l.top) >= Wardrobe.SAME) continue;
+                        if (on[i].c.mob.plan != on[j].c.mob.plan && SharedMath.Dist2d(on[i].c.pos, on[j].c.pos) > 6 || !Wardrobe.Alike(on[i].l.top, on[j].l.top)) continue;
                         tops++;
                         if (on[i].l.outfit == on[j].l.outfit) twins++;
                     }
                 }
             var pass = Enumerable.Range(0, 60).Select(n => Looks.StreetLook(n)).ToList();
             var walk = 0;
-            for (var n = 16; n < 60; n++) for (var j = Math.Max(0, n - 3); j < n; j++) if (Wardrobe.Apart(pass[n].top, pass[j].top) < Wardrobe.SAME) walk++;
+            for (var n = 16; n < 60; n++) for (var j = Math.Max(0, n - 3); j < n; j++) if (Wardrobe.Alike(pass[n].top, pass[j].top)) walk++;
+            Check(Wardrobe.Alike(0x30a060, 0x9ad0a0) && !Wardrobe.Alike(0x1f5a3a, 0xb8d860) && !Wardrobe.Alike(0xd02030, 0x3f74c0), "two pale greens are the same top, a dark and a light green are not");
             Check(twins == 0 && tops < people / 50, $"nobody in a group has somebody else's clothes ({people} people in {groups} groups: {twins} pairs dressed the same, {tops} in the same colour)");
             Check(walk <= 2, $"and friends on the sidewalk don't either ({walk} pairs)");
         }
 
         // The same people, but where the officer is; and nobody sees them come.
         {
-            var (by, seen, moved) = (0.0, 0, 0);
+            var (by, beside, seen, moved) = (0.0, 0.0, 0, 0);
             var w = ShiftRules.CreateShift(book.Level("neighborhood"), new ShiftOpts { seed = 12, time = "day", crowds = true, crowd = 0.5, driverMode = "random", twists = "random", length = 900, names = new List<string> { "Unit 12" }, incidents = new List<IIncident> { inc } }).patrol;
             var arrived = 0;
             var ticks = 0;
             foreach (var spot in BrainLife.WalksOf(w.level).Select(x => x.points[0]))
             {
                 (w.officer.seated, w.officer.pos) = (null, new Vec3 { x = spot.x, y = SharedTerrain.HeightAt(w.level, spot.x, spot.z), z = spot.z });
-                for (var k = 0; k < 30 * 25; k++)
+                List<Vec3> old = null;
+                for (var k = 0; k < 30 * 60; k++)
                 {
-                    var old = w.walkers.Select(x => new Vec3(x.pos)).ToList();
+                    var older = old;
+                    old = w.walkers.Select(x => new Vec3(x.pos)).ToList();
                     WorldRules.Step(w, Idle(w));
                     var eye = new List<Vec3> { Player.EyeOf(w.officer) };
                     for (var i = 0; i < old.Count; i++)
                         if (SharedMath.Dist2d(old[i], w.walkers[i].pos) > 1.5)
                         {
                             moved++;
-                            if (Gather.Seen(w.level, eye, old[i].x, old[i].z) || Gather.Seen(w.level, eye, w.walkers[i].pos.x, w.walkers[i].pos.z)) seen++;
+                            // (They went on a step first: whoever is behind a wall by then is out of sight.)
+                            if (Gather.Seen(w.level, eye, old[i].x, old[i].z) && (older == null || Gather.Seen(w.level, eye, 2 * old[i].x - older[i].x, 2 * old[i].z - older[i].z)) || Gather.Seen(w.level, eye, w.walkers[i].pos.x, w.walkers[i].pos.z)) seen++;
                         }
                     var close = w.walkers.Count(x => SharedMath.Dist2d(x.pos, w.officer.pos) < 60);
                     if (k == 0) arrived += close;
-                    if (k > 300) { by += close; ticks++; }
+                    if (k > 600) { by += close; beside += w.walkers.Count(x => SharedMath.Dist2d(x.pos, w.officer.pos) < 20); ticks++; }
                 }
             }
             var places = BrainLife.WalksOf(w.level).Count;
-            Check(moved > 0 && seen == 0 && by / ticks > 1.25 * arrived / places, $"people are where the officers are ({w.walkers.Count} out: {(double)arrived / places:0.0} within 60 m on arrival, {by / ticks:0.0} later; {moved} came round a corner, {seen} of them seen)");
+            Check(moved > 0 && seen == 0 && by / ticks > 1.25 * arrived / places, $"people are where the officers are ({w.walkers.Count} out: {(double)arrived / places:0.0} within 60 m on arrival, {by / ticks:0.0} later, {beside / ticks:0.0} of them within 20 m; {moved} came round a corner, {seen} of them seen)");
         }
         return bad;
     }

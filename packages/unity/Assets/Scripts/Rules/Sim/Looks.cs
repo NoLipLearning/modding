@@ -511,7 +511,6 @@ namespace PaidLeave.Sim
             var vests = 0;
             ILook Crowd(string id)
             {
-                bool Alike(double a, double b) => Wardrobe.Apart(a, b) < Wardrobe.SAME;
                 // How much somebody in these clothes would look like somebody who is there.
                 double Like(ILook l)
                 {
@@ -519,12 +518,14 @@ namespace PaidLeave.Sim
                     for (var i = 0; i < seen.Count; i++)
                     {
                         var (o, by) = (seen[i], seen.Count - i <= 15);
-                        if (Alike(o.top, l.top)) much += (by ? 4 : 0) + (o.outfit == l.outfit ? 6 : 0);
+                        if (Wardrobe.Alike(o.top, l.top)) much += (by ? 4 : 0) + (seen.Count - i <= 6 ? 6 : 0) + (o.outfit == l.outfit ? 6 : 0);
                         else if (by && o.outfit == l.outfit) much += 0.5;
                     }
-                    foreach (var g in groups) foreach (var o in g) if (Alike(o.top, l.top)) much += o.outfit == l.outfit ? 10 : 3;
+                    foreach (var g in groups) foreach (var o in g) if (Wardrobe.Alike(o.top, l.top)) much += o.outfit == l.outfit ? 10 : 3;
                     return much;
                 }
+                // A colour none of the last so many has: those nearest count most if there are not enough colours for all.
+                double? Other(int last, int go) => Wardrobe.Fresh(seen.GetRange(Math.Max(0, seen.Count - last), Math.Min(last, seen.Count)).ConvertAll(o => o.top), seen.Count * 7 + go);
                 ILook best = null;
                 var least = double.PositiveInfinity;
                 for (var go = 0; go < 40 && least > 0; go++)
@@ -535,7 +536,7 @@ namespace PaidLeave.Sim
                     {
                         if (Like(l) is var like && like < least) (best, least) = (new Look(l), like);
                         // The same clothes in a colour nobody near them has. (A safety vest has its own.)
-                        if (l.outfit == "hivis" || Wardrobe.Fresh(seen.GetRange(Math.Max(0, seen.Count - 15), Math.Min(15, seen.Count)).ConvertAll(o => o.top), seen.Count * 7 + go) is not { } top) break;
+                        if (l.outfit == "hivis" || (Other(15, go) ?? Other(9, go) ?? Other(5, go)) is not { } top) break;
                         if (l.bottom == l.top) l.bottom = top;
                         l.top = top;
                     }

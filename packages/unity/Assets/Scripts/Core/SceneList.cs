@@ -84,8 +84,10 @@ namespace PaidLeave.Core
         sealed class Kept { public int n, id, rev, paint, flags, still, turn, place; public double order, many; public bool on; public Quiet group; }
         sealed class Thing { public readonly double[] from = new double[10], world = new double[16]; public bool placed; public int rev, over, turn; public Kept[] kept; public Quiet quiet; public int fur = -1, coat; public Said said; }
         /// What was written down for somebody of a crowd when they were last looked at, where the places are in it, and where they stood.
-        sealed class Said { public float[] numbers = new float[2048]; public int length, turn = -1; public readonly List<int> places = new List<int>(); public readonly Matrix4 back = new Matrix4(); }
+        sealed class Said { public float[] numbers = new float[2048]; public int length, turn = -1; public bool listed; public readonly List<int> places = new List<int>(), uses = new List<int>(); public readonly Matrix4 back = new Matrix4(); }
         Said saying;
+        /// Everybody who may be said again: what is written down for them names shapes and paints by number, so those are kept as long.
+        readonly List<Said> told = new List<Said>();
         /// Something that says it doesn't change (`Object3D.still`), or one version of a thing in there.
         sealed class Quiet
         {
@@ -421,6 +423,8 @@ namespace PaidLeave.Core
         {
             using var timed = Timed.Of("scene: letting go of old things");
             var left = Most;
+            // Whoever was not in the last picture is written down anew before they are shown.
+            told.RemoveAll(s => { var old = s.turn < turn - 1; if (old) s.listed = false; return old; });
             HashSet<int> used = null;
             bool Used(int id)
             {
@@ -428,6 +432,7 @@ namespace PaidLeave.Core
                 {
                     used = new HashSet<int>();
                     foreach (var k in standing) if (k.on) { used.Add(k.id); used.Add(k.paint); }
+                    foreach (var s in told) foreach (var n in s.uses) used.Add(n);
                 }
                 return used.Contains(id);
             }
@@ -513,6 +518,7 @@ namespace PaidLeave.Core
             if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0 && saying == null) { if (Stands(o, t, part, form, id, flags)) return; }
             else Always(o);
             Push(1, form.id, id);
+            if (saying != null) { saying.uses.Add(form.id); saying.uses.Add(id); }
             Push(part, kind, flags);
             Push(o.renderOrder);
             saying?.places.Add(length);
@@ -639,6 +645,7 @@ namespace PaidLeave.Core
             }
             var s = t.said ??= new Said();
             s.places.Clear();
+            s.uses.Clear();
             var start = length;
             lamp = false;
             var all = whole;
@@ -647,6 +654,7 @@ namespace PaidLeave.Core
             Below(o);
             (saying, rough) = (null, 0);
             s.turn = whole && !lamp ? turn : -1;
+            if (s.turn == turn && !s.listed) { s.listed = true; told.Add(s); }
             whole &= all;
             s.length = length - start;
             if (s.numbers.Length < s.length) s.numbers = new float[s.length * 5 / 4];

@@ -438,6 +438,25 @@ namespace PaidLeave.Sim
         /// <summary>Closer than this and two tops read as the same one across a street.</summary>
         public const double SAME = 95;
 
+        /// <summary>Two tops a player would call the same: the same colour, or the same hue a shade lighter (a pale green beside a mint one).</summary>
+        public static bool Alike(double a, double b)
+        {
+            if (Apart(a, b) < SAME) return true;
+            static (double hue, double strong, double light) Of(double c)
+            {
+                double r = Js.Shr(c, 16), g = Js.And32(Js.Shr(c, 8), 255), l = Js.And32(c, 255);
+                double hi = Math.Max(r, Math.Max(g, l)), lo = Math.Min(r, Math.Min(g, l)), d = hi - lo;
+                var hue = d == 0 ? 0 : hi == r ? (g - l) / d : hi == g ? 2 + (l - r) / d : 4 + (r - g) / d;
+                return (hue * 60, d, 0.3 * r + 0.59 * g + 0.11 * l);
+            }
+            var (p, q) = (Of(a), Of(b));
+            if (p.strong < 45 || q.strong < 45) return false;
+            var turn = Math.Abs(p.hue - q.hue) % 360;
+            // Navy and sky blue, or bottle green and lime, are two colours to everybody.
+            double dark = Math.Min(p.light, q.light), pale = Math.Max(p.light, q.light);
+            return Math.Min(turn, 360 - turn) < 20 && pale - dark < 75 && !(dark < 70 && pale > 100);
+        }
+
         /// <summary>Colours for a crowd: each of them reads as its own across a street.</summary>
         internal static readonly List<double> MANY = new List<double> {
             0xe0592f, 0x2fa39a, 0xf2c230, 0x3f74c0, 0xe88ab0, 0x5a9a3a, 0x8a4ab0, 0xe8e2d2, 0x8a3a2a, 0x2d3138, 0x1f3f7a, 0xa8d8f0, 0xb8b4a8,
@@ -449,7 +468,7 @@ namespace PaidLeave.Sim
             for (var k = 0; k < MANY.Count; k++)
             {
                 var c = MANY[(int)((n + k) % MANY.Count)];
-                if (worn.TrueForAll(w => Apart(c, w) >= SAME)) return c;
+                if (!worn.Exists(w => Alike(c, w))) return c;
             }
             return null;
         }
