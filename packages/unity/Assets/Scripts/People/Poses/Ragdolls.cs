@@ -871,13 +871,19 @@ namespace PaidLeave.People
         /// So Unity has him again, and there it is solid.
         void Again(World w, int i, Down b, IReadOnlyList<double> r)
         {
-            double Gone(int p) => V8.Hypot(r[p * 3] - b.end[p * 3], r[p * 3 + 1] - b.end[p * 3 + 1], r[p * 3 + 2] - b.end[p * 3 + 2]) * TICKS;
+            // Still on his way to where the rules have him: from where he is seen, off as fast as they say.
+            var midway = b.lean < 1;
+            var old = midway ? b.ends : b.end;
+            var now = midway ? b.end : Floats(r);
+            double Gone(int p) => V8.Hypot(now[p * 3] - old[p * 3], now[p * 3 + 1] - old[p * 3 + 1], now[p * 3 + 2] - old[p * 3 + 2]) * TICKS;
             if (Gone(2) < 1.5 || Gone(2) > 30 || !about.Exists(k => V8.Hypot(where[7 + k * 7] - r[6], where[9 + k * 7] - r[8]) < 4)) return;
             if (Hilly(w, r[6], r[8], 1, 0, -4, 0, 4) || Hilly(w, r[6], r[8], 0, 1, -4, 4)) return;
             var o = Floats(r);
+            var from = (float[])old.Clone();
+            if (midway) for (var k = 0; k < 45; k++) (from[k], o[k]) = (b.@out[k], b.@out[k] + b.end[k] - b.ends[k]);
             host.Free(i);
-            host.Throw(i, o, (float[])b.end.Clone(), 1.0 / TICKS);
-            Set(i, new Down { at = at, @out = o, was = (float[])b.end.Clone(), end = o, ends = o, back = -1, lean = 0, thrown = b.thrown, walls = b.walls });
+            host.Throw(i, o, (float[])from.Clone(), 1.0 / TICKS);
+            Set(i, new Down { at = at, @out = o, was = from, end = now, ends = now, back = -1, lean = 0, thrown = b.thrown, walls = b.walls });
             until = Math.Max(until, at + STILL + 2);
             (until, rest) = (Math.Max(until, at + SETTLE + 8), at + SETTLE);
         }
@@ -905,7 +911,7 @@ namespace PaidLeave.People
                     bodies_.RemoveAt(k--);
                 }
                 else if (Rises(w, b.thrown)) until = Math.Max(until, at + 1);
-                else if (b.lean == 1) Again(w, i, b, LimpOf(w.civilians, f, b.thrown));
+                else if (b.lean == 1 || b.led >= 0) Again(w, i, b, LimpOf(w.civilians, f, b.thrown));
             }
             if (about.Count == 0 && !bodies_.Exists(x => x.b.thrown != null && x.b.led < 0)) return;
             void Lies(string who, IReadOnlyList<double> r)

@@ -162,9 +162,11 @@ static partial class Program
             if (live != null)
                 File.WriteAllBytes(System.IO.Path.Combine(wav, $"{name}-{(on ? "on" : "off")}.raw"), heard.SelectMany(BitConverter.GetBytes).ToArray());
             Console.WriteLine();
-            // Lying still on the ground (or, thrown at furniture, on a table), or up again: nobody in the air.
-            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.Contains(':') ? 1.2 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
+            // Lying still on the ground (or, thrown at furniture, on a table or over a market stall of 1.1 m), or up again: nobody in the air.
+            var floats = (w.bodies ?? new Table<Fallen>()).Entries().Where(x => x.Item2.rd.pos[(int)RagdollBody.P.pelvis * 3 + 1] > (name == "chairs" ? 0.8 : name.Contains(':') ? 1.35 : 0.45) && (x.Item2.rd.sleeping || name == "chairs")).Select(x => x.Item1).ToList();
             var wrong = floats.Count > 0 || (on ? far.Count < 2 && name != "sidewalk" || name == "sidewalk" && (w.toppled?.Count ?? 0) < 3 : w.toppled != null);
+            // Shot again and again where he lies he slides; a shotgun used to throw him 2.5 m up, past the windows.
+            if (on && name.StartsWith("shots:")) foreach (var h in high.Where(h => h.Value > 1.6)) { wrong = true; Console.WriteLine($"    {h.Key} flew {h.Value:0.0} m up"); }
             if (name == "chairs") { Console.WriteLine($"    chairs hit: {chairs.Count} of 6"); wrong |= on && chairs.Count < 2; }
             foreach (var why in Knocked(w, real, fresh.Level(call.level), call, on, name)) { wrong = true; Console.WriteLine("    " + why); }
             if (on)
