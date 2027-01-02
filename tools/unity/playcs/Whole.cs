@@ -810,6 +810,7 @@ static partial class Program
             // Whoever is in the street, and whether it is still them after a call: made anew they held up its last picture, a black one.
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
+            var (arrivals, elsewhere) = (0, new List<string>());
             List<Caption> Words() => (List<Caption>)app.Play.GetType().GetField("captions", hidden).GetValue(app.Play);
             var (stale, stamp, first, jumps) = (0, 0.0, 0.0, new List<string>());
             var (lateOnes, slowest, wrongly, nobodies, waiting, awaited, unseen) = (0, 0, 0, 0, 0, 0, 0);
@@ -847,7 +848,7 @@ static partial class Program
                 {
                     var hour = stamped.Clock.Split(':').Select(double.Parse).ToArray();
                     var at = hour[0] * 3600 + hour[1] * 60 + hour[2] + stamped.T;
-                    if (at < stamp - 1.1 || stamp > 0 && at > stamp + 2 || CamDay.On(at) != (at < 86400 ? "2026-11-25" : "2026-11-26")) jumps.Add($"{stamp:0} to {at:0}, {CamDay.Text}");
+                    if (at < stamp - 0.01 || stamp > 0 && at > stamp + 2 || CamDay.On(at) != (at < 86400 ? "2026-11-25" : "2026-11-26")) jumps.Add($"{stamp:0} to {at:0}, {CamDay.Text}");
                     (stamp, first) = (at, first == 0 ? at : first);
                 }
                 if (wasOn && app.Play.Shift.call == null)
@@ -896,9 +897,20 @@ static partial class Program
                     (patrolled, closed) = (true, closed + 1);
                     strangers += Street().Take(street.Count).Count(h => !street.Contains(h));
                 }
+                // The first pictures in another world are of where the officer is now, not of where he was there last.
+                if (app.Play.World != oldWorld)
+                    for (var k = 0; k < 4 && app.Desk.Mode == "play"; k++)
+                    {
+                        var (was, eye, he) = (drawn, app.Views.camera.position, app.Play.World.officer.pos);
+                        Turn(1 / 1000.0);
+                        var off = Math.Sqrt(Math.Pow(eye.x - he.x, 2) + Math.Pow(eye.z - he.z, 2));
+                        if (drawn > was && ++arrivals > 0 && off > 3) elsewhere.Add($"{app.Play.World.incident.id} {k}: {off:0} m");
+                        if (k < 3) app.Play.Advance(1 / 30.0);
+                    }
             }
             Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
             Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
+            Want(elsewhere.Count == 0 && arrivals > 0, $"{arrivals} pictures right after a call began or ended, {elsewhere.Count} of them from somewhere else in town: {string.Join("; ", elsewhere.Take(5))}");
             Want(stale == 0, $"{stale} old texts were still up as a call began or ended");
             Want(jumps.Count == 0 && first > 0, $"the camera's clock went on without a jump from {first / 3600:0.00} h to {stamp / 3600:0.00} h; jumps: {string.Join("; ", jumps.Take(4))}");
             Want(waiting == 0, $"{waiting} radio lines of a call that is over still wait to be said");

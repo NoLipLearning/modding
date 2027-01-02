@@ -145,8 +145,8 @@ namespace PaidLeave.Core
         public static string Stamp(World w, Shift shift)
         {
             if (w.scene?.clock != null || shift == null) return w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock);
-            var s = Math.Max(0, Math.Round((shift.time == "day" ? 14 * 60 + 5 : shift.time == "dusk" ? 19 * 60 + 5 : 23 * 60 + 55) * 60 + shift.t - w.t));
-            return $"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00}";
+            var s = Math.Round(1000 * Math.Max(0, (shift.time == "day" ? 14 * 60 + 5 : shift.time == "dusk" ? 19 * 60 + 5 : 23 * 60 + 55) * 60 + shift.t - w.t)) / 1000;
+            return FormattableString.Invariant($"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00.000}");
         }
 
         /// The world as the display shows it, once a picture. `cues`: the setting for body language is on.

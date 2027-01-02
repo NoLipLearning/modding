@@ -541,3 +541,5 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
   a call ends, and what the street said is dropped when one begins, captions too (`NewWords` in Core/Play.cs; `ALONE=shift` checks it).
 - **A shift is one day** (Jan 2): every call's story names its own day and hour, so the camera's stamp jumped from one week to the next within a shift. In play the stamp
   counts on from the shift's start (`Stamp` in Core/PlayFacts.cs). The incident video keeps the story's day and hour, because the narrator's recordings say them out loud.
+- **A list of pictures that was left and comes back has a hole in it** (Jan 2): after a call the street's last frame was from before the call, so for two pictures the camera
+  stood where the officer had been then, and halfway. `before` in Core/Play.cs marks the last old one; `ALONE=shift` measures camera to officer after every change.

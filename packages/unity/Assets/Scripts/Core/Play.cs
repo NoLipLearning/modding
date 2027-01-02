@@ -424,6 +424,9 @@ namespace PaidLeave.Core
             if (cut) d.sound?.Speech.Cut(true);
         }
 
+        /// The last frame of this world from before we came (back) to it.
+        TypesFrame before;
+
         /// Moves the view to the shift's current world when a call starts or ends.
         void Follow()
         {
@@ -443,6 +446,7 @@ namespace PaidLeave.Core
                 c.Spoken += by;
             }
             world = w;
+            before = w.frames.LastOrDefault();
             rageUntil.Clear();
             fistAt = null;
             shoveAt = -1;

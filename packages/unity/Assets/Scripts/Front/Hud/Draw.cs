@@ -63,7 +63,7 @@ namespace PaidLeave.Front
         /// How big the camera stamp was drawn last: what sits under it keeps clear of its last line (REC).
         public static double StampScale() => stampAt;
 
-        static readonly Regex Hours = new Regex(@"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}))?\z");
+        static readonly Regex Hours = new Regex(@"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}(?:\.[0-9]+)?))?\z");
         const double BaseClock = 2 * 3600 + 14 * 60 + 7;
         static double ClockBase(string clock)
         {
