@@ -37,12 +37,20 @@ namespace PaidLeave.Core
 
             var ordinary = Book.Incidents.FindAll(i => i.tutorial == null && i.@case == null);
             var cases = Sim.Cases.CasesOf(Book.Incidents);
-            ShiftCalls = demo ? ordinary.FindAll(i => Demo.Calls.Contains(i.id)) : ordinary;
+            var listed = demo ? ordinary.FindAll(i => Demo.Calls.Contains(i.id)) : ordinary;
+            ShiftCalls = new List<Sim.IIncident>(listed);
+            // The march ("Hot Air") comes up in a shift like any other call; in the menus it has its own button.
+            if (!demo && Book.Incident(Sim.Horde.HORDE_INCIDENT) is { } street)
+            {
+                var march = Sim.Protest.Call(street);
+                Book.Add(march);
+                ShiftCalls.Add(march);
+            }
             var own = calls == null ? null : Own(calls);
             var catalog = Book.Incidents.Concat(own == null ? Enumerable.Empty<Sim.IIncident>() : own.Where(c => c.ok).Select(c => c.incident));
             Contents = new Contents
             {
-                Calls = Show(ShiftCalls), Cases = Show(demo ? cases.Take(Demo.Cases) : cases), Real = demo ? Array.Empty<Json>() : Show(Book.Real),
+                Calls = Show(listed), Cases = Show(demo ? cases.Take(Demo.Cases) : cases), Real = demo ? Array.Empty<Json>() : Show(Book.Real),
                 Catalog = catalog.Select(i => (i.id, i.level)).ToList(), Levels = AsWritten(levels),
                 FullCalls = ordinary.Count(i => !i.id.StartsWith("aftermath-", StringComparison.Ordinal)), FullCases = cases.Count,
                 Secrets = Show(Sim.SharedSecrets.TOWN_SECRETS), Personalities = Show(Sim.DriverPersonality.PERSONALITIES),

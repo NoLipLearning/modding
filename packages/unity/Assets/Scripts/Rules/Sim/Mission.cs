@@ -31,6 +31,8 @@ namespace PaidLeave.Sim
         {
             if (world.mission.ended) return;
             // The horde arena ends only when the officer goes down.
+            // (As a call in a shift the march can be closed with Code 4, like any other.)
+            if (reason == "cleared" && Protest.On(world) && world.opts.inShift == true) reason = "hordeOver";
             if (world.opts.horde == true && reason != "hordeOver") return;
             // Between calls there is no call to end: the camera went off and the picture stayed black until the next one.
             if (world.opts.patrol == true && HasCamOff(reason)) return;
