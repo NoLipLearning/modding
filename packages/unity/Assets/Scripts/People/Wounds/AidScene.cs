@@ -74,7 +74,7 @@ namespace PaidLeave.People
             for (var i = 0; i < 2; i++)
             {
                 var g = new Group();
-                var fore = new Mesh(new CylinderGeometry(0.036, 0.05, 1, 8), sleeve);
+                var fore = new Mesh(new CylinderGeometry(0.036, 0.05 * PaidLeave.Sculpting.Anatomy.OwnArms, 1, 8), sleeve);
                 fore.rotation.x = Math.PI / 2;
                 fore.position.z = 0.5;
                 var hand = new Mesh(new SphereGeometry(0.075, 10, 8), glove);

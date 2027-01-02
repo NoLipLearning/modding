@@ -122,7 +122,7 @@ namespace PaidLeave.Items
                 int side = i == 0 ? 1 : -1;
                 foreach (var (r, h, m, o) in new (double, double, MeshToonMaterial, double)[] { (0.04, 0.012, gold, 0.078), (0.031, 0.014, patchBlue, 0.081) })
                 {
-                    var p = Add(Cyl(r, r, h, 10), m, sh, side * o, -0.09, 0);
+                    var p = Add(Cyl(r, r, h, 10), m, sh, side * o * PaidLeave.Sculpting.Anatomy.OfficerArms, -0.09, 0);
                     p.rotation.z = Math.PI / 2;
                 }
             }
