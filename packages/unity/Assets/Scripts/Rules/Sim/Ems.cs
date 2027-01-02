@@ -286,7 +286,7 @@ namespace PaidLeave.Sim
                 else if (m.seat != null) EmsVan.Ride(world, car, m);
                 else if (!m.gone && m.busy != true) EmsCrew.Animate(world, m, e.grip && m == e.medics.At(1));
                 else if (!m.gone && m.todo.Count != 0)
-                    EmsCrew.Settle(m, EmsPose.MedicPose(m.act, world.t - m.since), m.act == "cpr" ? 18 : 10);
+                    EmsCrew.Settle(m, EmsPose.OverCuffs(world, e, m, EmsPose.MedicPose(m.act, world.t - m.since)), m.act == "cpr" ? 18 : 10);
             }
             var pusher = e.medics.At(1);
             var go = pusher != null && e.phase == "wheel" && e.grip && EmsCrew.PressOn(world, pusher);
