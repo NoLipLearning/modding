@@ -180,6 +180,8 @@ namespace PaidLeave.Core
         readonly OfficerPosing posing = new OfficerPosing();
 
         readonly List<IPerson> others = new List<IPerson>(), bystanders = new List<IPerson>(), mates = new List<IPerson>();
+        readonly HeadRoom headRoom = new HeadRoom();
+        readonly List<IPerson> patients = new List<IPerson>();
         readonly List<IPerson> medics = new List<IPerson>(), walkers = new List<IPerson>(), motorists = new List<IPerson>();
         readonly List<WalkerPosing> walks = new List<WalkerPosing>();
         /// Who each passer-by is dressed as: somebody who belongs there, one of the road men, or nobody special.
@@ -1124,6 +1126,7 @@ namespace PaidLeave.Core
             bodies.Restart();
             PlaceWalkers(f);
             PlaceMotorists(f);
+            MedicsClear(f);
             // What the medics have put on people: once everybody is where they are going to be.
             medicKit.Apply(f.ems);
             LayGun(f);
@@ -1217,6 +1220,19 @@ namespace PaidLeave.Core
                 CrewPosing.Medic(h, m, f, i, face, new FramePosing.Extra { voice = faces.Mouth(slot) & 3, look = eyes, elsewhere = Limp(who, f, m.body) });
                 faces.Show(h, who, f, 301 + i, m.pos.x, m.pos.z, m.yaw, eyes, face, slot);
             }
+        }
+
+        /// A medic's head keeps out of whoever he is bent over, once both are where they are drawn.
+        void MedicsClear(TypesFrame f)
+        {
+            if (f.ems?.medics == null || f.ems.medics.Count == 0) return;
+            patients.Clear();
+            patients.Add(driver);
+            patients.AddRange(others);
+            patients.AddRange(bystanders);
+            patients.AddRange(walkers);
+            patients.AddRange(mates);
+            foreach (var h in medics) headRoom.Keep(h.Bones, patients, f.t);
         }
 
         RaccoonPack.Perch Perch(int oi)
