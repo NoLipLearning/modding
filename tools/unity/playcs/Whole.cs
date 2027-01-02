@@ -811,6 +811,7 @@ static partial class Program
             List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
             var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
             var (arrivals, elsewhere) = (0, new List<string>());
+            var fresh = 0;
             var (cuts, whole, emptied) = (0, 0, new List<string>());
             int Shown() { int In(PaidLeave.Three.Object3D o) => o.visible ? 1 + o.children.Sum(In) : 0; return In(app.Views.scene); }
             List<Caption> Words() => (List<Caption>)app.Play.GetType().GetField("captions", hidden).GetValue(app.Play);
@@ -875,6 +876,7 @@ static partial class Program
                     // The call's first own picture.
                     app.Play.Advance(1 / 30.0);
                     Turn(1 / 1000.0);
+                    if (app.Play.Cut) fresh++;
                     // Whoever was not ready in time is there a few pictures later, and out of sight until then.
                     object Mine(string name) => app.Views.GetType().GetField(name, hidden).GetValue(app.Views);
                     int Late() => ((System.Collections.ICollection)Mine("later")).Count;
@@ -920,6 +922,7 @@ static partial class Program
                         app.Play.Advance(1 / 30.0);
                         var (was, eye, he) = (drawn, app.Views.camera.position, app.Play.World.officer.pos);
                         Turn(1 / 1000.0);
+                        if (app.Play.Cut) fresh++;
                         var off = Math.Sqrt(Math.Pow(eye.x - he.x, 2) + Math.Pow(eye.z - he.z, 2));
                         if (drawn > was && ++arrivals > 0 && off > 3) elsewhere.Add($"{app.Play.World.incident.id} {k}: {off:0} m");
                     }
@@ -928,6 +931,7 @@ static partial class Program
             Want(wrongly == 0 && unseen == 0 && nobodies == 0 && slowest < 200, $"{lateOnes} people were not ready as a call began; all there {slowest} pictures later at most, {nobodies} never, {wrongly} seen in somebody else's clothes; {awaited} first pictures with somebody missing before the officer, {unseen} of them not dark");
             Want(elsewhere.Count == 0 && arrivals > 0, $"{arrivals} pictures right after a call began or ended, {elsewhere.Count} of them from somewhere else in town: {string.Join("; ", elsewhere.Take(5))}");
             Want(emptied.Count == 0 && cuts > 1, $"{cuts} times a call began or ended, {emptied.Count} of them with a picture of the old place half empty: {string.Join("; ", emptied.Take(4))}");
+            Want(fresh == cuts, $"{fresh} of {cuts} first pictures of another place wait for their own display");
             Want(stale == 0, $"{stale} old texts were still up as a call began or ended");
             Want(jumps.Count == 0 && first > 0, $"the camera's clock went on without a jump from {first / 3600:0.00} h to {stamp / 3600:0.00} h; jumps: {string.Join("; ", jumps.Take(4))}");
             Want(waiting == 0, $"{waiting} radio lines of a call that is over still wait to be said");
