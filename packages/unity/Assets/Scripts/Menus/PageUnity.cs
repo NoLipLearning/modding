@@ -65,7 +65,7 @@ namespace PaidLeave
         /// Tells the page how large the picture is. Gives the dots of the screen for each unit a browser counts in.
         public float Fit()
         {
-            var dots = Game.Size.x == Screen.width && Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
+            var dots = Game.Size.x == Screen.width ? (float)PageWindow.Dots(Game.Size.x, Game.Size.y, Screen.dpi, Mac) : 1;
             PageWindow.Size(Game.Size.x / dots, Game.Size.y / dots, dots);
             return sheet.Size = dots;
         }

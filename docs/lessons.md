@@ -17,6 +17,8 @@ As of Dec 26, 2026. Eric's rules are in `AGENTS.md`.
 
 - Run Unity with its licence helper reachable: inside a sandbox it hangs for ten minutes without a clear error ("Licensing initialization failed" in the log).
 - If a plugin misses a library, Unity still compiles, then says "executeMethod class could not be found". Look for "will not be loaded" in the log. ClearScript needs `System.Runtime.CompilerServices.Unsafe` beside it.
+- How many dots make one step of the page is not dots per inch / 96 on a Mac: it is 2 there on every sharp screen (`PageWindow.Dots`). At 2.75 Eric's menus were over a third too large and cut off. Whatever is added to the title screen has to fit it: `ALONE=ratio`.
+- Unity remembers the last window, and that wins over `PlayerSettings.fullScreenMode`. The game asks for the whole screen itself as it starts (`WindowUnity.cs`).
 - On a Mac `Mouse.delta` is a quarter of the way in points, on purpose (Unity's issue UUM-148888), so the view turned about eleven times less than in the browser game. All mouse ways go through `PageWindow.Came`.
 - Quick pictures do not mean a quick menu: our C# took under 0.1 ms, yet a highlight came a second late because the painter's own thread repainted the whole sheet at 3024x1718. Time that thread too (`MenuSheet.Took`, `ALONE=menu`).
 - A soft shadow goes under the shape as a blurred shape (`Painter.Shadow`), not as a drop shadow on a finished picture: that took almost a second for one menu page.

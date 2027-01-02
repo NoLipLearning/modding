@@ -256,6 +256,7 @@ namespace PaidLeave.Front
             menu.Data["screen"] = next;
             for (var i = 0; i < sections.Length; i++) sections[i].Hidden = Screens[i] != next;
             Shown?.Invoke(next);
+            UiScaleUi.Fit();
             // The new screen fades in; asking how wide it is makes the style sheet see it without the class first.
             var sec = Section(next);
             sec.ClassList.Remove("enter");

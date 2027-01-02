@@ -207,6 +207,7 @@ namespace PaidLeave.Front
                 quit.Hidden = false;
                 quit.On("click", d.Quit);
             }
+            if (d.Full != null) FullScreenUi.Bind(d.Full);
 
             // Sound starts with the first click or key press on the title screen, and the menu music with it.
             Action<Happening> wake = null;
@@ -237,6 +238,7 @@ namespace PaidLeave.Front
             toastMode = Mode;
             ShowCareer();
             TakeSeatAgain();
+            UiScaleUi.Fit();
         }
 
         // ---- Small help ----

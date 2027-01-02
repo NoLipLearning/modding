@@ -92,6 +92,7 @@ namespace PaidLeave.Core
         public Func<double> Aspect = () => 16 / 9.0;
         public string Gpu;
         public Action Quit;
+        public Action<bool> Full;
         public Action<Exception> Wrong = e => throw e;
         /// For the log.
         public Action<string> Say;
@@ -196,7 +197,7 @@ namespace PaidLeave.Core
                 Calls = Desk, Sounds = Sounds, Room = Room.Room, Voice = Room.Voice, Videos = Video.Videos, Reports = reports,
                 Films = films,
                 Contents = Files.Contents, Mic = new MicInput(Talk.Sound), MicTest = MicTest.Hooks(Talk.Sound, Talk.Voices),
-                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, OpenCallsFolder = parts.OpenCalls, Lan = lan, Quit = parts.Quit,
+                DrawLivery = CarPicture.Draw, FreeMouse = Play.Input.Loose, OpenCallsFolder = parts.OpenCalls, Lan = lan, Quit = parts.Quit, Full = parts.Full,
             });
             deps.settings = Menus.Settings;
             SettingsChanged();

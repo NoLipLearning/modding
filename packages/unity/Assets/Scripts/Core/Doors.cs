@@ -254,6 +254,8 @@ namespace PaidLeave.Core
         public Action FreeMouse;
         /// Ends the game; null: the menu has no such button.
         public Action Quit;
+        /// The whole screen (true) or a window; null: there is no choice.
+        public Action<bool> Full;
     }
 
     /// The other half tells the menus. `Menus` is this.

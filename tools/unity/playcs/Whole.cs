@@ -162,7 +162,7 @@ static partial class Program
             CrowdRoom = double.TryParse(Environment.GetEnvironmentVariable("ROOM"), out var room) ? room : 1, Content = content, Calls = made + "/calls", OpenCalls = () => { }, Effects = effects, Screen = Make<IAppScreen>("screen"), Sound = card, Store = store, Tapes = new Tapes(card.Mixer, made + "/films"),
             VideoTapes = Make<PaidLeave.Replay.ITapes>("tapes"), Display = (o, w, fresh) => { display++; if (fresh) words = w; else if (Environment.GetEnvironmentVariable("ALONE") != "speed") words += w; (orders, afresh, last) = (o.Length, afresh || fresh, o); }, Keep = (p, n) => true,
             Model = f => File.Exists(site + "/models/" + f) ? File.ReadAllBytes(site + "/models/" + f) : Directory.GetFiles(site + "/models", Path.GetFileName(f), SearchOption.AllDirectories).Select(File.ReadAllBytes).FirstOrDefault() ?? Missed("model " + f),
-            Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Wrong = Wrong,
+            Talk = new Talker(), Room = a => real ? ours = new LanCheck.RealRoom(a, Make<IRoomVoice>("voice"), Wrong) : Make<IAppRoom>("room"), Reports = _ => Make<IReports>("reports"), Quit = () => { }, Full = on => Sweep.went = on, Wrong = Wrong,
         });
         Want(true, $"everything is made, in {watch.Elapsed.TotalSeconds:0.0} s");
         // The rules are made ready beside the game, as in Unity (Core/Beforehand.cs). A speed test here runs faster than the clock, so it waits for them.
@@ -247,7 +247,7 @@ static partial class Program
         }
         // ALONE=calls:0/4, buttons, modes, room: Sweep.cs.
         var alone = Environment.GetEnvironmentVariable("ALONE") ?? "";
-        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu")
+        if (alone.StartsWith("calls:") || alone.StartsWith("modes") || alone is "buttons" or "room" or "fixed" or "reported" or "still" or "menu" or "ratio")
         {
             double Row(string text)
             {
@@ -279,6 +279,7 @@ static partial class Program
             else if (alone == "fixed") Sweep.Fixed(kit);
             else if (alone == "reported") Sweep.Reported(kit);
             else if (alone == "still") Sweep.Still(kit);
+            else if (alone == "ratio") Sweep.Ratio(kit, sheet);
             else if (alone == "menu") Sweep.Menu(kit, sheet, () => drawn, () => behindFilm);
             else
             {

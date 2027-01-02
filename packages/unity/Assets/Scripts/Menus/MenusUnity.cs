@@ -78,7 +78,7 @@ namespace PaidLeave
         public float Fit()
         {
             // A browser counts in steps of 1/96 inch: on a screen with very small dots, one step is two of them.
-            var dots = PaidLeave.Game.Size.x == Screen.width && Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
+            var dots = PaidLeave.Game.Size.x == Screen.width ? (float)Front.PageWindow.Dots(PaidLeave.Game.Size.x, PaidLeave.Game.Size.y, Screen.dpi, Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor) : 1;
             Door.InvokeMethod("size", PaidLeave.Game.Size.x / dots, PaidLeave.Game.Size.y / dots, dots);
             return sheet.Size = dots;
         }

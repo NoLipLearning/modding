@@ -60,6 +60,38 @@ static partial class Sweep
         return twice = new Twice(to);
     }
 
+    /// The menus have the size they have in a browser on the same screen, and everything fits (Eric, Jan 2: "fix menu ratio"). ALONE=ratio;
+    /// with SHOTS a picture of each.
+    public static bool? went;
+    public static void Ratio(Kit k, MenuSheet sheet)
+    {
+        // (As it was before: DOTS=2.75.)
+        foreach (var (w, h, dpi, mac, dots) in new[] { (3024, 1718, 255.0, true, 2.0), (3024, 1900, 255.0, true, 2.0), (2560, 1600, 227.0, true, 2.0), (1920, 1080, 96.0, false, 1.0), (1920, 1080, 168.0, false, 1.6363636), (3840, 2160, 144.0, false, 1.0), (1280, 720, 96.0, false, 1.0) })
+        {
+            var was = Environment.GetEnvironmentVariable("DOTS") is { } set && mac ? double.Parse(set) : PageWindow.Dots(w, h, dpi, mac);
+            k.Want(Math.Abs(was - dots) < 0.01, $"{w}x{h} at {dpi} dots an inch{(mac ? " on a Mac" : "")}: {was:0.##} dots for a step of the page, a browser has {dots:0.##}");
+            PageWindow.Size(w / was, h / was, was);
+            sheet.Size = (float)was;
+            foreach (var page in new[] { "home", "real", "settings" })
+            {
+                if (page != "home") Doc.QueryAll($"[data-go={page}]").First().Click();
+                k.Shot($"{page}-{w}x{h}-{dpi:0}");
+                var (W, H) = (w / was, h / was);
+                var all = Doc.QueryAll("#menu button, #menu h1, #menu h2").Select(b => (b, r: b.GetBoundingClientRect())).Where(b => b.r.W > 0).ToList();
+                var off = all.Where(b => b.r.X < -0.5 || b.r.X + b.r.W > W + 0.5 || page == "home" && (b.r.Y < -0.5 || b.r.Y + b.r.H > H + 0.5)).Select(b => b.b.TextContent.Trim()).ToList();
+                k.Want(all.Count > 2 && off.Count == 0, $"{w}x{h}, {page}: all {all.Count} buttons and titles are on the screen{(off.Count > 0 ? ", but not " + string.Join(" / ", off.Take(6)) : "")}");
+                if (page != "home") Doc.QueryAll(".back").First(b => b.GetBoundingClientRect().W > 0).Click();
+            }
+        }
+        var pick = Doc.ById("fullSel");
+        k.Want(FullScreenUi.Wanted && pick?.Value == "full", "the game begins on the whole screen");
+        pick.Value = "window";
+        pick.Tell("change");
+        k.Want(!FullScreenUi.Wanted && went == false, "and the settings can put it in a window");
+        FullScreenUi.Turned(true);
+        k.Want(FullScreenUi.Wanted && pick.Value == "full", "and hear of it when the player turns it in another way");
+    }
+
     public static void Menu(Kit k, MenuSheet sheet, Func<int> drawn, Func<bool> covered)
     {
         // The size of his Mac, full screen.

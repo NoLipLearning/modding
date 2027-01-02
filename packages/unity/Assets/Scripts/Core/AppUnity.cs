@@ -40,6 +40,7 @@ namespace PaidLeave.Core
         int looked;
         readonly App app;
         readonly Film film;
+        readonly WindowUnity window;
         readonly ReadyUnity states;
         /// Nobody plays: a film or a speed test.
         readonly bool alone;
@@ -157,12 +158,13 @@ namespace PaidLeave.Core
                 try { Directory.CreateDirectory(calls); }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("The calls folder: " + e.Message); }
             Doc.Browse = Application.OpenURL;
+            window = alone ? null : WindowUnity.Begin();
             app = new App(new AppParts
             {
                 Aside = !alone || speed != null && args.Contains("--card"), CrowdRoom = double.TryParse(Arg("--crowd-room"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var part) ? part : alone ? 1 : (double?)null, Content = Path.Combine(Rules.Files, "content"), Calls = calls, OpenCalls = calls == null ? (Action)null : () => Application.OpenURL(new Uri(calls).AbsoluteUri), Effects = effects.Effects, Screen = screen, Sound = sound.Card, Store = store,
                 Tapes = tapes, VideoTapes = new TapesUnity(tapes), Limp = measured ?? (People.ILimpPhysics)limp, Haul = !args.Contains("--old-pull"), Display = under.Take, Keep = (path, name) => page.Page.Keep(name, path),
                 Model = name => Path.Combine(Rules.Files, "models", Path.GetFileName(name)) is var p && File.Exists(p) ? File.ReadAllBytes(p) : null,
-                Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Wrong = Debug.LogException, Say = Debug.Log,
+                Aspect = () => (double)Game.Size.x / Game.Size.y, Gpu = SystemInfo.graphicsDeviceName, Quit = Application.Quit, Full = window == null ? (Action<bool>)null : window.Go, Wrong = Debug.LogException, Say = Debug.Log,
                 Talk = talk,
                 Room = a => room = new RoomUnity(() => a.Menus, a.Desk, WorldOf(a), a.Files.Book, store, a.Files.Number, a.Sounds.Engine, sound.Mixer, a.Talk.Sound, eye.transform, alone),
                 Reports = footage => (reports = new ReportsUnity(alone, store, footage)).Door,
@@ -202,6 +204,7 @@ namespace PaidLeave.Core
             if (gone) return;
             if (first < 0) first = Time.realtimeSinceStartupAsDouble;
             clock += dt;
+            window?.Turn();
             if (!alone) page.Input();
             else
             {
