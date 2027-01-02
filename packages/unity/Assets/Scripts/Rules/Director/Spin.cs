@@ -16,7 +16,8 @@ namespace PaidLeave.Sim
         public static string SeverityOf(Review r)
         {
             if (r.officerDown || r.dead || r.unjustified > 0 || r.civiliansHitByOfficer > 0) return "disaster";
-            if (r.injured || r.fled || r.shots > 0) return "messy";
+            // The suspect's shots count too: "nothing happened" is for calls where nothing did.
+            if (r.injured || r.fled || r.shots > 0 || r.driverShots > 0 || r.civilians?.Exists(c => c.outcome is "hurt" or "killed") == true) return "messy";
             return "clean";
         }
 

@@ -174,6 +174,7 @@ namespace PaidLeave.Sim
             mobs = o.mobs;
             protest = o.protest;
             crowds = o.crowds;
+            startClock = o.startClock;
             crowd = o.crowd;
         }
         public WorldOpts(IWorldOpts o)
@@ -209,6 +210,7 @@ namespace PaidLeave.Sim
             mobs = (o as WorldOpts)?.mobs;
             protest = (o as WorldOpts)?.protest;
             crowds = (o as WorldOpts)?.crowds;
+            startClock = (o as WorldOpts)?.startClock;
             crowd = (o as WorldOpts)?.crowd;
         }
         public object Copy() => new WorldOpts(this);

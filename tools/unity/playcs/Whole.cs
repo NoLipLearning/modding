@@ -840,7 +840,7 @@ static partial class Program
                     Console.WriteLine($"     {now:0} s: {GC.GetTotalMemory(true) / 1048576.0:0} MB kept, {all / 1048576.0:0} MB made and mostly let go of so far; patrol {s.patrol.frames.Count} pictures kept, this call {(s.call ?? s.patrol).frames.Count}; calls {string.Join(" ", s.calls.Select(c => c.state))}");
                     next += 120;
                 }
-                if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
+                if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (s.time == "night" ? w.incident.clock : PaidLeave.Core.PlayFacts.Stamp(w, s).Substring(0, 8), Sky());
                 var wasOn = s.call != null;
                 // A line of dispatch's that nobody gets round to, as behind a talkative scene.
                 if (wasOn && i % 30 == 0) { app.Sounds.Engine.Speech.Say("Birch Market. Vendor won't pack up.", "dispatch"); app.Sounds.Engine.Speech.Say("Birch Market, 18 Market St.", "dispatch"); }

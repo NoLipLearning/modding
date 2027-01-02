@@ -141,11 +141,12 @@ namespace PaidLeave.Core
         static F.HudFacts.No No(OfficerRefused r) => r == null ? null : new F.HudFacts.No { T = r.t, Why = r.why };
 
         /// The time the camera's stamp counts from in this world. In a shift it is the shift's own, so it never jumps when a call begins or ends; past midnight
-        /// its hours go on (24, 25) and the date with them (`CamDay`). The incident video keeps the call's own, which the narrator reads out.
+        /// its hours go on (24, 25) and the date with them (`CamDay`). The incident video shows the same by day and at dusk (`Recorder.ShiftClock`);
+        /// by night it keeps the call's own, which the narrator reads out.
         public static string Stamp(World w, Shift shift)
         {
             if (w.scene?.clock != null || shift == null) return w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock);
-            var s = Math.Round(1000 * Math.Max(0, (shift.time == "day" ? 14 * 60 + 5 : shift.time == "dusk" ? 19 * 60 + 5 : 23 * 60 + 55) * 60 + shift.t - w.t)) / 1000;
+            var s = Math.Round(1000 * Math.Max(0, Sim.ShiftRules.DayClock(shift) - w.t)) / 1000;
             return FormattableString.Invariant($"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00.000}");
         }
 

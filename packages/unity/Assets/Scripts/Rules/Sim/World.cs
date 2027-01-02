@@ -194,7 +194,7 @@ namespace PaidLeave.Sim
             var at = new ParkedCarWorld { level = lv, site = site };
             if (opts is WorldOpts { crowds: true, mobs: null } mine && opts.patrol != true)
                 mine.mobs = Gather.Plans(lv, incident, opts, RolePoint(at, incident.roles.officer?.start, "playerStart"), RolePoint(at, incident.roles.driver.seat, "driverSeat"));
-            incident = Mobs.Incident(incident, Mobs.Of(opts));
+            incident = Hours.At(Mobs.Incident(incident, Mobs.Of(opts)), opts.time);
             // The walking grid for this call's level, built now while the call loads rather than the first
             // time someone walks somewhere (which stalled a frame mid-call).
             Nav.Ahead(lv);
