@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -12,8 +13,11 @@ namespace PaidLeave.Front
         static readonly string[] Months = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
         static string last;
         static int month = 11, day = 25;
-        public static string Text => $"2026-{month:00}-{day:00}";
-        public static string Slashes => $"{month:00}/{day:00}/2026";
+        public static string Text => On(0);
+        /// The day `s` seconds after the first midnight: a night that goes past twelve has the next day's date.
+        public static string On(double s) => Day(s).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public static string Slashes(double s) => Day(s).ToString("MM\\/dd\\/yyyy", CultureInfo.InvariantCulture);
+        static DateTime Day(double s) => new DateTime(2026, month, day).AddDays(Math.Max(0, Math.Floor(s / 86400)));
         /// `intro`: what the call's video opens with. Without a day in it, it is November 25th.
         public static void Of(string intro)
         {
@@ -59,7 +63,7 @@ namespace PaidLeave.Front
         /// How big the camera stamp was drawn last: what sits under it keeps clear of its last line (REC).
         public static double StampScale() => stampAt;
 
-        static readonly Regex Hours = new Regex(@"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}))?\z");
+        static readonly Regex Hours = new Regex(@"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}(?:\.[0-9]+)?))?\z");
         const double BaseClock = 2 * 3600 + 14 * 60 + 7;
         static double ClockBase(string clock)
         {
@@ -76,12 +80,12 @@ namespace PaidLeave.Front
         public static string ClockStr(double t, bool full = false, string clock = null)
         {
             var (h, m, s) = Time(t, clock);
-            return full ? $"{CamDay.Text} T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
+            return full ? $"{CamDay.On(ClockBase(clock) + t)} T{h}:{m}:{s}Z" : $"{(h[0] == '0' ? h.Substring(1) : h)}:{m}:{s}";
         }
         static string DayAndTime(double t, string clock)
         {
             var (h, m, s) = Time(t, clock);
-            return $"{CamDay.Slashes}  {h}:{m}:{s}";
+            return $"{CamDay.Slashes(ClockBase(clock) + t)}  {h}:{m}:{s}";
         }
 
         static bool Blinks(double t) => Math.Floor(t * 1.4) % 2 == 0;
@@ -206,6 +210,9 @@ namespace PaidLeave.Front
 
         public sealed class Strip { public double Left, Right, Bottom; }
         static Strip strip;
+        static Box panel;
+        /// Where the captions were drawn last (null: none up).
+        public static Box CaptionPanel() => panel;
         /// Where the radio strip was drawn last (null: none up), so what shares the top of the screen can move clear.
         public static Strip RadioStrip() => strip;
         /// The script's own display draws the strip, and it ends here; null: none is up. Only `Bottom` is known then.
@@ -228,17 +235,18 @@ namespace PaidLeave.Front
 
         /// Subtitles along the bottom, like a film. Gives the top of their panel, so that other parts can sit above it.
         /// `radioTop`: dispatch has a strip of its own at the top (live play); `skipKey`: the key that skips it, shown there.
-        public static double DrawCaptions(Pen pen, IReadOnlyList<Caption> list, double now, double bottom = H - 40, double px = 22, bool radioTop = false, string skipKey = null)
+        public static double DrawCaptions(Pen pen, IReadOnlyList<Caption> list, double now, double bottom = H - 40, double px = 22, bool radioTop = false, string skipKey = null, double right = W)
         {
             var live = list.Where(c => c.Until > now).ToList();
-            strip = null;
+            (strip, panel) = (null, null);
             if (radioTop) DrawRadio(pen, live.LastOrDefault(c => c.Who == "DISPATCH"), px, skipKey);
             var active = radioTop ? live.Where(c => c.Who != "DISPATCH").ToList() : live;
             active = active.Skip(Math.Max(0, active.Count - MaxCaptions)).ToList();
             if (active.Count == 0) return bottom;
             var gap = Js.Round(px * 0.38);
             var lineH = px + gap;
-            var maxW = Math.Min(820, W * 0.62);
+            // As wide as `right` leaves it, both sides alike, but never so narrow that it becomes a column.
+            var maxW = Math.Min(Math.Min(820, W * 0.62), Math.Max(400, (right - 12 - W / 2) * 2 - px * 1.4));
             var size = Js.Str(px);
             string bold = $"700 {size}px \"Barlow\",sans-serif", thin = $"500 {size}px \"Barlow\",sans-serif";
             pen.Font = $"600 {size}px \"Barlow\",sans-serif";
@@ -270,6 +278,7 @@ namespace PaidLeave.Front
             }
             var panelW = widest + px * 1.4;
             var top = bottom - rows.Count * lineH - gap;
+            panel = new Box(W / 2 - panelW / 2, top, W / 2 + panelW / 2, bottom + gap);
             pen.FillStyle = "rgba(0,0,0,.5)";
             pen.BeginPath();
             pen.RoundRect(W / 2 - panelW / 2, top, panelW, bottom - top + gap, px * 0.4);

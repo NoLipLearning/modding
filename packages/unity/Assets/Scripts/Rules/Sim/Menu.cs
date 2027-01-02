@@ -85,6 +85,7 @@ namespace PaidLeave.Sim
         {
             if (!IsAsk(id)) return CommandEnabled(w, id);
             var a = id.Slice(4);
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Offers(w).Contains(id);
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a) != null;
             if (SceneRules.SceneHolds(w)) return false;
             if (a == "check:story") return DialogueCheckin.CheckinLines(w).Contains("ask:check:open");
@@ -103,6 +104,7 @@ namespace PaidLeave.Sim
         {
             if (!IsAsk(id)) return Commands.COMMANDS[id].label;
             var a = id.Slice(4);
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Of(a)?.label ?? "";
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a)?.label ?? "";
             if (a.Starts("check:")) return DialogueCheckin.Prompt(w, a.Slice(6), false);
             if (a == "accuse") return DialogueStory.COMMON.accuse.label;
@@ -130,6 +132,7 @@ namespace PaidLeave.Sim
             if (!IsAsk(id)) return Commands.COMMANDS[id].text;
             var a = id.Slice(4);
             var story = w.driver.story;
+            if (a.Starts(StreetWork.ASK)) return StreetWork.Of(a)?.text ?? "";
             if (a.Starts("scene:")) return SceneRules.SceneChoice(w, a)?.say ?? "";
             if (a.Starts("check:")) return DialogueCheckin.Prompt(w, a.Slice(6), true);
             if (a == "accuse") return DialogueStory.COMMON.accuse.text;
@@ -157,11 +160,34 @@ namespace PaidLeave.Sim
             "holding",
         };
 
+        /// <summary>
+        /// The stop has stopped being about a taillight: shot, tased, a weapon out, run off, or a pistol pointed at them
+        /// now. "Know why I stopped you?" was still on top after a taser.
+        /// </summary>
+        public static bool PastTalk(World w)
+        {
+            var d = w.driver;
+            return d.wounded
+                || d.tasedCount > 0
+                || d.ragdolled
+                || d.gunOut
+                || d.knifeOut
+                || d.fledOnce
+                || d.state == "flee"
+                || w.officer.weapon == 1 && w.officer.aimBlend > 0.6 && DriverActions.AimedAtDriver(w);
+        }
+
+        /// <summary>Badly hurt: what they need is a medic, not an order or a question.</summary>
+        internal static bool Hurt(World w) => w.driver.wounded && w.driver.state is "prone" or "down" or "cuffed";
+
         internal static readonly Table<Func<World, bool>> FITS = new Table<Func<World, bool>> {
-            ["why"] = w => w.driver.state == "in_car"
-            || w.driver.state == "standing",
-            ["license"] = w => ON_FEET.Contains(w.driver.state),
-            ["explain"] = w => ON_FEET.Contains(w.driver.state),
+            ["why"] = w => (w.driver.state == "in_car"
+            || w.driver.state == "standing") && !PastTalk(w),
+            ["record"] = w => !PastTalk(w),
+            ["license"] = w => ON_FEET.Contains(w.driver.state) && !PastTalk(w),
+            ["explain"] = w => ON_FEET.Contains(w.driver.state) && !PastTalk(w),
+            ["whose"] = w => !PastTalk(w),
+            ["sobriety"] = w => !PastTalk(w),
             ["weapons"] = w => w.proc.searchedAt < 0,
             ["stash"] = w => w.proc.searchedAt < 0,
         };
@@ -219,10 +245,17 @@ namespace PaidLeave.Sim
         {
             if (CiviliansTarget.CommandTarget(w).kind == "civilian") return new List<string>(CIV_ORDERS);
             var d = w.driver;
+            // Down with a hole in them, or with a medic at work on them: no orders left, but for the hands on the way to cuffs.
+            if (w.incident.real == null && d.wounded && d.state == "prone")
+                return d.handsBehind || w.ems?.medics.Exists(m => !m.gone && SharedMath.Dist2d(m.pos, d.pos) < 2.5) == true
+                    ? new List<string>()
+                    : new List<string> { "behind" };
             // Once his back is turned, "Turn around" makes way for "Walk back".
             var list = d.facingAway
                 ? ORDERS[d.state].ConvertAll(id => id == "turn" ? "walkback" : id)
-                : ORDERS[d.state];
+                : HandsUp.Wanting(w)
+                    ? new List<string> { "hands", Js.Spread(ORDERS[d.state]) }
+                    : ORDERS[d.state];
             return new List<string>(new JsSet<string>(list)).Slice(0, 5);
         }
 
@@ -262,7 +295,7 @@ namespace PaidLeave.Sim
             if (id == "search") return Commands.CanSearch(w);
             if (id == "cuff") return Interactions.CanCuff(w);
             if (id == "warn" || id == "ticket") return StopRules.CanEndStop(w);
-            if (id == "sobriety") return StopRules.CanSobriety(w);
+            if (id == "sobriety") return StopRules.CanSobriety(w) && LineFits(w, id);
             if (id == "k9") return K9FindRules.CanCallDog(w);
             if (id == "runLicense") return StopRules.CanRunByRadio(w);
             if (id == "laptop") return StopRules.CanRunByLaptop(w);
@@ -289,6 +322,7 @@ namespace PaidLeave.Sim
         {
             var d = w.driver;
             if (d.gunOut || d.knifeOut || d.phoneOut || d.tell != null) return true;
+            if (PastTalk(w)) return true;
             if (d.state == "exiting" && w.proc.lastOrder != "out") return true;
             if (d.temper.kind == "hostile" || d.mood.anger > 55 || d.mood.panic > 60) return true;
             // Off a traffic stop (a robbery, a shoplifter) the person is a suspect from the start.
@@ -322,6 +356,7 @@ namespace PaidLeave.Sim
                     // because you asked gets talked to; the talk line (why, license...) comes first instead.
                     return ThreatShown(w) ? "hands" : null;
                 case "hands_up":
+                    if (HandsUp.Wanting(w)) return "hands";
                     // Hands behind him already: there is nothing left to order, only the cuffs.
                     return d.handsBehind ? (Interactions.CanCuff(w) ? "cuff" : null) : "ground";
                 case "kneeling":
@@ -427,7 +462,7 @@ namespace PaidLeave.Sim
             var d = w.driver;
             if (!DialogueTalk.TALKABLE.Contains(d.state)) return null;
             // Face down or on his knees and not yet cuffed: finish that first. Small talk can wait.
-            if (d.state == "prone" || d.state == "kneeling") return null;
+            if (d.state == "prone" || d.state == "kneeling" || w.incident.real == null && Hurt(w)) return null;
             if (d.story != null)
             {
                 var worked = d.mood.anger > 55
@@ -457,11 +492,15 @@ namespace PaidLeave.Sim
         internal static List<string> QuickLinesNow(World w)
         {
             var @out = new List<string>();
+            // (All five for somebody stopped on the street: the ticket was nowhere to be seen.)
+            var most = w.opts.patrol == true ? StreetWork.CHOICES.Count : 4;
             void Add(string id)
             {
-                if (Js.Truthy(id) && @out.Count < 4 && !@out.Contains(id) && (IsAsk(id) || CommandEnabled(w, id)))
+                if (Js.Truthy(id) && @out.Count < most && !@out.Contains(id) && (IsAsk(id) || CommandEnabled(w, id)))
                     @out.Add(id);
             }
+            // Between calls: whoever has been stopped on the street.
+            if (w.officer.alive && w.opts.patrol == true) foreach (var id in StreetWork.Offers(w)) Add(id);
             if (!w.officer.alive || w.opts.patrol == true) return @out;
             // Somebody is on the ground hurt and nobody is coming for them: that goes on top, under a witness's (Eric,
             // Dec 26: "need EMS option quicker").
@@ -519,7 +558,7 @@ namespace PaidLeave.Sim
             }
             AvailableOrders(w).ForAll(Add);
             // Keep the established one-key default. Optional small talk is also on the full wheel.
-            if (!replying)
+            if (!replying && (w.incident.real != null || !PastTalk(w)))
             {
                 foreach (var id in DialogueCheckin.CheckinLines(w))
                 {

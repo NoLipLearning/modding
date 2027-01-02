@@ -141,33 +141,28 @@ namespace PaidLeave.Sim
             var bz = g.z - c * reach;
             var dx = s * all;
             var dz = c * all;
-            return ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 2).Exists(
-                b =>
-                {
-                    var t0 = 0d;
-                    var t1 = 1d;
-                    foreach (var item in new List<List<double>> {
-                        new List<double> { bx, dx, b.minX, b.maxX },
-                        new List<double> { bz, dz, b.minZ, b.maxZ },
-                    })
-                    {
-                        var p = item[0];
-                        var d = item[1];
-                        var lo = item[2];
-                        var hi = item[3];
-                        if (Math.Abs(d) < 1e-9)
-                        {
-                            if (p <= lo || p >= hi) return false;
-                            continue;
-                        }
-                        var u = (lo - p) / d;
-                        var v = (hi - p) / d;
-                        t0 = Math.Max(t0, Math.Min(u, v));
-                        t1 = Math.Min(t1, Math.Max(u, v));
-                    }
-                    return t0 < t1 - 0.01;
-                }
-            );
+            // Between lo and hi on one axis, as the part t0 to t1 of the way.
+            bool Cut(double p, double d, double lo, double hi, ref double t0, ref double t1)
+            {
+                if (Math.Abs(d) < 1e-9) return !(p <= lo || p >= hi);
+                var u = (lo - p) / d;
+                var v = (hi - p) / d;
+                t0 = Math.Max(t0, Math.Min(u, v));
+                t1 = Math.Min(t1, Math.Max(u, v));
+                return true;
+            }
+            var near = ColliderGrid.SolidsNearPoint(StopCar.GeometryNow(world).solids, g.x, g.z, 2);
+            for (int i = 0; i < near.Count; i++)
+            {
+                var b = near[i];
+                var t0 = 0d;
+                var t1 = 1d;
+                if (Cut(bx, dx, b.minX, b.maxX, ref t0, ref t1)
+                    && Cut(bz, dz, b.minZ, b.maxZ, ref t0, ref t1)
+                    && t0 < t1 - 0.01)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>What that costs: as good as half a metre deep.</summary>
@@ -278,51 +273,102 @@ namespace PaidLeave.Sim
             return new AlongResult { at = way.FromEnd(1), part = false };
         }
 
-        /// <summary>How far it is on foot to `to` from everywhere up to `most` metres from it, by square (see `cotWay`).</summary>
-        internal static JsMap<double, double?> Distances(
-            World world,
-            Vec3 to,
-            Func<double, double, double> key,
-            Func<double, double, Vec3> at,
-            List<double> from,
-            double most
-        )
+        /// <summary>
+        /// How far it is on foot to `to` from everywhere up to `most` metres from it, by square (see `cotWay`). In plain rows of numbers, every
+        /// square looked at once, and only as far out as somebody asks: all of it at once stopped the game for 20 ms.
+        /// </summary>
+        internal sealed class Distances
         {
-            var @out = new JsMap<double, double?>();
-            var shut = new JsSet<double>();
-            var cells = new JsMap<double, List<double>>();
-            var open = new Heap();
-            var cars = world.cars.FindAll(c => V8.Hypot(c.pos.x - to.x, c.pos.z - to.z) < most + 6);
-            var first = key(from[0], from[1]);
-            @out.Set(first, 0);
-            cells.Set(first, from);
-            open.Push(first, 0);
-            while (Js.Truthy(open.size))
+            private readonly World world;
+
+            private readonly double x0, z0, most;
+
+            /// <summary>The corner of the rows, and how many squares a side.</summary>
+            private readonly int i0, j0, side;
+
+            private readonly double[] far;
+
+            /// <summary>1: free to stand on, 2: not, 4: nothing nearer will come.</summary>
+            private readonly byte[] kind;
+
+            private readonly Heap open = new Heap();
+
+            private readonly List<(Vehicle car, double s, double c, XZ half)> cars = new List<(Vehicle car, double s, double c, XZ half)>();
+
+            private bool done;
+
+            public Distances(World world, Vec3 to, double x0, double z0, double i, double j, double most)
             {
-                var k = open.Pop();
-                if (shut.Has(k)) continue;
-                shut.Add(k);
-                var part1 = cells.Get(k);
-                var i = part1[0];
-                var j = part1[1];
-                var d = @out.Get(k).Value;
-                if (d > most) break;
-                for (int di = -1; di <= 1; di++)
-                {
-                    for (int dj = -1; dj <= 1; dj++)
-                    {
-                        var q = key(i + di, j + dj);
-                        var n = d + V8.Hypot(di, dj) * CELL;
-                        if (shut.Has(q) || n >= (@out.Get(q) ?? double.PositiveInfinity)) continue;
-                        var p = at(i + di, j + dj);
-                        if (!EmsCrew.Standable(world, p) || cars.Exists(c => EmsCrew.Clearance(c, p) < BODY)) continue;
-                        @out.Set(q, n);
-                        cells.Set(q, new List<double> { i + di, j + dj });
-                        open.Push(q, n);
-                    }
-                }
+                (this.world, this.x0, this.z0, this.most) = (world, x0, z0, most);
+                var reach = (int)Math.Ceiling(most / CELL) + 3;
+                (i0, j0, side) = ((int)i - reach, (int)j - reach, reach * 2 + 1);
+                far = new double[side * side];
+                Array.Fill(far, double.PositiveInfinity);
+                kind = new byte[side * side];
+                foreach (var c in world.cars)
+                    if (V8.Hypot(c.pos.x - to.x, c.pos.z - to.z) < most + 6)
+                        cars.Add((c, V8.Sin(c.yaw), V8.Cos(c.yaw), c.half ?? VehicleRules.CAR_HALF));
+                var first = reach * side + reach;
+                far[first] = 0;
+                open.Push(first, 0);
             }
-            return @out;
+
+            /// <summary>Null: not within reach.</summary>
+            public double? At(double i, double j)
+            {
+                var (a, b) = (i - i0, j - j0);
+                if (a < 0 || b < 0 || a >= side || b >= side) return null;
+                var k = (int)a * side + (int)b;
+                while (!done && (kind[k] & 4) == 0)
+                {
+                    // (Where nobody can stand it never comes, but for the goal itself.)
+                    if (far[k] == double.PositiveInfinity && !Free(k)) return null;
+                    Further();
+                }
+                return far[k] == double.PositiveInfinity ? (double?)null : far[k];
+            }
+
+            private bool Free(int k)
+            {
+                if ((kind[k] & 3) != 0) return (kind[k] & 1) != 0;
+                var p = new Vec3 { x = x0 + (k / side + i0) * CELL, y = 0, z = z0 + (k % side + j0) * CELL };
+                var free = EmsCrew.Standable(world, p);
+                for (int n = 0; free && n < cars.Count; n++)
+                {
+                    var (car, s, c, half) = cars[n];
+                    var dx = p.x - car.pos.x;
+                    var dz = p.z - car.pos.z;
+                    free = !(Math.Max(Math.Abs(dx * c - dz * s) - half.x, Math.Abs(dx * s + dz * c) - half.z) < BODY);
+                }
+                kind[k] |= (byte)(free ? 1 : 2);
+                return free;
+            }
+
+            /// <summary>One more square that is as near as it gets.</summary>
+            private void Further()
+            {
+                while (open.size > 0)
+                {
+                    var k = (int)open.Pop();
+                    if ((kind[k] & 4) != 0) continue;
+                    kind[k] |= 4;
+                    var d = far[k];
+                    if (d > most) break;
+                    for (int di = -1; di <= 1; di++)
+                    {
+                        for (int dj = -1; dj <= 1; dj++)
+                        {
+                            var q = k + di * side + dj;
+                            var n = d + V8.Hypot(di, dj) * CELL;
+                            if ((kind[q] & 4) != 0 || n >= far[q] || !Free(q)) continue;
+                            far[q] = n;
+                            open.Push(q, n);
+                        }
+                    }
+                    return;
+                }
+                done = true;
+            }
         }
 
         /// <summary>
@@ -350,20 +396,12 @@ namespace PaidLeave.Sim
             var part = Along(foot, PIECE * 1.5).part;
             var to = part ? Along(foot, PIECE).at : end;
             var face = part ? (double?)null : endFace;
-            double Square(double i, double j) => (i + W / 2) * W + (j + W / 2);
             var goal = new List<double> {
                 Js.Round((Line(to.x, minX) - x0) / CELL),
                 Js.Round((Line(to.z, minZ) - z0) / CELL),
             };
-            var far = Distances(
-                world,
-                to,
-                Square,
-                (i, j) => new Vec3 { x = x0 + i * CELL, y = 0, z = z0 + j * CELL },
-                goal,
-                PIECE * 1.5 + 5
-            );
-            double Left(double i, double j) => far.Get(Square(i, j)) ?? PIECE * 3;
+            var far = new Distances(world, to, x0, z0, goal[0], goal[1], PIECE * 1.5 + 5);
+            double Left(double i, double j) => far.At(i, j) ?? PIECE * 3;
             double Key(double i, double j, double h) => ((i + W / 2) * W + (j + W / 2)) * TURNS + h;
             var cost = new JsMap<double, double?>();
             double At(double k, CotSpot s)
@@ -449,7 +487,8 @@ namespace PaidLeave.Sim
                         if (di == 0 && dj == 0) continue;
                         var ahead = V8.Cos(V8.Atan2(di, dj) - s.yaw);
                         // Straight on is easy, backwards is slower, and sideways is awkward.
-                        var hard = ahead > 0.9 ? 1 : ahead > 0.6 ? 1.3 : ahead < -0.9 ? 1.8 : 2.6;
+                        // (More than it is worth to turn round first: they pulled him 24 m down an open road, walking backwards.)
+                        var hard = ahead > 0.9 ? 1 : ahead > 0.6 ? 1.4 : ahead < -0.9 ? 2.8 : 3.4;
                         Go(i + di, j + dj, h, V8.Hypot(di, dj) * CELL * hard);
                     }
                 }

@@ -90,6 +90,7 @@ namespace PaidLeave.Sim
             onCar = o.onCar;
             draped = o.draped;
             thump = o.thump;
+            late = o.late;
             lastTick = o.lastTick;
         }
         public object Copy() => new Ragdoll(this);

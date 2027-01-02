@@ -7,7 +7,7 @@ namespace PaidLeave.Three
     public class Object3D
     {
         static int made;
-        public readonly int id = ++made;
+        public readonly int id = System.Threading.Interlocked.Increment(ref made);
         public string name = "";
         public Object3D parent;
         public readonly List<Object3D> children = new List<Object3D>();
@@ -24,13 +24,20 @@ namespace PaidLeave.Three
         /// This and everything under it neither moves nor changes until `changed` goes up; it is then not even looked at.
         public bool still;
         public int changed;
+        /// Somebody of a crowd: never Unity's to keep, and while `held` they and all they wear are as in the last picture, only moved as one
+        /// with this. Nothing under it is looked at then.
+        public bool alive, held;
+        /// Behind the lens, and so far off that not even their shadow is in the picture: left out of it.
+        public bool away;
+        /// How roughly they are drawn (0 to 2): what is tiny throws no shadow then, or is left out.
+        public int rough;
         /// What Core/SceneList.cs knows about it from the picture before.
         internal object drawer;
 
         public Object3D()
         {
             rotation.changed = () => quaternion.SetFromEuler(rotation, false);
-            quaternion.changed = () => rotation.SetFromQuaternion(quaternion, null, false);
+            quaternion.changed = () => rotation.late = quaternion;
         }
 
         public Object3D Add(params Object3D[] all)
@@ -242,6 +249,8 @@ namespace PaidLeave.Three
     }
     public class PointLight : Light
     {
+        /// Nothing is lit more brightly than it would be 2 m away (Paint.shader), however near it is.
+        public bool soft;
         public PointLight(Color color = null, double intensity = 1, double distance = 0, double decay = 2) : base(color, intensity) { this.distance = distance; this.decay = decay; }
     }
     public class SpotLight : Light

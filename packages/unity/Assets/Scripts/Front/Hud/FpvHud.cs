@@ -111,7 +111,7 @@ namespace PaidLeave.Front
         static readonly (double w, string ink)[] Cross = { (5, "rgba(0,0,0,.6)"), (2, "#fff") }, Mesh = { (5, "rgba(0,0,0,.7)"), (2, "#fff") };
 
         /// Battery, height, speed, a level line, nets, points, and what the department has spent. `play`: it is live, so the keys are explained too.
-        public static void DrawFpvHud(Pen pen, FpvFacts f, double t, bool play, FpvHelp help = null)
+        public static void DrawFpvHud(Pen pen, FpvFacts f, double t, bool play, FpvHelp help = null, double floor = H)
         {
             if (f.Phase == "open")
             {
@@ -167,7 +167,8 @@ namespace PaidLeave.Front
                 pen.Restore();
             }
             pen.Restore();
-            const double low1 = H - 64;
+            // In the video all of it stays above the player's buttons (`floor`).
+            var low1 = Math.Min(H - 64, floor - 20);
             Osd(pen, $"BATTERY {Js.Str(Math.Floor(left / 60))}:{Js.Str(left % 60).PadLeft(2, '0')}", 48, low1 - 30, 26, "left", low ? Red : "#fff");
             pen.FillStyle = "rgba(0,0,0,.6)";
             pen.FillRect(46, low1 - 18, 168, 18);

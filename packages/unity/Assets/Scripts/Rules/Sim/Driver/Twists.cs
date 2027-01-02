@@ -152,7 +152,7 @@ namespace PaidLeave.Sim
                 }
                 d.beatDone = true;
                 DriverActions.SetState(world, "reaching");
-                world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                world.events.Add(ReachIn.Event(world));
                 DriverActions.DriverSay(world, "Hold on—", true);
             }
         }

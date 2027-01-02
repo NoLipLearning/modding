@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SENTRY } from './address.mjs';
 
 const bridge = (f) => resolve(dirname(fileURLToPath(import.meta.url)), '../bridge', f);
 const mic = bridge('mic.ts');
@@ -16,7 +17,7 @@ const SIDE = {
 const ALLOW =
   'Allow this game to use it: on a Mac in System Settings, Privacy & Security, Microphone; on Windows in Settings, Privacy & security, Microphone. Then start the game again.';
 /** Does this build send videos (bridge/sentry.ts)? If not, the game must not say so. */
-const SENDS = !!process.env.SENTRY_DSN;
+const SENDS = !!SENTRY;
 const NO_SAVE = 'The file could not be saved to your Downloads.';
 /** Eric (Dec 28): whoever sends a bug report gets no video file on their computer, unless they tick the box for one. */
 const NO_FILE = [
@@ -116,7 +117,7 @@ export const page = (html) =>
   change(
     html,
     [
-      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, works without internet)'],
+      ['this computer (private, any browser, ~40 MB download once)', 'this computer (private, no internet)'],
       ['When the call starts, your browser asks to use the microphone.', 'When the call starts, the game uses your microphone.'],
       ['The video, the call, its seed and your browser go with it,', SENDS ? 'The video, the call, its seed and your kind of computer go with it,' : 'The call, its seed and your kind of computer go with it,'],
       ...(SENDS ? [['id="bugSaveCopy" checked', 'id="bugSaveCopy"']] : []),
@@ -125,6 +126,8 @@ export const page = (html) =>
       ['id="micTestBtn">Test microphone', 'id="micTestSet">Test microphone'],
       // It leaves out what only Chrome can do: always listening, through Google.
       ['<div class="field"> <span class="lbl" id="voiceCommandsLbl">', '<div class="field" style="display: none"><span class="lbl" id="voiceCommandsLbl">'],
+      // There is one kind of people here; the browser game's blocks were not brought over.
+      ['<div class="field"> <label for="bodiesSel">', '<div class="field" style="display: none"><label for="bodiesSel">'],
       [`<option value="browser"> the browser's speech service (Chrome/Edge, sends your audio to it) </option>`, ''],
     ],
     'index.html',

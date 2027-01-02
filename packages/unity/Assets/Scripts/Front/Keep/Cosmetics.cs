@@ -68,10 +68,10 @@ namespace PaidLeave.Front
             new Livery("gold", "Gold-Plated Budget Surplus", "Money left in the account. It had to go somewhere.", 6, 0xd1a42a, 0xf4dc84, "#f6e39a", "#2c1d00", "#7a5200", "#ffffff", "PAID LEAVE", "GOLD EDITION", "USE IT OR LOSE IT", "To Protect", "and Plate", "FUNDED BY LEFTOVER BUDGET"),
             new Livery("unmarked", "Undercover (Obviously)", "Nobody will suspect a thing.", 8, 0x6c7075, 0x80858b, "#848990", "#101216", "#101216", "#d8dce2", "NOT A", "POLICE CAR", "DEFINITELY A SEDAN", "Nothing to", "see here", "PLEASE IGNORE THE LIGHT BAR"),
         };
-        public const int PepperRank = 1;
+        public const int PepperRank = 0;
         public static readonly Gear[] Gears =
         {
-            new Gear("pepper", "Pepper Spray", "Short-range, three bursts, everyone cries. Key 4 or the gear wheel.", 1, true),
+            new Gear("pepper", "Pepper Spray", "Short range, five bursts. Everyone in the stream cries. Key 4 or the gear wheel.", 0, true),
             new Gear("beanbag", "Bean-Bag Shotgun", "Less-lethal, more-lethal-than-advertised. In the trunk.", 0, true),
             new Gear("shotgun", "Shotgun", "Close range, one pump, a lot of paperwork. In the trunk.", 2, true),
             new Gear("rifle", "Patrol Rifle", "Goes through doors, and then the paperwork goes through you. In the trunk.", 4, true),

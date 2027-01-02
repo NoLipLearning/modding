@@ -3,7 +3,7 @@
 #ifndef PAID_LEAVE_PERSON
 #define PAID_LEAVE_PERSON
 TEXTURE2D(_Cloth); SAMPLER(sampler_Cloth);
-float _Clothed, _MarkN, _MarkKind;
+float _MarkN, _MarkKind;
 float4 _MarkDown, _MarkSize, _Marks[8], _MarkAges[8];
 static const float4 CL_BOX[10] = { float4(-0.3, 0.6, -0.12, 0.76), float4(-0.27, 0.54, -0.18, 0.3), float4(-0.11, 0.22, -0.34, 0.45), float4(-0.11, 0.22, -0.34, 0.45), float4(-0.1, 0.2, -0.33, 0.43), float4(-0.1, 0.2, -0.33, 0.43), float4(-0.12, 0.24, -0.5, 0.62), float4(-0.12, 0.24, -0.5, 0.62), float4(-0.1, 0.2, -0.53, 0.62), float4(-0.1, 0.2, -0.53, 0.62) };
 static const float4 CL_RECT[10] = { float4(0, 0, 0.5, 0.50435), float4(0, 0.50435, 0.5, 0.2087), float4(0, 0.71304, 0.25, 0.28696), float4(0, 0.71304, 0.25, 0.28696), float4(0.25, 0.71304, 0.25, 0.28696), float4(0.25, 0.71304, 0.25, 0.28696), float4(0.5, 0.71304, 0.25, 0.28696), float4(0.5, 0.71304, 0.25, 0.28696), float4(0.75, 0.71304, 0.25, 0.28696), float4(0.75, 0.71304, 0.25, 0.28696) };

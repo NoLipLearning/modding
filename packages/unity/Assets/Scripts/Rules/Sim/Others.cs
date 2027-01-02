@@ -94,38 +94,18 @@ namespace PaidLeave.Sim
         {
             var k = world.k9;
             var crew = world.fireCrew;
-            return new List<Other>((world.ems?.medics ?? new List<Medic>()).FlatMap(
-                (m, i) => m.gone
-                    ? new List<Other>()
-                    : new List<Other> { new Other { who = MedicWho(i), pos = m.pos, up = m.down != true } }
-            )) {
-                Js.Spread((crew != null
-                && crew.phase != "gone"
-                    ? crew.men
-                    : new List<FireMan>()).FlatMap(
-                    (m, i) => m.gone
-                        ? new List<Other>()
-                        : new List<Other> {
-                            new Other { who = FireWho(i), pos = m.pos, up = m.act != "down" && m.act != "tased" },
-                        }
-                )),
-                Js.Spread(k != null
-                && k.phase != "waiting"
-                && k.phase != "gone"
-                    ? new List<Other> { new Other { who = HANDLER, pos = k.handler.pos, up = k.handler.down != true } }
-                    : new List<Other>()),
-                Js.Spread(world.walkers.Map(
-                    (w, i) => new Other {
-                        who = WalkerWho(i),
-                        pos = w.pos,
-                        up = w.down != true
-                        && !StreetStop.OffStreet(w),
-                    }
-                )),
-                Js.Spread(world.officers.Map(
-                    (o, i) => new Other { who = OfficerWho(i), pos = o.pos, up = o.alive && o.down == null }
-                )),
-            };
+            var all = new List<Other>(world.walkers.Count + world.officers.Count + 12);
+            for (var i = 0; i < (world.ems?.medics.Count ?? 0); i++)
+                if (world.ems.medics[i] is { gone: false } m) all.Add(new Other { who = MedicWho(i), pos = m.pos, up = m.down != true });
+            if (crew != null && crew.phase != "gone")
+                for (var i = 0; i < crew.men.Count; i++)
+                    if (crew.men[i] is { gone: false } m) all.Add(new Other { who = FireWho(i), pos = m.pos, up = m.act != "down" && m.act != "tased" });
+            if (k != null && k.phase != "waiting" && k.phase != "gone") all.Add(new Other { who = HANDLER, pos = k.handler.pos, up = k.handler.down != true });
+            for (var i = 0; i < world.walkers.Count; i++)
+                all.Add(new Other { who = WalkerWho(i), pos = world.walkers[i].pos, up = world.walkers[i].down != true && !StreetStop.OffStreet(world.walkers[i]) });
+            for (var i = 0; i < world.officers.Count; i++)
+                if (world.officers[i] is { } o) all.Add(new Other { who = OfficerWho(i), pos = o.pos, up = o.alive && o.down == null });
+            return all;
         }
 
         internal static readonly Regex KNOWN = Js.Re(@"^(medic:|fire:|walker:|officer:|k9:handler$)", "");

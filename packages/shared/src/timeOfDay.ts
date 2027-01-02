@@ -85,3 +85,7 @@ export function clockAt(time: TimeOfDay, clock = '02:14:07'): string {
   const rest = clock.split(':').slice(1).join(':') || '14:07';
   return `${String(CLOCK_HOURS[time]).padStart(2, '0')}:${rest}`;
 }
+
+/** The line on a video's title card, with the time the bodycam showed instead of the call's own (`own`). */
+export const captionAt = (caption: string, clock?: string, own?: string): string =>
+  clock && clock !== own ? caption.replace(/\b\d{2}:\d{2}$/, clock.slice(0, 5)) : caption;

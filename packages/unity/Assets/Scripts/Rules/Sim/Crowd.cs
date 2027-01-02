@@ -87,11 +87,13 @@ namespace PaidLeave.Sim
         internal const double SEED_MIX = 0xc20d1d;
 
         /// <summary>The pose name the picture should use for a walker right now (undefined: walk or run as normal).</summary>
-        public static string CrowdPose(Walker w)
+        public static string CrowdPose(Walker w, World world = null)
         {
             var r = w.react;
+            // Just out of the handcuffs.
+            if (r != null && r.mode == "return" && r.delay > 0 && w.down != true) return r.delay % 0.5 > 0.25 ? "rubWrists" : "rubWrists2";
             if (r == null || r.delay > 0 || w.down == true) return null;
-            return r.mode == "duck" ? "kneel" : r.mode == "freeze" ? "handsUp" : r.mode == "film" ? "holdPhone" : null;
+            return r.mode == "duck" ? "kneel" : r.mode == "freeze" ? HandsUp.StreetPose(world, $"walker:{Js.Str(world?.walkers.IndexOf(w) ?? 0)}", 0) : r.mode == "film" ? "holdPhone" : null;
         }
 
         /// <summary>Looks at the events since last tick and starts reactions. Cheap on a quiet tick.</summary>
@@ -106,6 +108,9 @@ namespace PaidLeave.Sim
                 var e = events[(int)i];
                 if (e.type == "shot") Hear(world, rng, (XZ)e.from, SHOT_RANGE, "shot");
                 else if (e.type == "taser") Hear(world, rng, (XZ)e.a, TASE_RANGE, "taser");
+                // Somebody thrown through the air by a car: nobody stands by as if nothing happened.
+                else if (Mayhem.On && e.type == "carHit" && Js.Same(e.kind, "hit") && !Js.Same(e.car, "body"))
+                    Hear(world, rng, new XZ { x = ((Vec3)e.at).x, z = ((Vec3)e.at).z }, FIGHT_RANGE, "fight");
                 else if (e.type == "punch" && e.phase == "land")
                 {
                     // The punch has no position of its own: it is where whoever threw it stands.
@@ -260,7 +265,7 @@ namespace PaidLeave.Sim
                     var a = w.pos;
                     var b = other.pos;
                     if (V8.Hypot(a.x - b.x, a.z - b.z) > 2.6 || V8.Hypot(b.x - at.x, b.z - at.z) <= range) continue;
-                    if (SharedInterior.LevelGeometry(world.level).solids.Exists(
+                    if (Mayhem.Left(world).solids.Exists(
                             s => Math.Max(a.x, b.x) >= s.minX
                             && Math.Min(a.x, b.x) <= s.maxX
                             && Math.Max(a.z, b.z) >= s.minZ
@@ -306,7 +311,8 @@ namespace PaidLeave.Sim
             if (r.delay > 0)
             {
                 r.delay -= Types.DT;
-                return false;
+                // Just out of the handcuffs: they stand and rub their wrists first.
+                return r.mode == "return";
             }
             r.home ??= new XZ { x = w.pos.x, z = w.pos.z };
             r.t -= Types.DT;
@@ -389,7 +395,7 @@ namespace PaidLeave.Sim
                 var z0 = w.pos.z;
                 w.pos.x += dx * speed * Types.DT;
                 w.pos.z += dz * speed * Types.DT;
-                var solids = SharedInterior.LevelGeometry(world.level).solids;
+                var solids = Mayhem.Left(world).solids;
                 WalkRules.OpenDoors(world, w.pos);
                 Player.Collide(w.pos, 0.35, solids, world.level.bounds);
                 Doors.CollideDoors(world, w.pos, 0.3);

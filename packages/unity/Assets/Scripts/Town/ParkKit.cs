@@ -51,6 +51,7 @@ namespace PaidLeave.Town
                 m.position.Set(f.x + x * c + z * s, f.y + y, f.z - x * s + z * c);
                 m.rotation.y = f.ry + Math.PI / 2;
                 extra.Push(m);
+                m.name = Hung.Sheet;
                 return m;
             }
             Mesh Board(string text, double glow, double w, double h, BatchFrame f, double x, double y, double z)
@@ -152,7 +153,8 @@ namespace PaidLeave.Town
                     case "busshelter":
                     {
                         // Posts, a roof, a glass back, a bench, a lit ad that changes and a timetable.
-                        var glass = Toon(0x9ab8c8, new ToonOpts { transparent = true, opacity = 0.35, depthWrite = false });
+                        var glass = ToonUnique(new ToonOpts { color = 0x9ab8c8, transparent = true, opacity = 0.35, depthWrite = false });
+                        glass.userData["sheet"] = true;
                         foreach (var z in new List<double> { -1.6, 1.6 })
                         {
                             foreach (var x in new List<double> { -0.7, 0.7 })

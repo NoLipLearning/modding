@@ -58,6 +58,8 @@ namespace PaidLeave.Core
         /// offered, as they read now.
         public static F.QuickFacts Quick(World w, IReadOnlyList<string> was = null)
         {
+            // In the horde nobody is there to talk to: the call's own man is out of sight.
+            if (w.horde != null) return new F.QuickFacts { Lines = Array.Empty<F.QuickLine>(), Also = Array.Empty<F.QuickLine>() };
             var lines = Menu.QuickLines(w);
             var fresh = Menu.FollowUps(w);
             F.QuickLine Line(string id) =>
@@ -101,7 +103,7 @@ namespace PaidLeave.Core
         }
 
         /// What the key hints look at.
-        public static F.HintsFacts Hints(World w)
+        public static F.HintsFacts Hints(World w, bool? inView = null)
         {
             var (o, d) = (w.officer, w.driver);
             var seat = VehicleRules.SeatOf(w, 0);
@@ -118,12 +120,12 @@ namespace PaidLeave.Core
                 Broken = car != null && FleetRules.NeedsFix(car), Fleet = w.fleet != null, FleetBusy = w.fleet?.jobs.Count > 0,
                 CanRepair = Menu.CommandEnabled(w, "repair"), CanAmmo = Menu.CommandEnabled(w, "ammo"), LowAmmo = FleetRules.LowOnAmmo(w),
                 Pursuit = w.pursuit?.phase, Strips = w.strips?.Count > 0,
-                // The one he deals with.
-                State = d.state, Hp = d.hp, Near = V8.Hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z),
+                // The one he deals with (nobody in the horde: the call's own man is out of sight there).
+                State = w.horde != null ? "gone" : d.state, Hp = d.hp, Near = V8.Hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z),
                 Shot = w.events.Exists(e => e.type == "shot" && e.by is string by && by == "driver" && w.t - e.t < 3),
                 Searched = w.events.Exists(e => e.type == "search"), Noted = w.events.Exists(e => e.type == "note"), CanClear = Interactions.CanClear(w),
                 Watching = SceneRules.SceneHasCall(w) && SceneRules.SceneChoices(w).Count == 0,
-                Bystander = CiviliansTarget.CommandTarget(w).kind == "civilian", InView = CiviliansTarget.SomeoneInView(w),
+                Bystander = CiviliansTarget.CommandTarget(w).kind == "civilian", InView = inView ?? CiviliansTarget.SomeoneInView(w),
             };
         }
 
@@ -138,6 +140,16 @@ namespace PaidLeave.Core
         }
         static F.HudFacts.No No(OfficerRefused r) => r == null ? null : new F.HudFacts.No { T = r.t, Why = r.why };
 
+        /// The time the camera's stamp counts from in this world. In a shift it is the shift's own, so it never jumps when a call begins or ends; past midnight
+        /// its hours go on (24, 25) and the date with them (`CamDay`). The incident video shows the same by day and at dusk (`Recorder.ShiftClock`);
+        /// by night it keeps the call's own, which the narrator reads out.
+        public static string Stamp(World w, Shift shift)
+        {
+            if (w.scene?.clock != null || shift == null) return w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock);
+            var s = Math.Round(1000 * Math.Max(0, Sim.ShiftRules.DayClock(shift) - w.t)) / 1000;
+            return FormattableString.Invariant($"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00.000}");
+        }
+
         /// The world as the display shows it, once a picture. `cues`: the setting for body language is on.
         public static F.HudFacts Hud(World w, Shift shift, bool cues)
         {
@@ -145,7 +157,7 @@ namespace PaidLeave.Core
             var (roles, fpv, car) = (w.incident.roles, w.incident.fpv, Spikes.TrunkCar(w, o));
             return new F.HudFacts
             {
-                T = w.t, Clock = w.scene?.clock ?? Town.TimeOfDay.ShownClock(w.incident.clock), Later = w.scene?.later, Name = o.name, Alive = o.alive, Seated = o.seated == true,
+                T = w.t, Clock = Stamp(w, shift), Later = w.scene?.later, Name = o.name, Alive = o.alive, Seated = o.seated == true,
                 Hp = o.hp, DeathT = o.deathT, Weapon = (int)o.weapon, Ammo = o.ammo, MagSize = w.equipment.pistol.magSize, Mags = o.mags, Taser = o.taser != 0,
                 TaserSpares = o.taserSpares, Pepper = o.pepper,
                 Gun = o.longGun == null ? null : new F.HudFacts.LongGun { Id = o.longGun.id, Loading = Js.Truthy(o.longGun.loadAt), Mag = o.longGun.mag, Spare = o.longGun.spare },
@@ -155,7 +167,7 @@ namespace PaidLeave.Core
                 Refused = No(o.refused), MissionRefused = No(w.mission.refused), Ended = w.mission.ended, Patrol = w.opts.patrol == true,
                 Choosing = SceneRules.SceneOffers(w).Count > 0, Talking = SceneRules.SceneHasCall(w), InView = CiviliansTarget.SomeoneInView(w), Use = Interactions.UseHint(w),
                 Trunk = car == null ? null : LongGuns.GunsIn(car, w.equipment).ConvertAll(g => g.id), Aid = Interactions.CanAid(w) ? Bleed.AidSecondsLeft(w.driver) : (double?)null,
-                CanBandage = OfficerWounds.CanBandage(o), CanClear = Interactions.CanClear(w), Cues = cues && FacingInSight(w) ? Menu.VisibleCues(w) : new List<string>(),
+                CanBandage = OfficerWounds.CanBandage(o), CanClear = w.opts.patrol != true && (w.horde == null || Protest.On(w) && w.opts.inShift == true) && Interactions.CanClear(w), Cues = cues && FacingInSight(w) ? Menu.VisibleCues(w) : new List<string>(),
                 One = roles.driver.label, Two = roles.extras?.At(0)?.label, FpvTitle = fpv?.open.title, FpvSub = fpv?.open.sub, Aim = Crosshair(w),
                 Objectives = Objectives(w), Tutorial = Tutorial(w), Notebook = Notebook(w), Shift = shift == null ? null : ShiftNow(shift),
             };
@@ -188,7 +200,7 @@ namespace PaidLeave.Core
         {
             var mate = w.officer != w.officers.At(0);
             var list = new List<F.ObjectivesFacts.Objective>();
-            if (w.incident.objectives != null)
+            if (w.incident.objectives != null && w.horde == null)
                 foreach (var o in w.incident.objectives)
                     list.Add(new F.ObjectivesFacts.Objective
                     {

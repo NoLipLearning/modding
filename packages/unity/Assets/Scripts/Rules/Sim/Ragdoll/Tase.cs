@@ -38,6 +38,8 @@ namespace PaidLeave.Sim
         public List<double> turn;
         /// <summary>Was propped up against something, and is sliding down it.</summary>
         public bool? slid;
+        /// <summary>What they do before they go over (`RagdollTase.ACTS`), if anything.</summary>
+        public string act;
     }
 
     /// <summary>Whoever it is, as they were when the probes landed.</summary>
@@ -101,6 +103,78 @@ namespace PaidLeave.Sim
                 for (int i = 6; i < 12; i++) p.Put(i, from.At(i) ?? p[i]);
             }),
         };
+
+        /// <summary>
+        /// Before going over, now and then (Eric, Jan 2: "could be a little bit more funny but not too much"). All of
+        /// it stiff as a board and with both feet on the ground:
+        ///  - timber: leans slowly the wrong way, like a felled tree, and then goes over the other way;
+        ///  - teeter: rocks to and fro, further each time;
+        ///  - waddle: shuffles ahead a few steps like a penguin.
+        /// </summary>
+        internal static readonly List<string> ACTS = new List<string> { "timber", "teeter", "waddle" };
+
+        /// <summary>A few sillier ways to lock the arms, for the wilder falls.</summary>
+        internal static readonly List<Action<List<double>>> SILLY = new List<Action<List<double>>> {
+            // A scarecrow.
+            p => (p[6], p[7], p[8], p[9], p[10], p[11]) = (0, 1.45, -0.08, 0, -1.45, -0.08),
+            // Hailing a cab.
+            p => (p[6], p[7], p[8], p[9], p[10], p[11]) = (0.1, 0.1, -0.08, -2.8, -0.12, -0.08),
+            // Half a robot: one forearm up, one straight ahead.
+            p => (p[6], p[7], p[8], p[9], p[10], p[11]) = (-1.4, 0.25, -1.5, 0.05, -0.15, -1.5),
+            // Hands on the hips, cross with somebody.
+            p => (p[6], p[7], p[8], p[9], p[10], p[11]) = (0.45, 1.1, -1.25, 0.45, -1.1, -1.25),
+        };
+
+        /// <summary>How far they lean (radians) `s` seconds into an act of `all` seconds, toward where they will fall. A waddle leans sideways.</summary>
+        internal static double Lean(string act, double s, double all)
+        {
+            var u = Math.Max(0, Math.Min(1, s / all));
+            if (act == "timber")
+                return u < 0.7 ? -0.17 * V8.Sin(Math.PI / 2 * u / 0.7) : -0.17 + 0.27 * (u - 0.7) / 0.3;
+            if (act == "teeter") return 0.17 * u * V8.Sin(2 * Math.PI * 1.75 * u + Math.PI / 2);
+            return 0.11 * Math.Min(1, 4 * Math.Min(u, 1 - u)) * V8.Sin(2 * Math.PI * 2.6 * s);
+        }
+
+        /// <summary>Leans a standing body over its own feet, a stiff board, toward (dx, dz). The lower foot stays on the ground.</summary>
+        internal static void Tip(double[] to, double x, double y, double z, double dx, double dz, double a)
+        {
+            double Low() => Math.Min(to[(int)(RagdollBody.P.footL * 3 + 1)], to[(int)(RagdollBody.P.footR * 3 + 1)]);
+            var (sin, cos, was) = (V8.Sin(a), V8.Cos(a), Low());
+            for (int o = 0; o < to.Length; o += 3)
+            {
+                var up = to[o + 1] - y;
+                var along = (to[o] - x) * dx + (to[o + 2] - z) * dz;
+                var far = along * cos + up * sin - along;
+                to[o] += dx * far;
+                to[o + 1] = y + up * cos - along * sin;
+                to[o + 2] += dz * far;
+            }
+            var sunk = was - Low();
+            for (int o = 1; o < to.Length; o += 3) to[o] += sunk;
+        }
+
+        /// <summary>The current is off and they are slack, and then one leg still has something to say.</summary>
+        public static void LastKick(Ragdoll rd)
+        {
+            var left = rd.late.Value % 0.02 < 0.01;
+            rd.late = null;
+            var (hip, knee, foot) = left
+                ? (RagdollBody.P.hipL, RagdollBody.P.kneeL, RagdollBody.P.footL)
+                : (RagdollBody.P.hipR, RagdollBody.P.kneeR, RagdollBody.P.footR);
+            if (rd.limp[(int)knee] != 0 || rd.limp[(int)foot] != 0) return;
+            // Out along the shin, and up a little.
+            var d = new Vec3 {
+                x = rd.pos[(int)(foot * 3)] - rd.pos[(int)(hip * 3)],
+                y = 0,
+                z = rd.pos[(int)(foot * 3 + 2)] - rd.pos[(int)(hip * 3 + 2)],
+            };
+            var l = V8.Hypot(d.x, d.z);
+            if (l < 0.05) return;
+            d = new Vec3 { x = d.x / l * 0.5, y = 0.85, z = d.z / l * 0.5 };
+            rd.calmTime = 0;
+            RagdollForces.Kick(rd, knee, d, 1.7);
+            RagdollForces.Kick(rd, foot, d, 3.2);
+        }
 
         /// <summary>Shuffled the same way on every machine: each deck deals every fall once, and never the last one twice running.</summary>
         public static string DealFall(double seed, double n)
@@ -180,6 +254,12 @@ namespace PaidLeave.Sim
                 over = false,
                 turn = new List<double> { 0, 0, 0, 1 },
             };
+            if (!Mayhem.On || who.lying) return;
+            // (Drawn last, so that the rest falls the way it always did.)
+            if (rng.Next() < 0.4) rng.Pick(SILLY)(pose);
+            if (lowPose != null || Js.Truthy(f.spin) || go > 1 || (who.pose.At(0) ?? 1) < 0.8 || rng.Next() < 0.35) return;
+            rd.tased.act = rng.Pick(ACTS);
+            rd.tased.@lock = rng.Range(0.95, 1.25);
         }
 
         /// <summary>The shape a body has now: where each of its stiff parts is, from their middle.</summary>
@@ -200,6 +280,8 @@ namespace PaidLeave.Sim
         /// <summary>The current stops: they go slack.</summary>
         public static void Release(Ragdoll rd, double t)
         {
+            // Once on the ground and quiet, one last kick.
+            if (Mayhem.On && rd.tased?.over == true && Landed(rd.tased, t)) rd.late = t + 0.3 + rd.tased.@lock * 0.2;
             rd.tased = null;
             rd.drive = null;
             rd.stiffUntil = Math.Min(rd.stiffUntil, t);
@@ -241,16 +323,27 @@ namespace PaidLeave.Sim
                 var turn = Math.Abs(z.spin) > 1 ? Math.Max(0, s - z.@lock + 0.35) : 0;
                 var yaw = z.yaw + z.spin * turn * 0.7;
                 var pose = z.lowPose != null && s >= z.@lock ? z.lowPose : z.pose;
-                rd.drive = new RagdollDrive {
-                    target = RagdollBody.ParticlesFromSkeleton(
-                        SkeletonRules.ForwardKinematics(
-                            pose,
-                            new Vec3 { x = x, y = SharedTerrain.HeightAt(w.level, x, zz), z = zz },
-                            yaw
-                        )
-                    ),
-                    strength = 1,
-                };
+                if (z.act != null)
+                {
+                    // Leaning, the hips are not above the feet: go by the feet.
+                    x = (rd.pos[(int)(RagdollBody.P.footL * 3)] + rd.pos[(int)(RagdollBody.P.footR * 3)]) / 2;
+                    zz = (rd.pos[(int)(RagdollBody.P.footL * 3 + 2)] + rd.pos[(int)(RagdollBody.P.footR * 3 + 2)]) / 2;
+                    if (z.act == "waddle")
+                    {
+                        x += V8.Sin(z.yaw) * 0.45 * RagdollBody.TICK;
+                        zz += V8.Cos(z.yaw) * 0.45 * RagdollBody.TICK;
+                    }
+                }
+                var ground = SharedTerrain.HeightAt(w.level, x, zz);
+                var target = RagdollBody.ParticlesFromSkeleton(
+                    SkeletonRules.ForwardKinematics(pose, new Vec3 { x = x, y = ground, z = zz }, yaw)
+                );
+                if (z.act != null)
+                {
+                    var side = z.act == "waddle" ? z.yaw + Math.PI / 2 : z.way;
+                    Tip(target, x, ground, zz, V8.Sin(side), V8.Cos(side), Lean(z.act, s, z.@lock));
+                }
+                rd.drive = new RagdollDrive { target = target, strength = 1 };
             }
             else
             {

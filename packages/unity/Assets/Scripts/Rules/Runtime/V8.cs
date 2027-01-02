@@ -758,7 +758,58 @@ public static partial class V8
                 return (z - pi_lo) - pi;
         }
     }
+    /// The everyday part of __ieee754_rem_pio2 (up to 16 turns or so), step for step the same but without a list for its two answers: turning
+    /// angles into directions is asked thousands of times a step. False: ask the long one.
+    static bool Near_pio2(double x, int hx, int ix, out int n, out double y0, out double y1)
+    {
+        const double half = 0.5, invpio2 = 6.36619772367581382433e-01, pio2_1 = 1.57079632673412561417e+00, pio2_1t = 6.07710050650619224932e-11;
+        n = 0; y0 = y1 = 0;
+        if (ix > 0x413921FB) return false;
+        if (ix < 0x4002D97C)
+        {
+            if (ix == 0x3FF921FB) return false;
+            if (hx > 0)
+            {
+                var z = x - pio2_1;
+                y0 = z - pio2_1t;
+                y1 = (z - y0) - pio2_1t;
+                n = 1;
+            }
+            else
+            {
+                var z = x + pio2_1;
+                y0 = z + pio2_1t;
+                y1 = (z - y0) + pio2_1t;
+                n = -1;
+            }
+            return true;
+        }
+        var t = Math.Abs(x);
+        n = (int)(t * invpio2 + half);
+        if (n >= 32 || ix == npio2_hw[n - 1]) return false;
+        double fn = n;
+        var r = t - fn * pio2_1;
+        var w = fn * pio2_1t;
+        y0 = r - w;
+        y1 = (r - y0) - w;
+        if (hx < 0) { y0 = -y0; y1 = -y1; n = -n; }
+        return true;
+    }
     public static double Cos(double x)
+    {
+        var hx = HIGH(x);
+        var ix = hx & 0x7FFFFFFF;
+        if (ix <= 0x3FE921FB) return __kernel_cos(x, 0.0);
+        if (!Near_pio2(x, hx, ix, out var n, out var a, out var b)) return FarCos(x);
+        switch (n & 3)
+        {
+            case 0: return __kernel_cos(a, b);
+            case 1: return -__kernel_sin(a, b, 1);
+            case 2: return -__kernel_cos(a, b);
+            default: return __kernel_sin(a, b, 1);
+        }
+    }
+    static double FarCos(double x)
     {
         Span<double> y = stackalloc double[2]; double z = 0.0;
         int n, ix;
@@ -882,6 +933,20 @@ public static partial class V8
         }
     }
     public static double Sin(double x)
+    {
+        var hx = HIGH(x);
+        var ix = hx & 0x7FFFFFFF;
+        if (ix <= 0x3FE921FB) return __kernel_sin(x, 0.0, 0);
+        if (!Near_pio2(x, hx, ix, out var n, out var a, out var b)) return FarSin(x);
+        switch (n & 3)
+        {
+            case 0: return __kernel_sin(a, b, 1);
+            case 1: return __kernel_cos(a, b);
+            case 2: return -__kernel_sin(a, b, 1);
+            default: return -__kernel_cos(a, b);
+        }
+    }
+    static double FarSin(double x)
     {
         Span<double> y = stackalloc double[2]; double z = 0.0;
         int n, ix;
@@ -1205,9 +1270,10 @@ public static partial class V8
     {
         x = Math.Abs(x);
         y = Math.Abs(y);
-        var m = Math.Max(x, y);
-        if (double.IsInfinity(x) || double.IsInfinity(y)) return double.PositiveInfinity;
-        if (m == 0) return 0;
+        // (Hundreds of thousands a second: with `Math.Max` and a question for each this cost a crowd of falling people dearly. What is no
+        // number still comes out as none, by the division below.)
+        var m = x > y ? x : y;
+        if (!(m > 0 && m < double.PositiveInfinity)) return Odd(x, y, 0);
         x /= m;
         y /= m;
         return Math.Sqrt(x * x + y * y) * m;
@@ -1218,9 +1284,9 @@ public static partial class V8
         x = Math.Abs(x);
         y = Math.Abs(y);
         z = Math.Abs(z);
-        if (double.IsInfinity(x) || double.IsInfinity(y) || double.IsInfinity(z)) return double.PositiveInfinity;
-        var m = Math.Max(x, Math.Max(y, z));
-        if (m == 0) return 0;
+        var m = x > y ? x : y;
+        if (z > m) m = z;
+        if (!(m > 0 && m < double.PositiveInfinity)) return Odd(x, y, z);
         x /= m;
         y /= m;
         z /= m;
@@ -1229,6 +1295,10 @@ public static partial class V8
         var lost = sum - a - b;
         return Math.Sqrt(sum + (c - lost)) * m;
     }
+
+    /// <summary>Nothing at all, something endless, or no number.</summary>
+    private static double Odd(double x, double y, double z) =>
+        double.IsInfinity(x) || double.IsInfinity(y) || double.IsInfinity(z) ? double.PositiveInfinity : Math.Max(x, Math.Max(y, z));
 
     public static double Hypot(double x) => Math.Abs(x);
 

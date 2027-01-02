@@ -43,6 +43,7 @@ static class MenuPart
             reports.Clear();
             (auto, picked, open, voice) = (QualityPreset.Of("medium"), null, 0, "real");
             var s = Settings.Load();
+            UiScaleUi.Measured = false;
             var rescale = UiScaleUi.Bind(s);
             Action Change(string who) => () =>
             {

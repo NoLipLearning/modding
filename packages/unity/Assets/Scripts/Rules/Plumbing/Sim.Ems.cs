@@ -34,6 +34,7 @@ namespace PaidLeave.Sim
             staged = o.staged;
             squeezed = o.squeezed;
             plannedAt = o.plannedAt;
+            replanned = o.replanned;
             plan = o.plan;
             part = o.part;
             partAt = o.partAt;
@@ -41,6 +42,7 @@ namespace PaidLeave.Sim
             @out = o.@out;
             clear = o.clear;
             knocked = o.knocked;
+            barred = o.barred;
             again = o.again;
             strayAt = o.strayAt;
             onFoot = o.onFoot;

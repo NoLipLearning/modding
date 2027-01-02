@@ -102,6 +102,9 @@ namespace PaidLeave.Sim
             lastFire = o.lastFire;
             lastShove = o.lastShove;
             reel = o.reel;
+            combo = o.combo;
+            comboAt = o.comboAt;
+            blow = o.blow;
         }
         public object Copy() => new OfficerFists(this);
     }
@@ -171,6 +174,11 @@ namespace PaidLeave.Sim
             legShots = o.legShots;
             handsOn = o.handsOn;
             boom = o.boom;
+            mobs = o.mobs;
+            protest = o.protest;
+            crowds = o.crowds;
+            startClock = o.startClock;
+            crowd = o.crowd;
         }
         public WorldOpts(IWorldOpts o)
         {
@@ -202,6 +210,11 @@ namespace PaidLeave.Sim
             legShots = o.legShots;
             handsOn = o.handsOn;
             boom = o.boom;
+            mobs = (o as WorldOpts)?.mobs;
+            protest = (o as WorldOpts)?.protest;
+            crowds = (o as WorldOpts)?.crowds;
+            startClock = (o as WorldOpts)?.startClock;
+            crowd = (o as WorldOpts)?.crowd;
         }
         public object Copy() => new WorldOpts(this);
         public WorldOpts Assign(HeardFromResult o)
@@ -437,6 +450,8 @@ namespace PaidLeave.Sim
             deathT = o.deathT;
             lastFire = o.lastFire;
             lastInteract = o.lastInteract;
+            gear = o.gear;
+            gearAt = o.gearAt;
             kickReadyAt = o.kickReadyAt;
             autoCuff = o.autoCuff;
             lean = o.lean;
@@ -815,6 +830,8 @@ namespace PaidLeave.Sim
             brain = o.brain;
             react = o.react;
             stage = o.stage;
+            mob = o.mob;
+            suit = o.suit;
         }
         public object Copy() => new Civilian(this);
         IStageBody ICivilianOrDriver.stage { get => stage; set => stage = value; }
@@ -1468,6 +1485,7 @@ namespace PaidLeave.Sim
             blink = o.blink;
             mud = o.mud;
             slide = o.slide;
+            shunt = o.shunt;
             wear = o.wear;
             strips = o.strips;
             trunkAt = o.trunkAt;
@@ -1774,6 +1792,7 @@ namespace PaidLeave.Sim
             post = o.post;
             up = o.up;
             stop = o.stop;
+            band = o.band;
         }
         public object Copy() => new Walker(this);
         Vec3 ICivilianOrDriverOrWalker.pos { get => pos; set => pos = value; }
@@ -1844,6 +1863,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             act = o.act;
             t = o.t;
             tick = o.tick;
@@ -1947,6 +1967,7 @@ namespace PaidLeave.Sim
             traffic = o.traffic;
             crowd = o.crowd;
             horde = o.horde;
+            mobs = o.mobs;
             act = o.act;
             t = o.t;
             tick = o.tick;
@@ -2319,6 +2340,7 @@ namespace PaidLeave.Sim
             wi = o.wi;
             cue = o.cue;
             t = o.t;
+            text = o.text;
         }
         public object Copy() => new WorldStopSays(this);
     }

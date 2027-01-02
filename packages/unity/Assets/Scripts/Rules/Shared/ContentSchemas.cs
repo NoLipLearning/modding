@@ -456,6 +456,8 @@ namespace PaidLeave.Sim
                     "hordeCleared",
                     "hordeWindup",
                     "hordeShot",
+                    "suit",
+                    "riotGear",
                     "witnessCall",
                     "streetCuffs",
                     "critterHit",
@@ -591,6 +593,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing"
         );
 
@@ -618,6 +622,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing"
         );
 
@@ -806,6 +812,8 @@ namespace PaidLeave.Sim
             "shadeEyes",
             "thumbsBelt",
             "wring",
+            "oneUp",
+            "bothUp",
             "signing",
             "point",
             "shove",
@@ -1165,6 +1173,8 @@ namespace PaidLeave.Sim
                     "hordeCleared",
                     "hordeWindup",
                     "hordeShot",
+                    "suit",
+                    "riotGear",
                     "witnessCall",
                     "streetCuffs",
                     "critterHit",
@@ -2241,6 +2251,7 @@ namespace PaidLeave.Sim
             ("ragdoll", Opt(OneOf("realistic", "floppy", "ridiculous"))),
             ("act", Opt(Object(("spot", Text(most: 40)), ("role", Text(most: 40))))),
             ("horde", Opt(Bool())),
+            ("protest", Opt(Bool())),
             ("shift", Opt(Strict(
                 ("length", Opt(Number(from: 60, to: 14400))),
                 ("mods", Opt(List(OneOf(

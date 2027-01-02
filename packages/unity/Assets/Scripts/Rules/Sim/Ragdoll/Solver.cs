@@ -141,82 +141,122 @@ namespace PaidLeave.Sim
             };
         }
 
-        /// <summary>Moves a and b toward `target` apart; `wa`/`wb` are inverse masses (grounded particles move less).</summary>
-        internal static void SolveDistance(
-            double[] pos,
-            double a,
-            double b,
-            double target,
-            double wa = 1,
-            double wb = 1
-        )
+        /// <summary>
+        /// The joints as plain numbers, for everything below that is asked thousands of times a tick: a crowd that falls over
+        /// together spent half of every tick in here (Jan 2). What comes out is the same to the last digit.
+        /// </summary>
+        const int N = (int)RagdollBody.PARTICLE_COUNT;
+
+        const int HEAD = 0, NECK = 1, PELVIS = 2, ELBOW_L = 4, HAND_L = 5, ELBOW_R = 7, HAND_R = 8;
+
+        const int HIP_L = 9, KNEE_L = 10, FOOT_L = 11, HIP_R = 12, KNEE_R = 13, FOOT_R = 14;
+
+        /// <summary>`RagdollBody.CONSTRAINTS`, flat: the two joints, and what it asks of them.</summary>
+        internal sealed class Joints
         {
-            var dx = pos[(int)(b * 3)] - pos[(int)(a * 3)];
-            var dy = pos[(int)(b * 3 + 1)] - pos[(int)(a * 3 + 1)];
-            var dz = pos[(int)(b * 3 + 2)] - pos[(int)(a * 3 + 2)];
-            var d = V8.Hypot(dx, dy, dz);
+            internal readonly int count;
+            internal readonly int[] a, b;
+            internal readonly bool[] tuck, limit, loosens, drives;
+            internal readonly double[] min, max, driveMin;
+
+            internal Joints(List<Constraint> all)
+            {
+                count = all.Count;
+                (a, b) = (new int[count], new int[count]);
+                (tuck, limit, loosens, drives) = (new bool[count], new bool[count], new bool[count], new bool[count]);
+                (min, max, driveMin) = (new double[count], new double[count], new double[count]);
+                for (int i = 0; i < count; i++)
+                {
+                    var c = all[i];
+                    (a[i], b[i]) = ((int)c.a, (int)c.b);
+                    (tuck[i], limit[i], loosens[i], drives[i]) = (c.kind == "tuck", c.kind == "limit", c.loosen != false, c.driveMin != null);
+                    (min[i], max[i], driveMin[i]) = (c.min, c.max, c.driveMin ?? 0);
+                }
+            }
+        }
+
+        internal static readonly Joints JOINTS = new Joints(RagdollBody.CONSTRAINTS);
+
+        /// <summary>Moves a and b toward `target` apart; `wa`/`wb` are inverse masses (grounded particles move less).</summary>
+        internal static void SolveDistance(double[] pos, int a, int b, double target, double wa = 1, double wb = 1)
+        {
+            a *= 3;
+            b *= 3;
+            var dx = pos[b] - pos[a];
+            var dy = pos[b + 1] - pos[a + 1];
+            var dz = pos[b + 2] - pos[a + 2];
+            Shorten(pos, a, b, dx, dy, dz, V8.Hypot(dx, dy, dz), target, wa, wb);
+        }
+
+        /// <summary>The same where the way from one to the other (`dx`, `dy`, `dz`, `d` long) is known already. `a` and `b`: where in `pos`.</summary>
+        static void Shorten(double[] pos, int a, int b, double dx, double dy, double dz, double d, double target, double wa, double wb)
+        {
             var w = wa + wb;
             if (d < 1e-9 || w <= 0) return;
             var k = (d - target) / d / w;
-            pos[(int)(a * 3)] += dx * k * wa;
-            pos[(int)(a * 3 + 1)] += dy * k * wa;
-            pos[(int)(a * 3 + 2)] += dz * k * wa;
-            pos[(int)(b * 3)] -= dx * k * wb;
-            pos[(int)(b * 3 + 1)] -= dy * k * wb;
-            pos[(int)(b * 3 + 2)] -= dz * k * wb;
+            pos[a] += dx * k * wa;
+            pos[a + 1] += dy * k * wa;
+            pos[a + 2] += dz * k * wa;
+            pos[b] -= dx * k * wb;
+            pos[b + 1] -= dy * k * wb;
+            pos[b + 2] -= dz * k * wb;
         }
 
         /// <summary>Inverse mass for a particle: ones resting on the ground are 5× heavier so bones and floor agree.</summary>
         internal const double GROUNDED_WEIGHT = 0.2;
 
-        internal static double ParticleGap(double[] pos, double a, double b) =>
-            V8.Hypot(
-                pos[(int)(b * 3)] - pos[(int)(a * 3)],
-                pos[(int)(b * 3 + 1)] - pos[(int)(a * 3 + 1)],
-                pos[(int)(b * 3 + 2)] - pos[(int)(a * 3 + 2)]
-            );
+        /// <summary>How easily a joint is moved.</summary>
+        static double Weight(byte[] contact, int i) => (contact[i] & 1) != 0 ? GROUNDED_WEIGHT : 1;
+
+        internal static double ParticleGap(double[] pos, int a, int b) =>
+            V8.Hypot(pos[b * 3] - pos[a * 3], pos[b * 3 + 1] - pos[a * 3 + 1], pos[b * 3 + 2] - pos[a * 3 + 2]);
 
         internal static void SolveConstraints(Ragdoll rd, bool stiff, byte[] contact, bool arms = true)
         {
             var pos = rd.pos;
             var loose = rd.style.limitLoose;
             var driven = rd.drive != null && rd.drive.strength > 0;
-            double W(double i) => Js.Truthy(Js.And32(contact[(int)i], 1)) ? GROUNDED_WEIGHT : 1;
-            for (int i = 0; i < RagdollBody.CONSTRAINTS.Count; i++)
+            var joints = JOINTS;
+            var rest = rd.rest;
+            var @ref = rd.@ref;
+            var limp = rd.limp;
+            for (int i = 0; i < joints.count; i++)
             {
-                var c = RagdollBody.CONSTRAINTS[i];
-                if (c.kind == "tuck")
+                // A body locked rigid (tased) keeps whatever shape it had.
+                if (stiff && joints.tuck[i]) continue;
+                int ja = joints.a[i], jb = joints.b[i], a = ja * 3, b = jb * 3;
+                var dx = pos[b] - pos[a];
+                var dy = pos[b + 1] - pos[a + 1];
+                var dz = pos[b + 2] - pos[a + 2];
+                var d = V8.Hypot(dx, dy, dz);
+                double to;
+                if (joints.tuck[i])
                 {
-                    // A body locked rigid (tased) keeps whatever shape it had.
-                    if (stiff) continue;
-                    var far = ParticleGap(pos, c.a, c.b);
-                    var most = c.max * rd.@ref[i];
-                    if (far > most)
-                        SolveDistance(pos, c.a, c.b, far - (far - most) * RagdollBody.TUCK_PULL, W(c.a), W(c.b));
-                    continue;
+                    var most = joints.max[i] * @ref[i];
+                    if (!(d > most)) continue;
+                    to = d - (d - most) * RagdollBody.TUCK_PULL;
                 }
-                if (c.kind != "limit" || stiff)
+                else if (!joints.limit[i] || stiff) to = rest[i];
+                else
                 {
-                    SolveDistance(pos, c.a, c.b, rd.rest[i], W(c.a), W(c.b));
-                    continue;
+                    var l = joints.loosens[i] ? loose : 0;
+                    // A wounded limb hangs loose, but a leg still never folds past what a leg can do.
+                    var hurt = joints.loosens[i] && limp != null && (ja < limp.Length && limp[ja] != 0 || jb < limp.Length && limp[jb] != 0);
+                    var push = driven && joints.drives[i];
+                    var lo = (hurt ? 0.08 : (push ? joints.driveMin[i] : joints.min[i]) * (1 - l)) * @ref[i];
+                    if (d < lo) to = lo;
+                    else
+                    {
+                        var hi = joints.max[i] * (push ? 1.2 : 1 + l * 0.25) * @ref[i];
+                        if (!(d > hi)) continue;
+                        to = hi;
+                    }
                 }
-                var d = V8.Hypot(
-                    pos[(int)(c.b * 3)] - pos[(int)(c.a * 3)],
-                    pos[(int)(c.b * 3 + 1)] - pos[(int)(c.a * 3 + 1)],
-                    pos[(int)(c.b * 3 + 2)] - pos[(int)(c.a * 3 + 2)]
-                );
-                var l = c.loosen == false ? 0 : loose;
-                // A wounded limb hangs loose, but a leg still never folds past what a leg can do.
-                var hurt = c.loosen != false ? (Js.Truthy(Js.Let(rd.limp.At(c.a), out var t1)) ? t1 : rd.limp.At(c.b)) : (double?)null;
-                var min = driven && c.driveMin != null ? c.driveMin : c.min;
-                var lo = (Js.Truthy(hurt) ? 0.08 : min.Value * (1 - l)) * rd.@ref[i];
-                var hi = c.max * (driven && c.driveMin != null ? 1.2 : 1 + l * 0.25) * rd.@ref[i];
-                if (d < lo) SolveDistance(pos, c.a, c.b, lo, W(c.a), W(c.b));
-                else if (d > hi) SolveDistance(pos, c.a, c.b, hi, W(c.a), W(c.b));
+                Shorten(pos, a, b, dx, dy, dz, d, to, Weight(contact, ja), Weight(contact, jb));
             }
             if (stiff) return;
-            LegHinges(rd, driven, W);
-            if (arms) ArmsOut(pos, rd.handsBehind, W);
+            LegHinges(rd, driven, contact);
+            if (arms) ArmsOut(pos, rd.handsBehind, contact);
         }
 
         /// <summary>
@@ -229,32 +269,70 @@ namespace PaidLeave.Sim
 
         internal static readonly double HIP_FORWARD_DRIVEN = 130 * Math.PI / 180;
 
-        /// <summary>`C &gt;= 0` for a value `C` that is linear in the particles: moves them by its gradients (PBD).</summary>
-        internal static void SolvePlane(double[] pos, double c, List<List<double>> grads, Func<double, double> w)
+        static readonly double BACK_COS = V8.Cos(HIP_BACK), BACK_SIN = V8.Sin(HIP_BACK);
+
+        static readonly double FORWARD_COS = V8.Cos(HIP_FORWARD), FORWARD_SIN = V8.Sin(HIP_FORWARD);
+
+        static readonly double DRIVEN_COS = V8.Cos(HIP_FORWARD_DRIVEN), DRIVEN_SIN = V8.Sin(HIP_FORWARD_DRIVEN);
+
+        /// <summary>A joint and how far it is moved: no lists, because a crowd of falling people asks for thousands a second.</summary>
+        readonly struct Pull
         {
-            if (c >= 0) return;
-            double sum = 0;
-            foreach (var item in grads.Each())
+            internal readonly int i;
+            internal readonly double x, y, z;
+
+            internal Pull(int i, double x, double y, double z)
             {
-                var i = item[0];
-                var gx = item[1];
-                var gy = item[2];
-                var gz = item[3];
-                sum += w(i) * (gx * gx + gy * gy + gz * gz);
+                this.i = i;
+                this.x = x;
+                this.y = y;
+                this.z = z;
             }
+
+            internal double Share(byte[] contact) => Weight(contact, i) * (x * x + y * y + z * z);
+
+            internal void Move(double[] pos, byte[] contact, double l)
+            {
+                var k = l * Weight(contact, i);
+                var o = i * 3;
+                pos[o] += x * k;
+                pos[o + 1] += y * k;
+                pos[o + 2] += z * k;
+            }
+        }
+
+        /// <summary>
+        /// `C &gt;= 0` for a value `C` that is linear in the particles: moves them by its gradients (PBD). Only asked where `C` is
+        /// below 0: most of the time nothing is wrong, and then there is nothing to work out.
+        /// </summary>
+        static void SolvePlane(double[] pos, double c, in Pull p, in Pull q, byte[] contact)
+        {
+            var sum = p.Share(contact) + q.Share(contact);
             if (sum < 1e-12) return;
             var l = -c / sum;
-            foreach (var item in grads.Each())
-            {
-                var i = item[0];
-                var gx = item[1];
-                var gy = item[2];
-                var gz = item[3];
-                var k = l * w(i);
-                pos[(int)(i * 3)] += gx * k;
-                pos[(int)(i * 3 + 1)] += gy * k;
-                pos[(int)(i * 3 + 2)] += gz * k;
-            }
+            p.Move(pos, contact, l);
+            q.Move(pos, contact, l);
+        }
+
+        static void SolvePlane(double[] pos, double c, in Pull p, in Pull q, in Pull r, byte[] contact)
+        {
+            var sum = p.Share(contact) + q.Share(contact) + r.Share(contact);
+            if (sum < 1e-12) return;
+            var l = -c / sum;
+            p.Move(pos, contact, l);
+            q.Move(pos, contact, l);
+            r.Move(pos, contact, l);
+        }
+
+        static void SolvePlane(double[] pos, double c, in Pull p, in Pull q, in Pull r, in Pull s, byte[] contact)
+        {
+            var sum = p.Share(contact) + q.Share(contact) + r.Share(contact) + s.Share(contact);
+            if (sum < 1e-12) return;
+            var l = -c / sum;
+            p.Move(pos, contact, l);
+            q.Move(pos, contact, l);
+            r.Move(pos, contact, l);
+            s.Move(pos, contact, l);
         }
 
         /// <summary>
@@ -263,17 +341,16 @@ namespace PaidLeave.Sim
         /// the back: the legs folded over themselves (Eric, Dec 18). Here a knee may only bend forward and a
         /// thigh stays between HIP_BACK behind the body and HIP_FORWARD in front of it.
         /// </summary>
-        internal static void LegHinges(Ragdoll rd, bool driven, Func<double, double> w)
+        internal static void LegHinges(Ragdoll rd, bool driven, byte[] contact)
         {
             var pos = rd.pos;
-            double G(double i, double k) => pos[(int)(i * 3 + k)];
             // Body axes: X across the hips (right to left), Y up the spine, F out of the belly.
-            var xx = G(RagdollBody.P.hipL, 0) - G(RagdollBody.P.hipR, 0);
-            var xy = G(RagdollBody.P.hipL, 1) - G(RagdollBody.P.hipR, 1);
-            var xz = G(RagdollBody.P.hipL, 2) - G(RagdollBody.P.hipR, 2);
-            var yx = G(RagdollBody.P.neck, 0) - G(RagdollBody.P.pelvis, 0);
-            var yy = G(RagdollBody.P.neck, 1) - G(RagdollBody.P.pelvis, 1);
-            var yz = G(RagdollBody.P.neck, 2) - G(RagdollBody.P.pelvis, 2);
+            var xx = pos[HIP_L * 3 + 0] - pos[HIP_R * 3 + 0];
+            var xy = pos[HIP_L * 3 + 1] - pos[HIP_R * 3 + 1];
+            var xz = pos[HIP_L * 3 + 2] - pos[HIP_R * 3 + 2];
+            var yx = pos[NECK * 3 + 0] - pos[PELVIS * 3 + 0];
+            var yy = pos[NECK * 3 + 1] - pos[PELVIS * 3 + 1];
+            var yz = pos[NECK * 3 + 2] - pos[PELVIS * 3 + 2];
             var xl = V8.Hypot(xx, xy, xz);
             var yl = V8.Hypot(yx, yy, yz);
             if (xl < 1e-6 || yl < 1e-6) return;
@@ -291,44 +368,30 @@ namespace PaidLeave.Sim
             fx /= fl;
             fy /= fl;
             fz /= fl;
-            var forward = driven ? HIP_FORWARD_DRIVEN : HIP_FORWARD;
             // Plane normals through the hip: the thigh must have a non-negative part along each.
             // Back limit: n = F cos(b) - Y sin(b). Front limit: n = -(F cos(f) + Y sin(f)).
-            var cb = V8.Cos(HIP_BACK);
-            var sb = V8.Sin(HIP_BACK);
-            var cf = V8.Cos(forward);
-            var sf = V8.Sin(forward);
-            var nb = new List<double> { fx * cb - yx * sb, fy * cb - yy * sb, fz * cb - yz * sb };
-            var nf = new List<double> { -(fx * cf + yx * sf), -(fy * cf + yy * sf), -(fz * cf + yz * sf) };
-            foreach (var item in new List<List<double>> {
-                new List<double> { RagdollBody.P.hipL, RagdollBody.P.kneeL, RagdollBody.P.footL },
-                new List<double> { RagdollBody.P.hipR, RagdollBody.P.kneeR, RagdollBody.P.footR },
-            })
+            double cb = BACK_COS, sb = BACK_SIN;
+            var cf = driven ? DRIVEN_COS : FORWARD_COS;
+            var sf = driven ? DRIVEN_SIN : FORWARD_SIN;
+            var nb = (x: fx * cb - yx * sb, y: fy * cb - yy * sb, z: fz * cb - yz * sb);
+            var nf = (x: -(fx * cf + yx * sf), y: -(fy * cf + yy * sf), z: -(fz * cf + yz * sf));
+            for (var side = 0; side < 2; side++)
             {
-                var hip = item[0];
-                var knee = item[1];
-                var foot = item[2];
-                foreach (var n in new List<List<double>> { nb, nf })
+                var hip = side == 0 ? HIP_L : HIP_R;
+                var knee = side == 0 ? KNEE_L : KNEE_R;
+                var foot = side == 0 ? FOOT_L : FOOT_R;
+                int ho = hip * 3, ko = knee * 3, fo = foot * 3;
+                for (var way = 0; way < 2; way++)
                 {
-                    var c = (G(knee, 0) - G(hip, 0)) * n[0] + (G(knee, 1) - G(
-                        hip,
-                        1
-                    )) * n[1] + (G(knee, 2) - G(hip, 2)) * n[2];
-                    SolvePlane(
-                        pos,
-                        c,
-                        new List<List<double>> {
-                            new List<double> { knee, n[0], n[1], n[2] },
-                            new List<double> { hip, -n[0], -n[1], -n[2] },
-                        },
-                        w
-                    );
+                    var n = way == 0 ? nb : nf;
+                    var c = (pos[ko] - pos[ho]) * n.x + (pos[ko + 1] - pos[ho + 1]) * n.y + (pos[ko + 2] - pos[ho + 2]) * n.z;
+                    if (c < 0) SolvePlane(pos, c, new Pull(knee, n.x, n.y, n.z), new Pull(hip, -n.x, -n.y, -n.z), contact);
                 }
                 // Knee hinge: the knee sits on the front side of the hip-foot line. The side is d x X, with d
                 // the hip-to-foot direction; the knee's offset from that line must not point the other way.
-                var dx = G(foot, 0) - G(hip, 0);
-                var dy = G(foot, 1) - G(hip, 1);
-                var dz = G(foot, 2) - G(hip, 2);
+                var dx = pos[fo] - pos[ho];
+                var dy = pos[fo + 1] - pos[ho + 1];
+                var dz = pos[fo + 2] - pos[ho + 2];
                 var dl = V8.Hypot(dx, dy, dz);
                 if (dl < 1e-6) continue;
                 var sx = dy * xz - dz * xy;
@@ -339,21 +402,20 @@ namespace PaidLeave.Sim
                 sx /= sl;
                 sy /= sl;
                 sz /= sl;
-                var kx = G(knee, 0) - G(hip, 0);
-                var ky = G(knee, 1) - G(hip, 1);
-                var kz = G(knee, 2) - G(hip, 2);
+                var kx = pos[ko] - pos[ho];
+                var ky = pos[ko + 1] - pos[ho + 1];
+                var kz = pos[ko + 2] - pos[ho + 2];
                 var t = Math.Min(1, Math.Max(0, (kx * dx + ky * dy + kz * dz) / (dl * dl)));
                 var c1 = kx * sx + ky * sy + kz * sz;
-                SolvePlane(
-                    pos,
-                    c1,
-                    new List<List<double>> {
-                        new List<double> { knee, sx, sy, sz },
-                        new List<double> { hip, -sx * (1 - t), -sy * (1 - t), -sz * (1 - t) },
-                        new List<double> { foot, -sx * t, -sy * t, -sz * t },
-                    },
-                    w
-                );
+                if (c1 < 0)
+                    SolvePlane(
+                        pos,
+                        c1,
+                        new Pull(knee, sx, sy, sz),
+                        new Pull(hip, -sx * (1 - t), -sy * (1 - t), -sz * (1 - t)),
+                        new Pull(foot, -sx * t, -sy * t, -sz * t),
+                        contact
+                    );
                 // Knee twist (Dec 19): a bent knee points forward, give or take what a hip can turn
                 // (KNEE_TWIST each way), never straight out to the side or in towards the other leg.
                 // e is the sideways direction across the hip-foot line; |offset along e| <= tan * offset along c.
@@ -363,71 +425,66 @@ namespace PaidLeave.Sim
                 var ex = uy * sz - uz * sy;
                 var ey = uz * sx - ux * sz;
                 var ez = ux * sy - uy * sx;
-                var k2x = G(knee, 0) - G(hip, 0);
-                var k2y = G(knee, 1) - G(hip, 1);
-                var k2z = G(knee, 2) - G(hip, 2);
+                var k2x = pos[ko] - pos[ho];
+                var k2y = pos[ko + 1] - pos[ho + 1];
+                var k2z = pos[ko + 2] - pos[ho + 2];
                 var oe = k2x * ex + k2y * ey + k2z * ez;
                 var oc = k2x * sx + k2y * sy + k2z * sz;
                 double sg = oe >= 0 ? 1 : -1;
+                var c2 = KNEE_TWIST_TAN * oc - sg * oe;
+                if (c2 >= 0) continue;
                 var gx = KNEE_TWIST_TAN * sx - sg * ex;
                 var gy = KNEE_TWIST_TAN * sy - sg * ey;
                 var gz = KNEE_TWIST_TAN * sz - sg * ez;
                 SolvePlane(
                     pos,
-                    KNEE_TWIST_TAN * oc - sg * oe,
-                    new List<List<double>> {
-                        new List<double> { knee, gx, gy, gz },
-                        new List<double> { hip, -gx * (1 - t), -gy * (1 - t), -gz * (1 - t) },
-                        new List<double> { foot, -gx * t, -gy * t, -gz * t },
-                    },
-                    w
+                    c2,
+                    new Pull(knee, gx, gy, gz),
+                    new Pull(hip, -gx * (1 - t), -gy * (1 - t), -gz * (1 - t)),
+                    new Pull(foot, -gx * t, -gy * t, -gz * t),
+                    contact
                 );
             }
             // The legs are solid to each other: a thigh or a shin never passes through the other leg's.
-            foreach (var item in LEG_SEGMENTS.Each())
-            {
-                var a0 = item[0];
-                var a1 = item[1];
-                var b0 = item[2];
-                var b1 = item[3];
-                SegmentsApart(pos, a0, a1, b0, b1, LEG_GAP, w);
-            }
+            SegmentsApart(pos, HIP_L, KNEE_L, HIP_R, KNEE_R, LEG_GAP, contact);
+            SegmentsApart(pos, KNEE_L, FOOT_L, KNEE_R, FOOT_R, LEG_GAP, contact);
+            SegmentsApart(pos, HIP_L, KNEE_L, KNEE_R, FOOT_R, LEG_GAP, contact);
+            SegmentsApart(pos, KNEE_L, FOOT_L, HIP_R, KNEE_R, LEG_GAP, contact);
         }
 
         /// <summary>How close (m) the middle lines of the two legs may come: about two thick legs side by side, squeezed.</summary>
         internal static readonly double LEG_GAP = 0.13 * SkeletonRules.BODY_SCALE;
 
-        internal static readonly List<List<double>> LEG_SEGMENTS = new List<List<double>> {
-            new List<double> { RagdollBody.P.hipL, RagdollBody.P.kneeL, RagdollBody.P.hipR, RagdollBody.P.kneeR },
-            new List<double> { RagdollBody.P.kneeL, RagdollBody.P.footL, RagdollBody.P.kneeR, RagdollBody.P.footR },
-            new List<double> { RagdollBody.P.hipL, RagdollBody.P.kneeL, RagdollBody.P.kneeR, RagdollBody.P.footR },
-            new List<double> { RagdollBody.P.kneeL, RagdollBody.P.footL, RagdollBody.P.hipR, RagdollBody.P.kneeR },
-        };
-
-        /// <summary>Pushes two bones (a0-a1, b0-b1) apart where they come closer than `gap`, spread over their ends.</summary>
-        internal static void SegmentsApart(
+        /// <summary>
+        /// Pushes two bones (a0-a1, b0-b1) apart where they come closer than `gap`, spread over their ends. With `trunk` the gap
+        /// depends on the way it is measured: `across` the hips he is wider than he is deep.
+        /// </summary>
+        static void SegmentsApart(
             double[] pos,
-            double a0,
-            double a1,
-            double b0,
-            double b1,
-            object gap,
-            Func<double, double> w,
+            int a0,
+            int a1,
+            int b0,
+            int b1,
+            double gap,
+            byte[] contact,
             double far = 1,
-            double start = 0
+            double start = 0,
+            bool trunk = false,
+            double acrossX = 0,
+            double acrossY = 0,
+            double acrossZ = 0
         )
         {
-            double G(double i, double k) => pos[(int)(i * 3 + k)];
-            var d1 = new List<double> { G(a1, 0) - G(a0, 0), G(a1, 1) - G(a0, 1), G(a1, 2) - G(a0, 2) };
-            var d2 = new List<double> { G(b1, 0) - G(b0, 0), G(b1, 1) - G(b0, 1), G(b1, 2) - G(b0, 2) };
-            var r = new List<double> { G(a0, 0) - G(b0, 0), G(a0, 1) - G(b0, 1), G(a0, 2) - G(b0, 2) };
-            double Dot(List<double> u, List<double> v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-            var aa = Dot(d1, d1);
-            var ee = Dot(d2, d2);
-            var f = Dot(d2, r);
+            int oa = a0 * 3, oA = a1 * 3, ob = b0 * 3, oB = b1 * 3;
+            double d1x = pos[oA] - pos[oa], d1y = pos[oA + 1] - pos[oa + 1], d1z = pos[oA + 2] - pos[oa + 2];
+            double d2x = pos[oB] - pos[ob], d2y = pos[oB + 1] - pos[ob + 1], d2z = pos[oB + 2] - pos[ob + 2];
+            double rx = pos[oa] - pos[ob], ry = pos[oa + 1] - pos[ob + 1], rz = pos[oa + 2] - pos[ob + 2];
+            var aa = d1x * d1x + d1y * d1y + d1z * d1z;
+            var ee = d2x * d2x + d2y * d2y + d2z * d2z;
+            var f = d2x * rx + d2y * ry + d2z * rz;
             if (aa < 1e-9 || ee < 1e-9) return;
-            var c = Dot(d1, r);
-            var b = Dot(d1, d2);
+            var c = d1x * rx + d1y * ry + d1z * rz;
+            var b = d1x * d2x + d1y * d2y + d1z * d2z;
             var den = aa * ee - b * b;
             // Closest points on the two segments (clamped), the usual way.
             var s = den > 1e-9 ? Math.Min(far, Math.Max(0, (b * f - c * ee) / den)) : 0;
@@ -442,26 +499,32 @@ namespace PaidLeave.Sim
                 t = 1;
                 s = Math.Min(far, Math.Max(0, (b - c) / aa));
             }
-            var nx = r[0] + d1[0] * s - d2[0] * t;
-            var ny = r[1] + d1[1] * s - d2[1] * t;
-            var nz = r[2] + d1[2] * s - d2[2] * t;
+            var nx = rx + d1x * s - d2x * t;
+            var ny = ry + d1y * s - d2y * t;
+            var nz = rz + d1z * s - d2z * t;
             var dist = V8.Hypot(nx, ny, nz);
             if (dist < 1e-6) return;
+            // (Nothing is ever kept further apart than `gap`, whichever way it lies.)
+            if (dist >= gap * 1.001) return;
             var ux = nx / dist;
             var uy = ny / dist;
             var uz = nz / dist;
-            var least = gap is double ? (double)gap : ((Func<double, double, double, double>)gap)(ux, uy, uz);
+            var least = gap;
+            if (trunk)
+            {
+                var side = ux * acrossX + uy * acrossY + uz * acrossZ;
+                var wide = side / TRUNK_WIDE;
+                least = 1 / Math.Sqrt(wide * wide + (1 - Math.Min(1, side * side)) / (TRUNK_DEEP * TRUNK_DEEP));
+            }
             if (dist >= least) return;
             SolvePlane(
                 pos,
                 dist - least,
-                new List<List<double>> {
-                    new List<double> { a0, ux * (1 - s), uy * (1 - s), uz * (1 - s) },
-                    new List<double> { a1, ux * s, uy * s, uz * s },
-                    new List<double> { b0, -ux * (1 - t), -uy * (1 - t), -uz * (1 - t) },
-                    new List<double> { b1, -ux * t, -uy * t, -uz * t },
-                },
-                w
+                new Pull(a0, ux * (1 - s), uy * (1 - s), uz * (1 - s)),
+                new Pull(a1, ux * s, uy * s, uz * s),
+                new Pull(b0, -ux * (1 - t), -uy * (1 - t), -uz * (1 - t)),
+                new Pull(b1, -ux * t, -uy * t, -uz * t),
+                contact
             );
         }
 
@@ -497,13 +560,13 @@ namespace PaidLeave.Sim
         {
             var p = rd.pos;
             var take = CUFF_TAKE * Math.Min(1, CUFF_FIRST + V8.Pow((rd.behindFor ?? 0) / CUFF_DRAW_S, 3));
-            var gap = ParticleGap(p, RagdollBody.P.handL, RagdollBody.P.handR);
+            var gap = ParticleGap(p, HAND_L, HAND_R);
             if (gap > CUFF_GAP)
-                SolveDistance(p, RagdollBody.P.handL, RagdollBody.P.handR, gap - (gap - CUFF_GAP) * take);
-            foreach (var h in new List<double> { RagdollBody.P.handL, RagdollBody.P.handR })
+                SolveDistance(p, HAND_L, HAND_R, gap - (gap - CUFF_GAP) * take);
+            for (var h = HAND_L; h <= HAND_R; h += HAND_R - HAND_L)
             {
-                var far = ParticleGap(p, h, RagdollBody.P.pelvis);
-                if (far > CUFF_REACH) SolveDistance(p, h, RagdollBody.P.pelvis, far - (far - CUFF_REACH) * take);
+                var far = ParticleGap(p, h, PELVIS);
+                if (far > CUFF_REACH) SolveDistance(p, h, PELVIS, far - (far - CUFF_REACH) * take);
                 KeepBehind(p, h, take);
             }
         }
@@ -557,12 +620,16 @@ namespace PaidLeave.Sim
             }
         }
 
+        static readonly double[] RADIUS = RagdollBody.PARTICLE_RADIUS.ToArray();
+
+        static readonly double SHIN = SkeletonRules.RIG.shin * SkeletonRules.BODY_SCALE;
+
         /// <summary>How much room a part needs to the ground right now: a foot more when the shin above it lies down.</summary>
-        internal static double Thick(double[] pos, double i)
+        internal static double Thick(double[] pos, int i)
         {
-            var r = RagdollBody.PARTICLE_RADIUS[(int)i];
-            if (i != RagdollBody.P.footL && i != RagdollBody.P.footR) return r;
-            var up = (pos[(int)((i - 1) * 3 + 1)] - pos[(int)(i * 3 + 1)]) / (SkeletonRules.RIG.shin * SkeletonRules.BODY_SCALE);
+            var r = RADIUS[i];
+            if (i != FOOT_L && i != FOOT_R) return r;
+            var up = (pos[(i - 1) * 3 + 1] - pos[i * 3 + 1]) / SHIN;
             return r + RagdollBody.FOOT_LYING * (1 - Math.Min(1, Math.Max(0, up)));
         }
 
@@ -577,82 +644,51 @@ namespace PaidLeave.Sim
 
         internal static readonly double TRUNK_DEEP = 0.22 * SkeletonRules.BODY_SCALE;
 
-        internal static readonly List<List<double>> ARMS = new List<List<double>> {
-            new List<double> { RagdollBody.P.elbowL, RagdollBody.P.handL },
-            new List<double> { RagdollBody.P.elbowR, RagdollBody.P.handR },
-        };
-
-        internal static void ArmsOut(double[] pos, bool cuffed, Func<double, double> w)
+        internal static void ArmsOut(double[] pos, bool cuffed, byte[] contact)
         {
-            double G(double i, double k) => pos[(int)(i * 3 + k)];
-            var across = new List<double> { 0, 1, 2 }.ConvertAll(
-                k => G(RagdollBody.P.hipL, k) - G(RagdollBody.P.hipR, k)
-            );
-            var l = Js.Or(V8.Hypot(across[0], across[1], across[2]), 1);
-            across = across.ConvertAll(v => v / l);
-            double Trunk(double x, double y, double z)
+            var x = pos[HIP_L * 3] - pos[HIP_R * 3];
+            var y = pos[HIP_L * 3 + 1] - pos[HIP_R * 3 + 1];
+            var z = pos[HIP_L * 3 + 2] - pos[HIP_R * 3 + 2];
+            var l = Js.Or(V8.Hypot(x, y, z), 1);
+            x /= l;
+            y /= l;
+            z /= l;
+            for (var side = 0; side < 2; side++)
             {
-                var side = x * across[0] + y * across[1] + z * across[2];
-                return 1 / Math.Sqrt(
-                    V8.Pow(side / TRUNK_WIDE, 2) + (1 - Math.Min(1, side * side)) / V8.Pow(TRUNK_DEEP, 2)
-                );
-            }
-            foreach (var item in ARMS.Each())
-            {
-                var elbow = item[0];
-                var hand = item[1];
-                SegmentsApart(
-                    pos,
-                    elbow,
-                    hand,
-                    RagdollBody.P.neck,
-                    RagdollBody.P.head,
-                    HEAD_GAP,
-                    w,
-                    RagdollBody.FINGERS,
-                    1
-                );
+                var elbow = side == 0 ? ELBOW_L : ELBOW_R;
+                var hand = side == 0 ? HAND_L : HAND_R;
+                SegmentsApart(pos, elbow, hand, NECK, HEAD, HEAD_GAP, contact, RagdollBody.FINGERS, 1);
                 // In cuffs the chain has the arms, and hands that were in front must get past him to be behind.
                 if (!cuffed)
-                    SegmentsApart(
-                        pos,
-                        elbow,
-                        hand,
-                        RagdollBody.P.neck,
-                        RagdollBody.P.pelvis,
-                        (Func<double, double, double, double>)Trunk,
-                        w,
-                        RagdollBody.FINGERS
-                    );
+                    SegmentsApart(pos, elbow, hand, NECK, PELVIS, TRUNK_WIDE, contact, RagdollBody.FINGERS, 0, true, x, y, z);
             }
         }
 
         /// <summary>The fingers lie on the ground, they don't go into it: the whole forearm turns up with them.</summary>
-        internal static void HandsUp(double[] pos, Func<double, double> w, Func<double, double, double> ground = null)
+        internal static void HandsUp(double[] pos, byte[] contact, Func<double, double, double> ground = null)
         {
-            foreach (var item in ARMS.Each())
+            for (var side = 0; side < 2; side++)
             {
-                var elbow = item[0];
-                var hand = item[1];
-                double At(double k) =>
-                    pos[(int)(elbow * 3 + k)] * (1 - RagdollBody.FINGERS) + pos[(int)(hand * 3 + k)] * RagdollBody.FINGERS;
-                var c = At(1) - (ground != null ? ground(At(0), At(2)) : 0) - RagdollBody.PALM;
-                SolvePlane(
-                    pos,
-                    c,
-                    new List<List<double>> {
-                        new List<double> { elbow, 0, 1 - RagdollBody.FINGERS, 0 },
-                        new List<double> { hand, 0, RagdollBody.FINGERS, 0 },
-                    },
-                    w
-                );
+                var elbow = side == 0 ? ELBOW_L : ELBOW_R;
+                var hand = side == 0 ? HAND_L : HAND_R;
+                int e = elbow * 3, h = hand * 3;
+                var c = pos[e + 1] * (1 - RagdollBody.FINGERS) + pos[h + 1] * RagdollBody.FINGERS
+                    - (ground != null
+                        ? ground(
+                            pos[e] * (1 - RagdollBody.FINGERS) + pos[h] * RagdollBody.FINGERS,
+                            pos[e + 2] * (1 - RagdollBody.FINGERS) + pos[h + 2] * RagdollBody.FINGERS
+                        )
+                        : 0)
+                    - RagdollBody.PALM;
+                if (c < 0)
+                    SolvePlane(pos, c, new Pull(elbow, 0, 1 - RagdollBody.FINGERS, 0), new Pull(hand, 0, RagdollBody.FINGERS, 0), contact);
             }
         }
 
         /// <summary>How deep the spot `wayOut` was asked about last is, by the way out it gave.</summary>
         internal static double depth = 0;
 
-        internal static readonly List<double> @out = new List<double> { 0, 0, 0, 0, 0, 0 };
+        internal static readonly double[] @out = new double[6];
 
         /// <summary>Further than this (m) is no way out but right through a wall.</summary>
         internal const double FAR_OUT = 0.9;
@@ -662,37 +698,40 @@ namespace PaidLeave.Sim
         /// Not into the box next to it: a man felled in his diner booth was pushed out of the sofa into the table and
         /// back into the sofa, and stayed in both. He comes out over the top or at the side now.
         /// </summary>
-        internal static double WayOut(List<Box> boxes, Box b, double r, double x, double y, double z)
+        internal static int WayOut(List<Box> boxes, Box b, double r, double x, double y, double z, double[] hips = null)
         {
             var c = b.center;
             var h = b.half;
-            @out.Put(0, x - (c.x - h.x - r));
-            @out.Put(1, c.x + h.x + r - x);
+            // (Asked for every joint and every box round it, ten times over: most are nowhere near.)
+            if (x <= c.x - h.x - r || z <= c.z - h.z - r) return -1;
+            @out[0] = x - (c.x - h.x - r);
+            @out[1] = c.x + h.x + r - x;
             if (@out[0] <= 0 || @out[1] <= 0) return -1;
-            @out.Put(4, z - (c.z - h.z - r));
-            @out.Put(5, c.z + h.z + r - z);
+            @out[4] = z - (c.z - h.z - r);
+            @out[5] = c.z + h.z + r - z;
             if (@out[4] <= 0 || @out[5] <= 0) return -1;
             var under = c.y - h.y - r;
-            @out.Put(2, y - under);
-            @out.Put(3, c.y + h.y + r - y);
+            @out[2] = y - under;
+            @out[3] = c.y + h.y + r - y;
             if (@out[2] <= 0 || @out[3] <= 0) return -1;
             // Never the downward face of a box resting on the ground.
-            if (under <= r + 1e-6) @out.Put(2, double.PositiveInfinity);
-            double first = -1;
-            double m = -1;
-            for (int k = 0; k < 6; k++) if (first < 0 || @out[k] < @out[(int)first]) first = k;
+            if (under <= r + 1e-6) @out[2] = double.PositiveInfinity;
+            if (Mayhem.On) Mayhem.OneSide(boxes, b, hips, x, z, @out);
+            int first = -1;
+            int m = -1;
+            for (int k = 0; k < 6; k++) if (first < 0 || @out[k] < @out[first]) first = k;
             if (boxes.Count > 1 && Blocked(boxes, b, first, x, y, z))
                 for (int k = 0; k < 6; k++)
-                    if (@out[k] < (m < 0 ? FAR_OUT : @out[(int)m]) && !Blocked(boxes, b, k, x, y, z)) m = k;
+                    if (@out[k] < (m < 0 ? FAR_OUT : @out[m]) && !Blocked(boxes, b, k, x, y, z)) m = k;
             if (m < 0) m = first;
-            depth = @out[(int)m];
+            depth = @out[m];
             return m;
         }
 
         /// <summary>Whether way `m` out of `b` ends in the middle of another box.</summary>
-        internal static bool Blocked(List<Box> boxes, Box b, double m, double x, double y, double z)
+        internal static bool Blocked(List<Box> boxes, Box b, int m, double x, double y, double z)
         {
-            var by = Js.Truthy(m % 2) ? @out[(int)m] : -@out[(int)m];
+            var by = m % 2 != 0 ? @out[m] : -@out[m];
             if (m < 2) x += by;
             else if (m < 4) y += by;
             else z += by;
@@ -706,15 +745,26 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>Moves a spot of flesh by `d` along axis `x`, by way of the two joints it hangs between. No speed.</summary>
-        internal static void ShiftFlesh(Ragdoll rd, Flesh f, double x, double d)
+        internal static void ShiftFlesh(Ragdoll rd, in Spot f, int x, double d)
         {
             var k = d / (f.wa * f.wa + f.wb * f.wb);
-            foreach (var a in new List<double[]> { rd.pos, rd.prev })
-            {
-                a[(int)(f.a * 3 + x)] += k * f.wa;
-                a[(int)(f.b * 3 + x)] += k * f.wb;
-            }
+            int a = f.a * 3 + x, b = f.b * 3 + x;
+            rd.pos[a] += k * f.wa;
+            rd.pos[b] += k * f.wb;
+            rd.prev[a] += k * f.wa;
+            rd.prev[b] += k * f.wb;
         }
+
+        /// <summary>`RagdollBody.FLESH`, flat.</summary>
+        internal readonly struct Spot
+        {
+            internal readonly int a, b;
+            internal readonly double wa, wb, r;
+
+            internal Spot(Flesh f) => (a, b, wa, wb, r) = ((int)f.a, (int)f.b, f.wa, f.wb, f.r);
+        }
+
+        internal static readonly Spot[] SPOTS = RagdollBody.FLESH.ConvertAll(f => new Spot(f)).ToArray();
 
         /// <summary>
         /// The flesh between the joints is kept out of the boxes just as the joints are. It is paid out of the joints' own
@@ -723,31 +773,38 @@ namespace PaidLeave.Sim
         internal static void FleshOut(Ragdoll rd, List<Box> boxes, double[] budget, byte[] contact)
         {
             var pos = rd.pos;
-            foreach (var f in RagdollBody.FLESH.Each())
+            for (int n = 0; n < SPOTS.Length; n++)
             {
+                ref readonly var f = ref SPOTS[n];
                 var a = f.a * 3;
                 var b = f.b * 3;
-                foreach (var box in boxes.Each())
+                for (int i = 0; i < boxes.Count; i++)
                 {
-                    // Half under a parked car, a thigh against its box walked the whole body in underneath, bit by bit.
-                    if (box.tag == "car") continue;
-                    var left = Math.Min(budget[(int)f.a], budget[(int)f.b]);
+                    var left = Math.Min(budget[f.a], budget[f.b]);
                     if (left <= 0) break;
+                    var box = boxes[i];
                     var m = WayOut(
                         boxes,
                         box,
                         f.r,
-                        pos[(int)a] * f.wa + pos[(int)b] * f.wb,
-                        pos[(int)(a + 1)] * f.wa + pos[(int)(b + 1)] * f.wb,
-                        pos[(int)(a + 2)] * f.wa + pos[(int)(b + 2)] * f.wb
+                        pos[a] * f.wa + pos[b] * f.wb,
+                        pos[a + 1] * f.wa + pos[b + 1] * f.wb,
+                        pos[a + 2] * f.wa + pos[b + 2] * f.wb,
+                        pos
                     );
-                    if (m < 0) continue;
+                    // Half under a parked car, a thigh against its box walked the whole body in underneath, bit by bit.
+                    if (m < 0 || box.tag == "car") continue;
                     var amount = Math.Min(depth, left);
-                    budget[(int)f.a] -= amount;
-                    budget[(int)f.b] -= amount;
-                    ShiftFlesh(rd, f, Js.Shr(m, 1), m % 2 == 0 ? -amount : amount);
-                    contact[(int)f.a] = (byte)Js.Or32(contact[(int)f.a], 2);
-                    contact[(int)f.b] = (byte)Js.Or32(contact[(int)f.b], 2);
+                    budget[f.a] -= amount;
+                    budget[f.b] -= amount;
+                    ShiftFlesh(rd, f, m >> 1, m % 2 == 0 ? -amount : amount);
+                    if (Mayhem.On)
+                    {
+                        Mayhem.Stopped(rd, a + (m >> 1), m % 2 == 0 ? -1 : 1, 0.5);
+                        Mayhem.Stopped(rd, b + (m >> 1), m % 2 == 0 ? -1 : 1, 0.5);
+                    }
+                    contact[f.a] |= 2;
+                    contact[f.b] |= 2;
                 }
             }
         }
@@ -756,24 +813,22 @@ namespace PaidLeave.Sim
         internal static double[] Lumps(Ragdoll rd, double[] @out)
         {
             var pos = rd.pos;
-            for (int i = 0; i < RagdollBody.PARTICLE_COUNT; i++)
+            for (int i = 0; i < N; i++)
             {
                 for (int x = 0; x < 3; x++) @out[i * 4 + x] = pos[i * 3 + x];
-                @out[i * 4 + 3] = RagdollBody.PARTICLE_RADIUS[i] * SQUASH;
+                @out[i * 4 + 3] = RADIUS[i] * SQUASH;
             }
-            RagdollBody.FLESH.ForAll(
-                (f, n) =>
-                {
-                    var o = (RagdollBody.PARTICLE_COUNT + n) * 4;
-                    for (int x = 0; x < 3; x++)
-                        @out[(int)(o + x)] = pos[(int)(f.a * 3 + x)] * f.wa + pos[(int)(f.b * 3 + x)] * f.wb;
-                    @out[(int)(o + 3)] = f.r * SQUASH;
-                }
-            );
+            for (int n = 0; n < SPOTS.Length; n++)
+            {
+                ref readonly var f = ref SPOTS[n];
+                var o = (N + n) * 4;
+                for (int x = 0; x < 3; x++) @out[o + x] = pos[f.a * 3 + x] * f.wa + pos[f.b * 3 + x] * f.wb;
+                @out[o + 3] = f.r * SQUASH;
+            }
             return @out;
         }
 
-        internal static readonly double LUMPS = RagdollBody.PARTICLE_COUNT + RagdollBody.FLESH.Count;
+        internal static readonly int LUMPS = N + RagdollBody.FLESH.Count;
 
         /// <summary>Two people press into each other a little.</summary>
         internal const double SQUASH = 0.9;
@@ -787,7 +842,7 @@ namespace PaidLeave.Sim
         /// <summary>Two on the very same spot: the push leans up, so the one who is still falling comes to lie on top.</summary>
         internal const double LEAN_UP = 0.03;
 
-        internal static readonly double[] mine = new double[(int)(LUMPS * 4)];
+        internal static readonly double[] mine = new double[LUMPS * 4];
 
         /// <summary>People lying on somebody lie on them, not in them. `others` stay put here: each moves on its own turn.</summary>
         internal static bool OffOthers(Ragdoll rd, List<double[]> others, byte[] contact)
@@ -828,24 +883,24 @@ namespace PaidLeave.Sim
                     touching = true;
                     if (deep <= SETTLED) continue;
                     var by = Math.Min(deep - SETTLED, ROLL_OFF);
-                    if (i < RagdollBody.PARTICLE_COUNT)
+                    if (i < N)
                     {
-                        foreach (var a in new List<double[]> { pos, prev })
-                        {
-                            a[i * 3] += nx * by;
-                            a[i * 3 + 1] += ny * by;
-                            a[i * 3 + 2] += nz * by;
-                        }
-                        contact[i] = (byte)Js.Or32(contact[i], 2);
+                        pos[i * 3] += nx * by;
+                        pos[i * 3 + 1] += ny * by;
+                        pos[i * 3 + 2] += nz * by;
+                        prev[i * 3] += nx * by;
+                        prev[i * 3 + 1] += ny * by;
+                        prev[i * 3 + 2] += nz * by;
+                        contact[i] |= 2;
                     }
                     else
                     {
-                        var f = RagdollBody.FLESH[(int)(i - RagdollBody.PARTICLE_COUNT)];
+                        ref readonly var f = ref SPOTS[i - N];
                         ShiftFlesh(rd, f, 0, nx * by);
                         ShiftFlesh(rd, f, 1, ny * by);
                         ShiftFlesh(rd, f, 2, nz * by);
-                        contact[(int)f.a] = (byte)Js.Or32(contact[(int)f.a], 2);
-                        contact[(int)f.b] = (byte)Js.Or32(contact[(int)f.b], 2);
+                        contact[f.a] |= 2;
+                        contact[f.b] |= 2;
                     }
                 }
             }
@@ -868,31 +923,33 @@ namespace PaidLeave.Sim
         )
         {
             var pos = rd.pos;
-            for (int i = 0; i < RagdollBody.PARTICLE_COUNT; i++)
+            double minX = bounds.minX, maxX = bounds.maxX, minZ = bounds.minZ, maxZ = bounds.maxZ;
+            for (int i = 0; i < N; i++)
             {
                 var r = Thick(pos, i);
-                double o = i * 3;
-                foreach (var b in boxes.Each())
+                var o = i * 3;
+                for (int n = 0; n < boxes.Count; n++)
                 {
                     if (budget[i] <= 0) break;
-                    var m = WayOut(boxes, b, r, pos[(int)o], pos[(int)(o + 1)], pos[(int)(o + 2)]);
+                    var m = WayOut(boxes, boxes[n], r, pos[o], pos[o + 1], pos[o + 2], pos);
                     if (m < 0) continue;
                     var amount = Math.Min(depth, budget[i]);
                     budget[i] -= amount;
                     var shift = m % 2 == 0 ? -amount : amount;
                     // Move prev too: a push-out relocates the particle without giving it speed.
-                    pos[(int)(o + Js.Shr(m, 1))] += shift;
-                    rd.prev[(int)(o + Js.Shr(m, 1))] += shift;
-                    contact[i] = (byte)Js.Or32(contact[i], 2);
+                    pos[o + (m >> 1)] += shift;
+                    rd.prev[o + (m >> 1)] += shift;
+                    if (Mayhem.On) Mayhem.Stopped(rd, o + (m >> 1), shift < 0 ? -1 : 1, 1);
+                    contact[i] |= 2;
                 }
-                var floor = ground != null ? ground(pos[(int)o], pos[(int)(o + 2)]) + r : r;
-                if (pos[(int)(o + 1)] < floor)
+                var floor = ground != null ? ground(pos[o], pos[o + 2]) + r : r;
+                if (pos[o + 1] < floor)
                 {
-                    pos[(int)(o + 1)] = floor;
-                    contact[i] = (byte)Js.Or32(contact[i], 1);
+                    pos[o + 1] = floor;
+                    contact[i] |= 1;
                 }
-                pos[(int)o] = Math.Min(bounds.maxX - r, Math.Max(bounds.minX + r, pos[(int)o]));
-                pos[(int)(o + 2)] = Math.Min(bounds.maxZ - r, Math.Max(bounds.minZ + r, pos[(int)(o + 2)]));
+                pos[o] = Math.Min(maxX - r, Math.Max(minX + r, pos[o]));
+                pos[o + 2] = Math.Min(maxZ - r, Math.Max(minZ + r, pos[o + 2]));
             }
         }
 
@@ -916,7 +973,7 @@ namespace PaidLeave.Sim
                 }
                 else
                 {
-                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - f);
+                    prev[(int)(o + 1)] = pos[(int)(o + 1)] - (pos[(int)(o + 1)] - prev[(int)(o + 1)]) * (1 - (Mayhem.Flies(rd) ? 0.02 : f));
                 }
             }
         }
@@ -1022,13 +1079,14 @@ namespace PaidLeave.Sim
             others ??= new List<Ragdoll>();
             if (rd.sleeping) return;
             if (rd.stood != true) StandOn(rd, ground);
+            if (rd.late != null && t >= rd.late.Value) RagdollTase.LastKick(rd);
             if (rd.onCar != null) rd.onCar++;
             var from = inPlace ? Middle(rd) : null;
             var pos = rd.pos;
             var prev = rd.prev;
             var style = rd.style;
             var h = dt / RagdollBody.SUBSTEPS;
-            var boxes = BoxesNear(pos, colliders);
+            var boxes = Mayhem.Chairs(BoxesNear(pos, colliders));
             var stiff = t < rd.stiffUntil;
             var maxStep = style.maxSpeed * h;
             var drive = rd.drive != null && rd.drive.strength > 0 ? rd.drive : null;
@@ -1038,7 +1096,7 @@ namespace PaidLeave.Sim
             var beside = drive != null
             || inPlace
                 ? new List<double[]>()
-                : others.ConvertAll(o => Lumps(o, new double[(int)(LUMPS * 4)]));
+                : others.ConvertAll(o => Lumps(o, new double[LUMPS * 4]));
             var contact = new byte[(int)RagdollBody.PARTICLE_COUNT];
             var piled = false;
             for (int s = 0; s < RagdollBody.SUBSTEPS; s++)
@@ -1082,7 +1140,7 @@ namespace PaidLeave.Sim
                     pos[o + 1] += vy;
                     pos[o + 2] += vz;
                 }
-                budget.Fill(MAX_PUSH);
+                budget.Fill(Mayhem.On ? Mayhem.PUSH : MAX_PUSH);
                 contact.Fill(0);
                 // A rigid (tased) body needs more solver passes to hold its shape exactly while it falls.
                 var iterations = stiff
@@ -1094,13 +1152,13 @@ namespace PaidLeave.Sim
                     if (stiff && rd.tased?.shape != null && (double)it % 2 == 0)
                         HoldShape(pos, rd.tased.shape, rd.tased.turn);
                     if (rd.handsBehind) HandsBehind(rd);
-                    if (beside.Count != 0 && it == 0 && (double)s % 2 == 0)
+                    if (beside.Count != 0 && (Mayhem.Apart ? it % 5 == 0 : it == 0 && (double)s % 2 == 0))
                         piled = OffOthers(rd, beside, contact)
                         || piled;
                     Collide(rd, boxes, bounds, budget, contact, ground);
                     if (boxes.Count != 0) FleshOut(rd, boxes, budget, contact);
-                    if (!stiff)
-                        HandsUp(pos, i => Js.Truthy(Js.And32(contact[(int)i], 1)) ? GROUNDED_WEIGHT : 1, ground);
+                    if (Mayhem.On && boxes.Count != 0 && it % 2 == 1) Mayhem.BonesOut(rd, boxes, budget, contact);
+                    if (!stiff) HandsUp(pos, contact, ground);
                 }
                 ContactResponse(rd, contact);
                 if (Js.Truthy(cars?.Count)) RagdollCarSolid.MeetCars(rd, cars, s);

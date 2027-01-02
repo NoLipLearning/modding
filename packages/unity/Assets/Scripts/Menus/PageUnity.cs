@@ -58,13 +58,14 @@ namespace PaidLeave
         /// Something of the page is on the screen: then this shows the display too, and `HudUnity.Show` must not be called.
         public bool Open => PageWindow.Painted;
 
+        static readonly bool Mac = Application.platform is RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor;
         static void Typed(char c) { if (!char.IsControl(c)) PageWindow.Type(c.ToString()); }
         static void Focus(bool here) { if (!here) PageWindow.Away(); }
 
         /// Tells the page how large the picture is. Gives the dots of the screen for each unit a browser counts in.
         public float Fit()
         {
-            var dots = Game.Size.x == Screen.width && Screen.dpi > 150 ? Mathf.Round(Screen.dpi / 96f * 4) / 4 : 1;
+            var dots = Game.Size.x == Screen.width ? (float)PageWindow.Dots(Game.Size.x, Game.Size.y, Screen.dpi, Mac) : 1;
             PageWindow.Size(Game.Size.x / dots, Game.Size.y / dots, dots);
             return sheet.Size = dots;
         }
@@ -78,7 +79,8 @@ namespace PaidLeave
             if (Mouse.current is { } m)
             {
                 var (at, by) = (m.position.ReadValue(), m.delta.ReadValue());
-                PageWindow.Move(at.x / dots, (Game.Size.y - at.y) / dots, by.x / dots, -by.y / dots);
+                var (dx, dy) = PageWindow.Came(by.x, by.y, Mac);
+                PageWindow.Move(at.x / dots, (Game.Size.y - at.y) / dots, dx, dy);
                 Button(0, m.leftButton);
                 Button(1, m.middleButton);
                 Button(2, m.rightButton);

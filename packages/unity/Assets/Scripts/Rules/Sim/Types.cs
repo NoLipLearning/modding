@@ -140,6 +140,8 @@ namespace PaidLeave.Sim
         public bool? bigJump;
         /// <summary>A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`.</summary>
         public bool? inShift;
+        /// <summary>In a shift: the camera's clock when this call began, in seconds of the day (`ShiftRules.DayClock`).</summary>
+        public double? startClock;
         /// <summary>Dispatch gave the call's details on the drive over: the scene does not start with them again.</summary>
         public bool? briefed;
         /// <summary>Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's.</summary>
@@ -1388,6 +1390,8 @@ namespace PaidLeave.Sim
         public double wi;
         public string cue;
         public double t;
+        /// <summary>These very words, instead of one of their lines for the cue.</summary>
+        public string text;
     }
 
     public sealed partial class WorldCrashes

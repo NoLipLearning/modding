@@ -41,6 +41,57 @@ namespace PaidLeave.Town
             var (top, bottom, h) = b_;
             return this.Add(Paint(hex), new CylinderGeometry(top, bottom, h, seg), at, rot);
         }
+        /// As `Bake`, for the inside of a building, whose floor is at 0: what hangs and what is too tall to see over are meshes of their own, so
+        /// that the video's cutaway can take away a thing whole (`Hung`).
+        /// A sign and a lamp go with what they are on.
+        internal Group BakeRoom(string name, Signs signs = null, Glow lit = null)
+        {
+            var pictures = signs?.Kit() ?? new PartKit();
+            var shiny = lit?.geos ?? new List<BufferGeometry>();
+            var all = Parts();
+            all.AddRange(pictures.Parts());
+            all.AddRange(shiny);
+            var hung = new Hung(0);
+            var up = hung.Of(all);
+            // The dark sheets inside a wall (`Shade` in RoomKit.cs) go with the wall, though they reach the floor.
+            up.UnionWith(all.FindAll(g => g.boundingBox.max.y - g.boundingBox.min.y > 2.5 && Math.Min(g.boundingBox.max.x - g.boundingBox.min.x, g.boundingBox.max.z - g.boundingBox.min.z) < 0.01));
+            var tall = hung.TallOf(all.FindAll(g => !up.Contains(g)));
+            var group = new Group();
+            group.name = name;
+            var sorts = new List<(string, Predicate<BufferGeometry>)> { (Hung.Name, up.Contains), (Hung.Low, g => !up.Contains(g) && !tall.Contains(g)) };
+            // Each tall thing by itself, or the pillar in the way would take the wall panels across the room with it.
+            foreach (var one in Hung.Each(tall)) sorts.Add(($"{Hung.Tall} {sorts.Count} of {name}", one.Contains));
+            foreach (var (called, mine) in sorts)
+            {
+                var made = new List<Object3D>(Only(mine).Bake(name).children);
+                made.AddRange(pictures.Only(mine).Build(name, false).children);
+                var glows = shiny.FindAll(mine);
+                if (glows.Count != 0) made.Add(Glow.Build(glows));
+                foreach (var m in made)
+                {
+                    m.name = called;
+                    group.Add(m);
+                }
+            }
+            this.by.Clear();
+            return group;
+        }
+        PartKit Only(Predicate<BufferGeometry> mine)
+        {
+            var kit = new PartKit();
+            foreach (var (mat, geos) in this.by)
+            {
+                var those = geos.FindAll(mine);
+                if (those.Count != 0) kit.by.Set(mat, those);
+            }
+            return kit;
+        }
+        List<BufferGeometry> Parts()
+        {
+            var all = new List<BufferGeometry>();
+            foreach (var (_, geos) in this.by) all.AddRange(geos);
+            return all;
+        }
         /// Like `build`, with every part in one draw: the colours go into the corners. For big pieces made of `paint`.
         public Group Bake(string name, bool shadows = true)
         {

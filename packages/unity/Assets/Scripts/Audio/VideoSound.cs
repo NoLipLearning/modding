@@ -150,6 +150,7 @@ namespace PaidLeave.GameSound
         public void TasedScream(Replay.V3? at, double seconds) => S.TasedScream(P(at), seconds);
         public void Tyre(Replay.V3 at) => S.Tyre(P(at));
         public void Strip(Replay.V3 at) => S.Strip(P(at));
+        public void Suit(string phase, Replay.V3? at, double size, string who) => S.Suit(phase, P(at), size, VoiceTone.Pick("suit/" + who));
         public void Whiz() => S.Whiz();
         public bool Scream(string slot, Replay.V3? at) => all.Clips.Reaction(slot, "scream", P(at));
         public void LastBreath(Replay.V3 at, string id) => M.LastBreath(P(at), VoiceTone.Pick(id));

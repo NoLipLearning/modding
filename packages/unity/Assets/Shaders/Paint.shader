@@ -41,12 +41,13 @@ Shader "PaidLeave/Paint"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        // Every number of a paint that is in the list above has to be in here, or Unity sets up each thing it draws one by one (no SRP Batcher).
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _BaseMap_ST, _Glow;
             float4 _Self, _Weave, _Eyes, _LaidU, _LaidV, _ArtDark, _ArtLight;
             float _Art;
             float _GlowAt, _Shines;
-            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU;
+            float _Lit, _Add, _Cutoff, _Flat, _Body, _Round, _Fogged, _DstA, _NearF, _NearU, _Clothed;
         CBUFFER_END
         // What only somebody drawn by the stage has (Stage.cs), in the numbers of today's game (left and right swapped).
         float _Bent, _Boned, _HoleN, _HoleKind;
@@ -197,6 +198,8 @@ Shader "PaidLeave/Paint"
             #include "Person.hlsl"
             float4 _HemiSky, _HemiGround, _Haze; // haze.a: how thick
             float4 _TorchAt;
+            // Where the soft lights are (muzzle flashes, `PointLight.soft`), w 1 when there is one.
+            float4 _SoftAt[2];
             float _BodyLight;
             float3 Lamp(Light l, float3 n)
             {
@@ -270,6 +273,13 @@ Shader "PaidLeave/Paint"
                     l.distanceAttenuation *= 3 - 2 * saturate(dot(_AdditionalLightsSpotDir[lightIndex].xyz, l.direction) * cone.z + cone.w);
                     float3 gap = _AdditionalLightsPosition[lightIndex].xyz - _TorchAt.xyz;
                     if (dot(gap, gap) < 0.0004) l.distanceAttenuation *= pow(max(away, 0.1), _TorchAt.w);
+                    // The flash of a gun makes no lamps of the hands around it: nothing gets more of it than at 2 m.
+                    for (int soft = 0; soft < 2; soft++)
+                    {
+                        float3 off = _AdditionalLightsPosition[lightIndex].xyz - _SoftAt[soft].xyz;
+                        float3 toFlash = _SoftAt[soft].xyz - i.ws;
+                        if (_SoftAt[soft].w > 0.5 && dot(off, off) < 0.0004) { l.distanceAttenuation *= min(1, dot(toFlash, toFlash) / 4); break; }
+                    }
                     #endif
                     // Hair and hats do not throw the whole face into their own shadow.
                     if (_Bent > 0.5) l.shadowAttenuation = GetAdditionalLight(lightIndex, i.ws + l.direction * 0.45, half4(1, 1, 1, 1)).shadowAttenuation;

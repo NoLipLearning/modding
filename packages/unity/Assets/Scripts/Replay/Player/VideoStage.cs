@@ -48,6 +48,8 @@ namespace PaidLeave.Replay
         void Wound(Ev e, bool live);
         void ResetGore();
         void UpdateGore(double dt);
+        /// Jumped over this long: what spreads has spread.
+        void SkipGore(double dt);
         void Jolt(Ev e);
         void AnimalHit(Ev e);
         void OfficerAct(Ev e);
@@ -107,6 +109,8 @@ namespace PaidLeave.Replay
     public interface ICutaway
     {
         void Clear(V3 cam, IReadOnlyList<V3> targets);
+        /// `Clear` for a camera that circles: also what is right in front of the lens, and nothing blinks. `fresh`: a circle begins.
+        void Circle(V3 cam, IReadOnlyList<V3> targets, bool fresh);
         void Again();
         void Restore();
     }
@@ -144,6 +148,8 @@ namespace PaidLeave.Replay
         void TasedScream(V3? at, double seconds);
         void Tyre(V3 at);
         void Strip(V3 at);
+        /// Something happened to somebody's blow-up suit (`Sfx.Suit`).
+        void Suit(string phase, V3? at, double size, string who);
         void Whiz();
         /// One of this suspect's own recorded screams; false when he has none.
         bool Scream(string slot, V3? at);
@@ -226,6 +232,7 @@ namespace PaidLeave.Replay
     public interface IVideoPage
     {
         bool FaceBlur { get; }
+        double CaptionPx { get; }
         void Exit();
         void Share(double start, double end);
         void ShowButtons();
@@ -264,8 +271,15 @@ namespace PaidLeave.Replay
         public string label;
         public double[] slow;
         public int? cam;
-        public Recording rec;
         public JObject review;
+        /// The call's name, known before its footage is.
+        public string title;
+        /// The footage; `later` fetches it when it is first asked for, and waits where `Ready` is not true yet.
+        public Recording rec { get => had ??= later?.Invoke(); set => had = value; }
+        Recording had;
+        public Func<Recording> later;
+        public Func<bool> made;
+        public bool Ready => had != null || made == null || made();
     }
     public sealed class ClipOptions
     {

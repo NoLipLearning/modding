@@ -747,7 +747,7 @@ namespace PaidLeave.Front
             ctx.BeginPath();
             ctx.Rect(left, y, w - (left - x) - 20, h);
             ctx.Clip();
-            Write(o?.TextContent ?? "", b.S, left, y + (h - up - down) / 2 + up);
+            Write(string.Join(" ", (o?.TextContent ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries)), b.S, left, y + (h - up - down) / 2 + up);
             ctx.Restore();
             // The arrow.
             var (cx, cy) = (x + w - b.B[1] - 9, y + h / 2);
@@ -1086,6 +1086,13 @@ namespace PaidLeave.Front
             ctx.Scale(zoom, zoom);
         }
         static string Words(List<string> list, int from) => from == 0 ? string.Join("\u0001", list) : string.Join("\u0001", list.Skip(from));
+        /// Is there anything on it, and not only its size?
+        static bool Shows(List<double> orders)
+        {
+            for (var i = 0; i + 1 < orders.Count; i += 2 + (int)orders[i + 1])
+                if ((Order)(int)orders[i] is Order.fill or Order.stroke or Order.fillRect or Order.strokeRect or Order.fillText or Order.strokeText or Order.drawImage or Order.putImageData) return true;
+            return false;
+        }
         /// One picture of `top`, on a page of `w` by `h`; null: an empty one. `zoom`: the size of the menus; `sharp`: dots of the
         /// screen for each step of the page. `below`: the on-screen display, when it is seen behind the page.
         public static void Draw(PageBox top, double w, double h, double zoom, double sharp, Sheet below = null)
@@ -1137,7 +1144,8 @@ namespace PaidLeave.Front
             ctx.LineDashOffset = boards;
             ctx.Save();
             ctx.SetTransform(1, 0, 0, 1, 0, 0);
-            if (below != null)
+            // (With no call there is nothing on the display.)
+            if (below != null && Shows(below.Orders))
             {
                 var fit = Math.Min(w / below.Width, h / below.Height);
                 var (bw, bh) = (below.Width * fit, below.Height * fit);

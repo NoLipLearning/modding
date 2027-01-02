@@ -96,10 +96,13 @@ namespace PaidLeave.Replay
         }
         IReadOnlyList<ReelPart> Parts(IReadOnlyList<Words> parts) => parts.Select(p =>
         {
-            var (rec, review) = Find(p["rec"], p["review"]);
+            // Only asked for when its turn comes: the last call's is still being written out as a shift ends.
+            var (of, told) = (p["rec"], p["review"]);
+            var k = of["film"] is { IsNumber: true } n ? kept.Find(x => x.Film == (int)n.Number) : null;
             return new ReelPart
             {
-                rec = rec, review = review, start = p["start"].Number, end = p["end"].Number, label = p["label"]?.Text,
+                later = () => Find(of, told).rec, made = () => k?.Work == null || k.Work.IsCompleted,
+                title = of["incidentId"]?.Text is { } id ? rules.TitleOf(id) : null, review = k != null ? k.Review : JObject.Parse(told.ToString()), start = p["start"].Number, end = p["end"].Number, label = p["label"]?.Text,
                 cam = p["cam"] is { IsNumber: true } c ? (int)c.Number : (int?)null,
                 slow = p["slow"] is { IsList: true } s ? s.Items.Select(x => x.Number).ToArray() : null,
             };

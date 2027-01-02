@@ -197,7 +197,8 @@ namespace PaidLeave.Town
                     b2.Mbox(unit, 0.5, 0.7, 0.5, cx - (k - 0.5) * (w2 - 4), H + 0.45, cz + d * 0.25);
                 }
             }
-            b2.Flush(root, true, BUILT_UP);
+            // The video's circling view takes the brick, the trims and the panes away with the walls they are on.
+            b2.FlushOutside(root);
         }
     }
 

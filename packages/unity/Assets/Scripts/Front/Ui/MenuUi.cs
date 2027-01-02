@@ -28,6 +28,8 @@ namespace PaidLeave.Front
             public Action<string> OnQuickStart;
             /// The graphics in force: a preset's values, what Auto picked, or the player's own mix.
             public Func<QualityPreset> Graphics;
+            /// Unity draws the window at most once over: no finer choice is offered, and High and Ultra read 100%. Off: as the browser has it.
+            public bool OnceOver;
             /// `sfx.hoverTick` and `sfx.click`.
             public Action HoverTick, Click;
             public MicUi.Hooks Mic;
@@ -204,7 +206,6 @@ namespace PaidLeave.Front
                 });
             }
             Choice("ragdollSel", settings.Ragdoll, v => settings.Ragdoll = v);
-            Choice("bodiesSel", settings.Bodies, v => settings.Bodies = v);
             syncLive = BindLiveSettings("qualitySel", "volumeRange", "voiceRange", "sensRange", settings, on.OnChange);
             syncComfort = BindComfort();
             syncGraphics = BindGraphics(() =>
@@ -246,12 +247,16 @@ namespace PaidLeave.Front
             Go(screen ?? Screen);
         }
         public void Hide() => menu.Hidden = true;
+        /// A page of the menu opens.
+        public event Action<string> Shown;
         public void Go(string next)
         {
             var from = Screen;
             Screen = next;
             menu.Data["screen"] = next;
             for (var i = 0; i < sections.Length; i++) sections[i].Hidden = Screens[i] != next;
+            Shown?.Invoke(next);
+            UiScaleUi.Fit();
             // The new screen fades in; asking how wide it is makes the style sheet see it without the class first.
             var sec = Section(next);
             sec.ClassList.Remove("enter");
@@ -378,14 +383,15 @@ namespace PaidLeave.Front
         Action BindGraphics(Action onChange)
         {
             var (scale, shadows, bloom, bodies, note) = (Doc.ById("gfxScale"), Doc.ById("gfxShadows"), Doc.ById("gfxBloom"), Doc.ById("gfxBodies"), Doc.ById("gfxNote"));
+            if (on.OnceOver) foreach (var o in scale.Options) if (Js.ParseFloat(o.Value) > 1) o.Remove();
             void Sync()
             {
                 var p = on.Graphics();
-                scale.Value = Js.Str(p.RenderScale);
+                scale.Value = Js.Str(on.OnceOver ? p.Part : p.RenderScale);
                 shadows.Value = Js.Str(p.Shadows ? p.ShadowMap : 0);
                 bloom.Value = p.Bloom ? "on" : "off";
                 bodies.Value = p.Sculpt;
-                var same = QualityPreset.Names.FirstOrDefault(k => QualityPreset.Of(k).ToJson().ToString() == p.ToJson().ToString());
+                var same = QualityPreset.Names.FirstOrDefault(k => (on.OnceOver && settings.Quality == "auto" ? QualityPreset.Auto(k) : QualityPreset.Of(k)).ToJson().ToString() == p.ToJson().ToString());
                 var name = same == null ? "a mix" : char.ToUpperInvariant(same[0]) + same.Substring(1);
                 note.TextContent = settings.Quality == "auto"
                     ? $"Auto: {name} for now. It checks your computer when you open the menu and steps down if a call stutters."

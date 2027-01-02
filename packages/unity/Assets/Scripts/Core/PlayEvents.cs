@@ -29,10 +29,12 @@ namespace PaidLeave.Core
             for (; seen < w.events.Count; seen++)
             {
                 var e = w.events[seen];
+                using var timed = Timed.On ? Timed.Of("event: " + e.type) : default;
                 var officers = (e.type != "speak" || e.who as string == "officer") && (e.type != "shot" || e.by as string == "officer");
                 if (!Mine(e) && Own.Contains(e.type) && officers) OnMateEvent(w, e);
                 else OnEvent(w, e);
             }
+            Landings(w);
         }
 
         void Kick(double pitch, double yaw) => Input.Kick(pitch, yaw);
@@ -42,11 +44,39 @@ namespace PaidLeave.Core
         void HitFrom(ISimEventAtOrVec3OrXZ at) => hitMarks.Add(new F.HitMark { X = at.x, Z = at.z });
         Vector3 Muzzle() => d.chest != null ? V(d.chest.MuzzleWorld()) : d.views.Camera.position;
 
-        void SprayFrom(Vector3 nozzle, SimEvent e, World w)
+        /// The same for a film from outside, where I am somebody in the picture and not two hands before the lens.
+        Vector3 MyCan() => OutsideMe && Outside != null && d.views.Officer?.Tip() is { } tip ? tip : Muzzle();
+
+        static Vector3 Three(PaidLeave.Replay.V3 v) => new Vector3(v.x, v.y, v.z);
+
+        /// The middle of the head of whoever this spot is on, as it moves; null when it is nobody's.
+        Func<Vector3> HeadAt(Vector3 at)
+        {
+            Object3D near = null;
+            var best = 0.7;
+            foreach (var p in d.views.People())
+            {
+                if (p?.Head == null || !p.Root.visible || p == d.views.Officer) continue;
+                var far = p.Head.LocalToWorld(new Vector3(0, 0.17, 0.02)).Sub(at).Length();
+                if (far < best) (near, best) = (p.Head, far);
+            }
+            return near == null ? null : () => near.LocalToWorld(new Vector3(0, 0.17, 0.02));
+        }
+
+        void SprayFrom(Vector3 nozzle, SimEvent e, World w, Func<Vector3> held = null)
         {
             if (d.mist == null) return;
             var eye = V((Vec3)e.a);
-            d.mist.Fired(nozzle, eye, V(e.b).Sub(eye), w.equipment.pepper.range, w.equipment.pepper.cone);
+            static PaidLeave.Replay.V3 R(Vector3 v) => new PaidLeave.Replay.V3(v.x, v.y, v.z);
+            var s = PaidLeave.Replay.Stream.Spray(R(nozzle), R(eye), R(V(e.b)), Js.Truthy(e.hit), e.big != null, SharedTerrain.HeightAt(w.level, e.b.x, e.b.z), held == null ? null : () => R(held()));
+            // It goes for the face, wherever that goes meanwhile: aimed past its edge it would lie across their hat and end in the air behind it.
+            if (s.hit && e.big == null && HeadAt(V(e.b)) is { } head)
+            {
+                // (A head is a little thicker than the rest of what it may land on.)
+                s.onto = from => { var h = head(); var back = new Vector3(from.x - h.x, from.y - h.y, from.z - h.z); var l = back.Length(); return l > 0.3 ? R(h.AddScaledVector(back, 0.07 / l)) : R(h); };
+                s.to = s.onto(s.nozzle);
+            }
+            d.mist.Squirt(s, w.equipment.pepper.range, w.equipment.pepper.cone);
         }
         /// A puff of it, out to where it ends.
         void Puff(Vector3 nozzle, SimEvent e)
@@ -60,6 +90,8 @@ namespace PaidLeave.Core
         /// 'down' event) stays quiet.
         void ShotLands(World w, SimEvent e)
         {
+            // Somebody in uniform who is down already says nothing about it (`officerHit` does the rest).
+            if (Shot(e) is { kind: "civilian" } cop && cop.id.StartsWith("officer:", StringComparison.Ordinal)) Sfx?.Thud(P(cop.p));
             if (!(Shot(e) is { kind: "driver" } hit)) return;
             Sfx?.Thud(P(hit.p));
             if (Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, P(hit.p), 0.95, 0.1, pick), false);
@@ -102,11 +134,15 @@ namespace PaidLeave.Core
                 case "beanbag":
                     d.views.Flashes?.Flash(V(at), 0);
                     Sfx?.Shot(at);
-                    if (Js.Truthy(e.hit)) Sfx?.Thud(P(e.b));
+                    Sfx?.Boom(at);
+                    BagLands(w, e);
                     break;
                 case "spray":
                     Sfx?.Spray(at);
-                    SprayFrom(V(at), e, w);
+                    Stung(w, e);
+                    // Out of the can in their hand.
+                    Vector3 Can() => Of(d.views.Teammates, e.oi ?? 0)?.Tip() ?? V(MatePos(w, e));
+                    SprayFrom(Can(), e, w, Can);
                     break;
                 case "extinguisher":
                     if (e.phase != "puff") break;
@@ -249,9 +285,15 @@ namespace PaidLeave.Core
                 case "beanbag":
                     d.views.Flashes?.Flash(Muzzle(), 0, PlayCams.BagShot(e));
                     Sfx?.Shot();
-                    if (Js.Truthy(e.hit)) Sfx?.Thud(P(e.b));
-                    flash = 0.6;
-                    Kick(0.05 + chance() * 0.02, FromMid() * 0.03);
+                    // As big a bang and as big a shove as the other shotgun's: it is one.
+                    Sfx?.Boom();
+                    Kick(0.07 + chance() * 0.03, FromMid() * 0.05);
+                    BagLands(w, e);
+                    if (Js.Truthy(e.hit) || e.id != null)
+                    {
+                        Sfx?.HitConfirm();
+                        Shake(0.012, 0.02);
+                    }
                     break;
                 case "carGlass":
                     Sfx?.CarGlass(P(e.p));
@@ -279,7 +321,8 @@ namespace PaidLeave.Core
                 case "spray":
                     Sfx?.Spray();
                     d.chest?.SprayPressed();
-                    SprayFrom(Muzzle(), e, w);
+                    Stung(w, e);
+                    SprayFrom(MyCan(), e, w, MyCan);
                     break;
                 case "extinguisher":
                     if (e.phase == "puff")
@@ -296,7 +339,7 @@ namespace PaidLeave.Core
                     // Being tased flinches harder and blows the picture out for a moment (a blur-ish flash).
                     if (e.by as string == "taser")
                     {
-                        flash = 1.6;
+                        flash.Start(1.6);
                         d.chest?.Rattle(1);
                     }
                     if (e.by as string == "fist") Sfx?.Punch();
@@ -391,6 +434,33 @@ namespace PaidLeave.Core
                     Moments?.Scene(happening, DriverAt(w, e));
                     break;
                 case "punch": Punch(w, e, mine); break;
+                case "suit":
+                {
+                    var big = Civ(e.id)?.suit?.size ?? 1;
+                    var at = (Vec3)e.at;
+                    Sfx?.Suit(e.phase, P(at, at.y + big), big, PaidLeave.GameSound.VoiceTone.Pick("suit/" + e.id));
+                    if (d.mist != null)
+                        foreach (var p in PaidLeave.Views.SuitPuffs.Of(e.phase, new PaidLeave.Replay.V3(at.x, at.y, at.z), e.ry ?? 0, big))
+                            d.mist.Fired(Three(p.from), Three(p.from), Three(p.way), p.range, p.cone, PaidLeave.Views.SuitPuffs.INK, p.thick);
+                    if (d.mist != null)
+                    {
+                        var wet = PaidLeave.Views.SuitPuffs.Wet(e.phase, new PaidLeave.Replay.V3(at.x, at.y, at.z), e.ry ?? 0, big, SharedTerrain.HeightAt(w.level, at.x, at.z));
+                        for (var n = 0; n < wet.Count; n++)
+                        {
+                            var s = wet[n];
+                            // They turn and stagger while it comes, and it comes out of their fan all the same.
+                            if (e.phase == "hurl" && Civ(e.id) is { } ill)
+                            {
+                                var k = n;
+                                PaidLeave.Replay.Stream Now() => PaidLeave.Views.SuitPuffs.Wet("hurl", new PaidLeave.Replay.V3(ill.pos.x, ill.pos.y, ill.pos.z), ill.yaw, big, SharedTerrain.HeightAt(w.level, ill.pos.x, ill.pos.z))[k];
+                                (s.held, s.onto) = (() => Now().nozzle, _ => Now().to);
+                            }
+                            d.mist.Squirt(s);
+                        }
+                    }
+                    break;
+                }
+                case "riotGear": Sfx?.Suit("gear", mine ? (V3?)null : P(MatePos(w, e))); break;
                 case "hordeSpawn":
                     // A cleared body comes back as a new rioter, wounds and all mended.
                     if (d.gore != null && d.views.BodyHit(new Sim.Hit
@@ -412,6 +482,7 @@ namespace PaidLeave.Core
                     break;
                 }
                 case "grab":
+                case "scuffle":
                     // The fight for the gun (Dec 18): every yank wrenches the view, a shot in the scuffle is deafening, and winning or losing
                     // lands with a thud.
                     if (mine) Grab(w, e);
@@ -590,6 +661,22 @@ namespace PaidLeave.Core
             else if (other != null) Sfx?.Voice(ShotVoices, at, 0.95, 0.1, S.VoiceTone.Pick(e.id));
         }
 
+        /// A suspect with a face full of it yelps at once; the words come when he finds them. (Anybody else cries out with `civilianHit`.)
+        void Stung(World w, SimEvent e)
+        {
+            if (e.id == "driver" && Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, DriverAt(w, e), 0.95, 0.1, pick), false);
+        }
+
+        /// Where a beanbag ends: a thump, the body it hit is shoved, and the bag drops off it.
+        void BagLands(World w, SimEvent e)
+        {
+            if (Js.Truthy(e.hit) || e.id != null) Sfx?.Thud(P(e.b));
+            // (His words come a beat later; anybody else cries out with `civilianHit`.)
+            if (e.id == "driver" && Hurt(w, e).hp > 0) Reaction(w, e, "yelp", pick => Sfx.Voice(ShotVoices, P(e.b), 0.95, 0.1, pick), false);
+            d.views.Jolt(e);
+            d.gore?.ApplyEvent(e, d.views.Driver);
+        }
+
         void OnShot(World w, SimEvent e)
         {
             var gun = !string.IsNullOrEmpty(e.gun);
@@ -599,7 +686,6 @@ namespace PaidLeave.Core
                 d.views.Flashes?.Flash(Muzzle(), 0, e);
                 d.chest?.Shot(w.officer.pos.y);
                 Sfx?.Shot();
-                flash = 1;
                 if (gun)
                 {
                     // A bigger bang and a bigger shove than the pistol's; the shotgun's is the biggest.
@@ -617,7 +703,6 @@ namespace PaidLeave.Core
                 d.views.Flashes?.Flash(mz, 1, e);
                 Sfx?.Shot(PlaySounds.P(mz));
                 if (gun) Sfx?.Boom(PlaySounds.P(mz));
-                flash = Math.Max(flash, 0.4);
                 if (hit?.kind != "officer")
                 {
                     Sfx?.Whiz();
@@ -627,10 +712,9 @@ namespace PaidLeave.Core
             ShotLands(w, e);
             if (ours && hit != null && hit.kind != "officer")
             {
-                // Hit feel: a landed shot gets a crack, a brighter flash and a small extra camera kick. (Here only: the rules never pause, so
+                // Hit feel: a landed shot gets a crack and a small extra camera kick. (Here only: the rules never pause, so
                 // co-op stays in sync.)
                 Sfx?.HitConfirm();
-                flash = 1.3;
                 Shake(0.012, 0.02);
             }
             Wounds(e);
@@ -640,15 +724,17 @@ namespace PaidLeave.Core
         {
             var ours = e.by as string == "officer";
             // Our own hook is drawn from the chest camera; a fist that lands is heard, and felt.
-            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand);
+            if (ours && mine && e.phase == "windup") fistAt = (e.t, e.hand, e.kind as string);
             if (!ours && e.phase == "windup") Reaction(w, e, "gasp", p => QuietVoice(new[] { "punch_effort" }, DriverAt(w, e), 0.9, 0, p));
             Moments?.Fist(happening, SwungFrom(w, e), PlaySounds.PunchedAt(w, e, SuspectOf(w, e).pos));
             d.views.Jolt(e);
             if (e.phase != "land" || !Js.Truthy(e.hit) || !ours) return;
             if (mine)
             {
-                Kick(0.03 * d.settings.CamFx, (e.hand == "L" ? -1 : 1) * 0.045 * d.settings.CamFx);
-                d.chest?.Rattle(0.55);
+                var hard = Combo.Weight(e.kind as string) * d.settings.CamFx;
+                Kick(0.03 * hard, (e.hand == "L" ? -1 : 1) * 0.045 * hard);
+                if (e.kind as string == "haymaker") Shake(0.02, 0.12);
+                d.chest?.Rattle(e.kind as string == "jab" ? 0.3 : 0.55);
             }
             // Only the suspect grunts here: a bystander has words for it (`civSay`), and it isn't his face.
             if (e.target == "driver" && SuspectOf(w, e).hp > 0) Reaction(w, e, "yelp", p => QuietVoice(HitVoices, DriverAt(w, e), 0.9, 0.05, p));
@@ -671,7 +757,6 @@ namespace PaidLeave.Core
                 d.chest?.Shot(o.y);
                 Sfx?.Shot();
                 Sfx?.Thud(new V3(o.x + (e.dir?.x ?? 0) * 0.6, 0.4, o.z + (e.dir?.z ?? 0) * 0.6));
-                flash = 1.4;
                 d.chest?.Rattle(1);
                 Shake(0.06, 0.1);
             }
@@ -694,6 +779,39 @@ namespace PaidLeave.Core
                 StartGesture(e.how == "kick" || e.how == "wedge" ? "kick" : e.open == true ? "doorPush" : "doorPull", e.t);
         }
 
+        double lastBang = -9;
+        readonly Dictionary<string, double> flying = new Dictionary<string, double>();
+
+        /// With `Mayhem.On`: metal is heard and dust is seen when a car runs into somebody, not only them.
+        void Bang(World w, SimEvent e)
+        {
+            if (w.cars.Find(c => c.id == e.car as string) == null || e.speed < 5 || w.t - lastBang < 0.25) return;
+            lastBang = w.t;
+            d.gore?.ApplyEvent(e, d.views.Driver);
+            Sfx?.BodyHit(new V3(e.at.x, 0.8, e.at.z), (double)e.speed);
+        }
+
+        /// With `Mayhem.On`: whoever comes down out of the air is heard, and the dust flies.
+        void Landings(World w)
+        {
+            if (!Sim.Mayhem.On) return;
+            if (w.bodies == null) { flying.Clear(); return; }
+            foreach (var (id, b) in w.bodies.Entries())
+            {
+                var o = (int)RagdollBody.P.pelvis * 3;
+                double x = b.rd.pos[o], z = b.rd.pos[o + 2], high = b.rd.pos[o + 1] - SharedTerrain.HeightAt(w.level, x, z);
+                if (high > 0.75) flying[id] = Math.Max(high, flying.TryGetValue(id, out var had) ? had : 0);
+                else if (high < 0.38 && flying.TryGetValue(id, out var from))
+                {
+                    flying.Remove(id);
+                    if (from < 1) continue;
+                    var at = new V3(x, 0.2, z);
+                    Sfx?.BodyHit(at, 5 + from * 2, false);
+                    d.gore?.ApplyEvent(new SimEvent { t = w.t, type = "bodyLands", who = id, at = new Vec3 { x = x, y = 0, z = z } }, d.views.Driver);
+                }
+            }
+        }
+
         void CarHit(World w, SimEvent e)
         {
             var at = new V3(e.at.x, 0.8, e.at.z);
@@ -708,6 +826,7 @@ namespace PaidLeave.Core
                 Sfx?.Thud(at);
                 if (e.dead != true && e.who as string != MeId) Sfx?.Voice(new[] { "fear_squeal", "hit_yelp_sharp", "pain_high_voice" }, at, 1, 0.3);
                 else if (e.dead == true) Sfx?.Crash(at);
+                if (Sim.Mayhem.On) Bang(w, e);
             }
             // Whoever is behind the wheel feels it through the car.
             if (w.cars.Find(c => c.id == e.car as string)?.seats.Contains(Me) != true) return;

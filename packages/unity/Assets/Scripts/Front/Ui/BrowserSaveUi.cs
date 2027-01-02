@@ -6,6 +6,8 @@ namespace PaidLeave.Front
     /// has a note there that only says where Export and Import are; this one takes its place.
     public static class BrowserSaveUi
     {
+        /// The card was answered.
+        public static Action Closed;
         /// `set`: what the menu does with another save.
         public static void Bind(Func<SaveData> get, Action<SaveData> set)
         {
@@ -27,6 +29,7 @@ namespace PaidLeave.Front
             {
                 if (!done) BrowserSave.StartFresh();
                 card.Hidden = true;
+                Closed?.Invoke();
             });
             file.On("change", () =>
             {

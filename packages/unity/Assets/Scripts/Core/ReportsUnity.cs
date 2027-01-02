@@ -25,7 +25,7 @@ namespace PaidLeave.Core
             if ((string)about["sentry"] is { Length: > 0 } dsn) films.Start(dsn, "unity-" + build.Split(' ')[0]);
             // For a check: a server on this computer in Sentry's place (Reports takes no other from a check).
             foreach (var a in Environment.GetCommandLineArgs()) if (home && a.StartsWith("--sentry=")) films.Start(a.Substring(9), "check");
-            Door = new ReportDoor(new Desk(posts, store, computer), films, build, "Unity on " + computer, footage);
+            Door = new ReportDoor(new Desk(posts, store, computer), films, build, "Unity on " + computer, footage, new Outbox(store));
             Application.logMessageReceivedThreaded += Told;
         }
 

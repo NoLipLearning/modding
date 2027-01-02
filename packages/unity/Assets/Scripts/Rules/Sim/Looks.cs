@@ -179,7 +179,7 @@ namespace PaidLeave.Sim
         /// <summary>The chance of each hat with an outfit (the rest: a cap now and then).</summary>
         internal static readonly Table<(string, double)?> HAT_FOR = new Table<(string, double)?> {
             ["jogger"] = ("cap", 0.5),
-            ["polo"] = ("visor", 0.6),
+            ["polo"] = ("cap", 0.3),
             ["hivis"] = ("hardhat", 0.5),
             ["tank"] = ("cap", 0.35),
             ["hoodie"] = ("beanie", 0.25),
@@ -242,7 +242,7 @@ namespace PaidLeave.Sim
                     bottom = 0x24262c,
                     hair = 0x3b2618,
                     hairdo = "bun",
-                    hat = "visor",
+                    hat = "cap",
                     build = "slim",
                 },
                 new StreetEntry {
@@ -360,13 +360,23 @@ namespace PaidLeave.Sim
                     bottom = 0xc8b48a,
                     hair = 0x0f0c0a,
                     hairdo = "buzz",
-                    hat = "visor",
+                    hat = "cap",
                 },
             },
         };
 
         /// <summary>What passer-by number `n` wears: the next one along for a man or a woman, so nobody meets their double.</summary>
         public static ILook StreetLook(double n)
+        {
+            lock (street)
+            {
+                while (street.Count <= n) street.Add(DressStreet(street.Count));
+                return new Look(street[(int)n]);
+            }
+        }
+        /// <summary>Number n's clothes depend on those before them, so they are worked out once, in a row. As many as the town has ever had people.</summary>
+        static readonly List<ILook> street = new List<ILook>();
+        static ILook DressStreet(double n)
         {
             ILook Own(double i) => RollLook(i * 7919 + 13, "walker");
             var part1 = Own(n);
@@ -378,7 +388,14 @@ namespace PaidLeave.Sim
             var look = new Look(list[(int)(before % list.Count)]) { skin = skin, sex = sex };
             // A crowd of more than sixteen: the second time round, in another top.
             if (before >= list.Count)
-                Wardrobe.OwnTop(look, new List<double> { look.top, Js.Spread(list.ConvertAll(l => l.top)) });
+            {
+                // Friends walk beside each other, and they have numbers next to each other: not the colour of the last few, nor the one these clothes had before.
+                double was = look.top, round = Math.Floor(before / list.Count);
+                var worn = new List<double> { was };
+                for (var i = Math.Max(0, n - 4); i < n; i++) worn.Add(street[(int)i].top);
+                look.top = Wardrobe.Fresh(worn, before * 5 + round * 3) ?? look.top;
+                if (look.bottom == was) look.bottom = look.top;
+            }
             return look;
         }
 
@@ -488,11 +505,52 @@ namespace PaidLeave.Sim
                     x.look != null || dressed[$"extra{Js.Str(i + 1)}"] != null ? 1 : 2
                 )
             );
+            // In a crowd (Mobs.cs) nobody wears what somebody else there does, and there are only so many vests in a town.
+            // People who stand together have numbers next to each other (Gather.Plans).
+            var seen = new List<ILook>();
+            var vests = 0;
+            ILook Crowd(string id)
+            {
+                // How much somebody in these clothes would look like somebody who is there.
+                double Like(ILook l)
+                {
+                    double much = 0;
+                    for (var i = 0; i < seen.Count; i++)
+                    {
+                        var (o, by) = (seen[i], seen.Count - i <= 15);
+                        if (Wardrobe.Alike(o.top, l.top)) much += (by ? 4 : 0) + (seen.Count - i <= 6 ? 6 : 0) + (o.outfit == l.outfit ? 6 : 0);
+                        else if (by && o.outfit == l.outfit) much += 0.5;
+                    }
+                    foreach (var g in groups) foreach (var o in g) if (Wardrobe.Alike(o.top, l.top)) much += o.outfit == l.outfit ? 10 : 3;
+                    return much;
+                }
+                // A colour none of the last so many has: those nearest count most if there are not enough colours for all.
+                double? Other(int last, int go) => Wardrobe.Fresh(seen.GetRange(Math.Max(0, seen.Count - last), Math.Min(last, seen.Count)).ConvertAll(o => o.top), seen.Count * 7 + go);
+                ILook best = null;
+                var least = double.PositiveInfinity;
+                for (var go = 0; go < 40 && least > 0; go++)
+                {
+                    var l = RollLook(seed, go == 0 ? $"civ:{id}" : $"civ:{id}:{go}");
+                    if (l.outfit == "hivis" && vests >= 3) continue;
+                    for (var k = 0; k < 2; k++)
+                    {
+                        if (Like(l) is var like && like < least) (best, least) = (new Look(l), like);
+                        // The same clothes in a colour nobody near them has. (A safety vest has its own.)
+                        if (l.outfit == "hivis" || (Other(15, go) ?? Other(9, go) ?? Other(5, go)) is not { } top) break;
+                        if (l.bottom == l.top) l.bottom = top;
+                        l.top = top;
+                    }
+                }
+                seen.Add(best);
+                if (best.outfit == "hivis") vests++;
+                return best;
+            }
             var civilians = (incident.civilians ?? new List<CivilianDef>()).ConvertAll(
                 c =>
                 {
                     // Horde slots copy one bystander's look; the cast dresses each one fresh.
                     var t = Cast.CastFor(seed, c.id);
+                    if (Mobs.Is(c.id)) return Crowd(c.id);
                     var own = RollLook(seed, $"civ:{c.id}");
                     if (t != null) return Mine(Cast.DressAs(own, t, seed, c.id), null, 0);
                     // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.

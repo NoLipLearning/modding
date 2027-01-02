@@ -8,7 +8,7 @@ namespace PaidLeave.Replay
     public sealed partial class VideoPlayer
     {
         /// The end of a shift: its best moments on show, one after the other, each behind a short card.
-        sealed class Show { public IReadOnlyList<ReelPart> parts; public int k; public double el, age; public Action done; }
+        sealed class Show { public IReadOnlyList<ReelPart> parts; public int k; public double el, age, seen; public bool open, ready; public Action done; }
         Show show;
         int showCam;
         /// The sound of the clip being made, if it gets any.
@@ -263,7 +263,7 @@ namespace PaidLeave.Replay
         }
         ReelCardInfo CardOf(IReadOnlyList<ReelPart> parts, int k, bool skip = false) => new ReelCardInfo
         {
-            n = k + 1, of = parts.Count, title = call.title, grade = (string)parts[k].review["grade"], label = parts[k].label, skip = skip,
+            n = k + 1, of = parts.Count, title = parts[k].title ?? call.title, grade = (string)parts[k].review["grade"], label = parts[k].label, skip = skip,
         };
 
         /// Your three best moments. `done` is called once, however it ends.
@@ -272,10 +272,16 @@ namespace PaidLeave.Replay
             if (parts.Count == 0) { done(); return; }
             Hush();
             showCam = ownView;
-            OpenPart(parts[0], ownView);
             show = new Show { parts = parts, done = done };
-            active = true;
+            Begin(show, 0);
             page.HideButtons();
+        }
+        /// One of them begins: its card first, and behind it the rest, so that the screen is not black for as long as that takes.
+        void Begin(Show s, int k)
+        {
+            (s.k, s.el, s.seen, s.ready, s.open) = (k, 0, 0, false, !ReadyBehindCards);
+            if (s.open) OpenPart(s.parts[k], showCam);
+            active = true;
         }
         /// A key held over from the last call must not skip it.
         void SkipShow() { if (show != null && show.age > 0.8) EndShow(); }
@@ -291,14 +297,43 @@ namespace PaidLeave.Replay
             scene.HideOfficer();
             s?.done();
         }
+        /// The first picture of a moment takes long: everybody in it is made and handed to whoever draws. Done while its card is fully up, or
+        /// the screen stays black for as long as it takes, as the card fades out just before. Off: as the old game does it.
+        public bool ReadyBehindCards;
+        /// Draws the card, and behind it, once, the footage it is about.
+        void RenderCard(Show s)
+        {
+            var full = s.seen > 0 && ClipCards.ReelClear(s.seen, FromRules.ReelCardS) >= 1;
+            if (!s.open)
+            {
+                // The footage of the last call may still be on its way.
+                if (full && s.parts[s.k].Ready)
+                {
+                    OpenPart(s.parts[s.k], showCam);
+                    (s.open, active) = (true, true);
+                }
+            }
+            else if (ReadyBehindCards && !s.ready && full)
+            {
+                Seek(s.parts[s.k].start);
+                (s.ready, paused) = (true, true);
+                RenderFootage(0);
+                paused = false;
+            }
+            s.seen = s.el;
+            picture.ReelCard(CardOf(s.parts, s.k, true), s.el, FromRules.ReelCardS);
+        }
         void TickShow(Show s, double dt)
         {
             var p = s.parts[s.k];
             s.age += dt;
             if (s.el < FromRules.ReelCardS)
             {
-                s.el += dt;
-                if (s.el >= FromRules.ReelCardS) Seek(p.start);
+                // A picture that took long must not eat the card up.
+                s.el += ReadyBehindCards ? Math.Min(dt, 0.05) : dt;
+                // It stays up until everything behind it is there.
+                if (ReadyBehindCards && !s.ready) s.el = Math.Min(s.el, FromRules.ReelCardS / 2);
+                if (s.el >= FromRules.ReelCardS && !s.ready) Seek(p.start);
                 return;
             }
             ClipStep(dt * Pace(t));
@@ -306,12 +341,11 @@ namespace PaidLeave.Replay
             if (t < Math.Min(p.end, p.rec.duration) - 1e-6) return;
             Hush();
             if (s.k + 1 >= s.parts.Count) { EndShow(); return; }
-            s.k++;
-            s.el = 0;
-            OpenPart(s.parts[s.k], showCam);
-            active = true;
+            Begin(s, s.k + 1);
         }
 
+        /// How much of the best moments there is to see now: the card comes and goes through black. For checks.
+        public double Seen => show == null || show.el >= FromRules.ReelCardS ? 1 : ClipCards.ReelClear(show.el, FromRules.ReelCardS);
         /// The best moments are on: which one, of how many, whether its card is up, and how fast it plays right now.
         public (int k, int of, bool card, double speed)? Showing => show == null ? ((int, int, bool, double)?)null : (show.k, show.parts.Count, show.el < FromRules.ReelCardS, Pace(t));
     }

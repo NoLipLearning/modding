@@ -29,6 +29,8 @@ const WORTH = 0.7;
 const SHARE = 0.25;
 const SAME_CALL = 0.6;
 const APART_S = 8;
+/** After the button is pressed the picture is still there for this long (client/src/render/camOff.ts). */
+const CAM_OFF_CUT_S = 0.12;
 
 export type BestPart = {
   /** Which of the recordings. */
@@ -107,6 +109,12 @@ export function bestFall(
   return best;
 }
 
+/** Until when a recording has a picture: a moment late in a call ended on black once the bodycam was switched off. */
+function litUntil(rec: Pick<Recording, 'events' | 'duration'>): number {
+  const off = rec.events.find((e) => e.type === 'camOff');
+  return off ? Math.min(rec.duration, off.t + CAM_OFF_CUT_S) : rec.duration;
+}
+
 /** The moments to show, in the order to show them: up to three, the best one last. */
 export function planBest(
   recs: readonly Pick<Recording, 'events' | 'duration' | 'frames'>[],
@@ -137,7 +145,7 @@ export function planBest(
   }
   got.sort((a, b) => a.score - b.score);
   return got.map((g) => {
-    const dur = recs[g.index]!.duration;
+    const dur = litUntil(recs[g.index]!);
     const len = Math.min(dur, LEAD_S + TAIL_S);
     const start = Math.max(0, Math.min(g.peak - LEAD_S, dur - len));
     const part: BestPart = { index: g.index, start, end: start + len, label: g.label };

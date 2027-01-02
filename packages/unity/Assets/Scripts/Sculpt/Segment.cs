@@ -42,12 +42,12 @@ namespace PaidLeave.Sculpting
             throw new ArgumentException("no part of a body: " + name);
         }
 
-        /// What of somebody changes this part's shape: the browser's `variantKey`, letter for letter.
+        /// What of somebody changes this part's shape: the browser's `variantKey`, and a "v" for an officer's thicker arms.
         public string VariantKey(Variant v)
         {
             string If(bool on, string s) => on ? s : "";
             string neckline = v.neckline == Neckline.none ? "" : v.neckline.ToString();
-            string arm = v.bare ? "bare" : v.wear == Outfit.judge ? "judge" : v.longSleeves ? "ls"
+            string arm = v.bare ? "bare" : v.wear == Outfit.judge ? "judge" : v.longSleeves ? v.vest ? "lsv" : "ls"
                 : v.neckline == Neckline.tank || v.neckline == Neckline.off ? neckline : "";
             switch (kind)
             {

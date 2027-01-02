@@ -39,6 +39,8 @@ namespace PaidLeave.People
             public Built built;
             public Mesh mesh;
             public BufferGeometry whole;
+            /// With fewer corners, and the colours it was made with.
+            public readonly (BufferGeometry shape, BufferAttribute colour, int version)[] rough = new (BufferGeometry, BufferAttribute, int)[Rough.Cells.Length];
             public Wounded dug;
             public Wound wound;
             /// Where this part was wounded and when: the stain spreads from each.
@@ -57,7 +59,18 @@ namespace PaidLeave.People
             public readonly Quaternion turn = new Quaternion();
             public readonly Vector3 axis = new Vector3(1, 0, 0);
             public double sin, cos = 1;
+            /// The way back at the heights that `Unbend` looks at (`Way.Back`), for how it is turned now.
+            public readonly double[] ak = new double[21], bk = new double[21];
+            public void Turned()
+            {
+                for (var i = 0; i <= 20; i++)
+                {
+                    double w = WithFoot(ShoeTop + i * Step), a = 1 - w + w * cos, b = w * sin, k = 1 / (a * a + b * b);
+                    (ak[i], bk[i]) = (a * k, -b * k);
+                }
+            }
         }
+        const double Step = (ShinEnd - ShoeTop) / 20;
 
         Look c;
         /// The clothes stay those of the look it was made with; `SetLook` only changes their colours.
@@ -84,14 +97,16 @@ namespace PaidLeave.People
         /// The neck-and-head mesh; null on a lone limb.
         public readonly Mesh head;
 
-        public SculptBody(Look look, Bones bones) : this(look, j => bones[j]) { }
+        /// `like`: the body this one takes the place of. It is made as finely as that one, whatever the quality is now: those shapes are there, and sculpting
+        /// every part anew stopped the picture in which somebody's hat was knocked off.
+        public SculptBody(Look look, Bones bones, SculptBody like = null) : this(look, j => bones[j], like?.low) { }
         /// `pivots`: what each part hangs from; null leaves that part out.
-        public SculptBody(Look look, Func<Joint, Object3D> pivots)
+        public SculptBody(Look look, Func<Joint, Object3D> pivots, bool? fine = null)
         {
             c = look;
             madeAs = BodyShapes.Copy(look);
             variant = Variant.For(c);
-            low = BodyShapes.Low;
+            low = fine ?? BodyShapes.Low;
             var width = BodyShapes.BuildWidth(c.build);
             palette = Palette.Of(c);
             if (None) Undress();
@@ -202,13 +217,15 @@ namespace PaidLeave.People
 
         /// The clothes' picture in the colours they have now. A passer-by in clothes nobody has worn yet walks in with the parts that are ready, and
         /// gets the others one at a time (`Update`): all at once is a hitch.
-        void Picturize()
+        /// `more`: only what was waiting, the rest is there already.
+        void Picturize(bool more = false)
         {
             var data = picture.source.data;
+            var some = more ? toBake.ToArray() : parts;
             toBake = new List<Piece>();
             float[] of = null;
             byte[] colours = null;
-            foreach (var p in parts)
+            foreach (var p in some)
             {
                 if (p == null || p.seg.painted < 0) continue;
                 if (!BodyShapes.TryTile(p.tileKey, out var tile)) { toBake.Add(p); continue; }
@@ -343,11 +360,11 @@ namespace PaidLeave.People
             {
                 var some = false;
                 foreach (var p in toBake) some |= BodyShapes.HasTile(p.tileKey);
-                if (some) Picturize();
+                if (some) Picturize(true);
                 else if (!(BodyShapes.Painter?.Invoke(madeAs, low) ?? false) && BodyShapes.Now() - BodyShapes.bakedAt > 30)
                 {
                     BodyShapes.Tile(toBake[0].seg, variant, low);
-                    Picturize();
+                    Picturize(true);
                     BodyShapes.bakedAt = BodyShapes.Now();
                 }
             }
@@ -482,6 +499,7 @@ namespace PaidLeave.People
             if (half > 1e-9) a.axis.Set(turn.x / half, turn.y / half, turn.z / half);
             a.sin = 2 * half * turn.w;
             a.cos = 1 - 2 * half * half;
+            a.Turned();
             double x = leg.mesh.scale.x, y = leg.mesh.scale.y;
             // Bent as it is drawn: out of the mesh's own squashed space, round the ankle, and back into it.
             bones[onLeft ? 1 : 2].matrixWorld.MakeScale(1 / x, 1 / y, 1 / x)
@@ -524,6 +542,13 @@ namespace PaidLeave.People
                 return AsHigh(y, z);
             }
             public double Miss(double y) => High(WithFoot(y)) - y;
+            /// The same at the `i`th of the heights.
+            public double Miss(Ankle at, int i)
+            {
+                double ak = at.ak[i], bk = at.bk[i];
+                double y = (py + uy * -along) * ak + cy * bk, z = (pz + uz * -along) * ak + cz * bk;
+                return AsHigh(y + uy * along + AnkleY, z + uz * along) - (ShoeTop + i * Step);
+            }
         }
         static readonly (double x, double y, double z)[] found = new (double, double, double)[22];
         /// The spots on the straight leg that the bend brings to this one: one, or a few in the crease. Says how many are in `found`.
@@ -533,11 +558,11 @@ namespace PaidLeave.People
             var n = 0;
             if (AsHigh(y, z) >= ShinEnd) found[n++] = (x, y, z);
             if (way.High(1) <= ShoeTop) found[n++] = way.Back(1);
-            const double step = (ShinEnd - ShoeTop) / 20;
-            var was = way.Miss(ShoeTop);
+            const double step = Step;
+            var was = way.Miss(a, 0);
             for (var i = 1; i <= 20; i++)
             {
-                double lo = ShoeTop + (i - 1) * step, hi = lo + step, now = way.Miss(hi);
+                double lo = ShoeTop + (i - 1) * step, hi = lo + step, now = way.Miss(a, i);
                 if (was > 0 != now > 0)
                 {
                     for (var k = 0; k < 12; k++)
@@ -627,9 +652,22 @@ namespace PaidLeave.People
         {
             var p = On(pivot);
             if (p == null) return 1;
-            var (x, y, z) = Straighten(p, at.x, at.y, at.z);
             double sx = p.mesh.scale.x, sy = p.mesh.scale.y;
-            return p.Grid.At(x / sx, y / sy, z / sx) * Math.Min(sx, sy);
+            var g = p.Grid;
+            var bend = BentAt(p);
+            if (bend != null)
+            {
+                // Turned back it is never nearer to the ankle than it is now, and just as far along the line the foot turns on.
+                // So what is further out than the corners of the leg's box stays outside it.
+                double lx = g.ox * sx, ly = g.oy * sy - AnkleY, lz = g.oz * sx, hx = lx + (g.nx - 1) * g.cell * sx, hy = ly + (g.ny - 1) * g.cell * sy, hz = lz + (g.nz - 1) * g.cell * sx;
+                double mx = at.x, my = at.y - AnkleY, mz = at.z, fx = J.Max(-lx, hx), fy = J.Max(-ly, hy), fz = J.Max(-lz, hz);
+                var u = bend.axis;
+                double along = mx * u.x + my * u.y + mz * u.z;
+                double least = J.Min(lx * u.x, hx * u.x) + J.Min(ly * u.y, hy * u.y) + J.Min(lz * u.z, hz * u.z), most = J.Max(lx * u.x, hx * u.x) + J.Max(ly * u.y, hy * u.y) + J.Max(lz * u.z, hz * u.z);
+                if (along < least - 1e-9 || along > most + 1e-9 || mx * mx + my * my + mz * mz > fx * fx + fy * fy + fz * fz + 1e-9) return Math.Min(sx, sy);
+            }
+            var (x, y, z) = Straighten(p, at.x, at.y, at.z);
+            return g.At(x / sx, y / sy, z / sx) * Math.Min(sx, sy);
         }
 
         /// Walks a ray (joint space, rig units) through the part on `pivot` as it stands now: where it first goes in and where it comes out again
@@ -721,7 +759,51 @@ namespace PaidLeave.People
             picture.Dispose();
             material.Dispose();
             legMaterial.Dispose();
-            foreach (var p in parts) p?.dots?.material.Dispose();
+            foreach (var p in parts)
+            {
+                p?.dots?.material.Dispose();
+                if (p != null) foreach (var r in p.rough) r.shape?.Dispose();
+            }
+        }
+
+        bool covered, sleeved;
+        /// Inside something closed from the neck to the wrists and the shoes: nobody sees what is under it, so it isn't drawn.
+        /// `far`: from there nobody sees into the sleeves either.
+        public void Cover(bool on, bool far = false)
+        {
+            if (on == covered && !on) return;
+            if (on && far != sleeved || !on && sleeved)
+            {
+                sleeved = on && far;
+                foreach (var i in new[] { Place.ElbowL, Place.ElbowR }) if (parts[(int)i] is { } p) p.mesh.visible = !sleeved;
+            }
+            covered = on;
+            for (var i = 0; i < parts.Length; i++)
+                if (parts[i] is { } p && (Place)i is not (Place.Neck or Place.HandL or Place.HandR or Place.ElbowL or Place.ElbowR)) p.mesh.visible = !on;
+        }
+
+        /// How roughly the whole parts are drawn: 0 as they are, 1 and 2 for further and further away. False: some are still to be made (`made` says
+        /// how many may be made now), and are drawn finer until then. A part with a hole in it stays as it is.
+        public bool SetRough(int level, ref int made)
+        {
+            var all = true;
+            foreach (var p in parts)
+            {
+                if (p == null || !p.mesh.visible) continue;
+                if (level == 0) { p.whole.instead = null; continue; }
+                var had = p.rough[level - 1];
+                var colour = p.whole.GetAttribute("color");
+                if (had.shape == null || had.colour != colour || had.version != colour.version)
+                {
+                    // Somebody new waits for it (`made` has no end then); the others stay finer until it is there.
+                    if (made <= 0 || made < 1000 && !Rough.Has(p.built, level - 1)) { all = false; continue; }
+                    made--;
+                    had.shape?.Dispose();
+                    p.rough[level - 1] = had = (Rough.Of(p.built, level - 1).Worn(p.whole), colour, colour.version);
+                }
+                p.whole.instead = had.shape;
+            }
+            return all;
         }
     }
 }

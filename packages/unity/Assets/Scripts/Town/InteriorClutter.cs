@@ -25,7 +25,7 @@ namespace PaidLeave.Town
         }
         /// Small lived-in clutter on and around the furniture (cushions, mugs, books, frames, shoes, a TV
         /// glow). Purely visual and merged by map tile (`Batch`), so it adds a handful of draw calls.
-        public static InteriorView Clutter(Level level, List<Piece> pieces, Object3D root)
+        public static InteriorView Clutter(Level level, List<Piece> pieces, Object3D root, Hung hung)
         {
             var batch = new Batch();
             var into = batch;
@@ -225,7 +225,8 @@ namespace PaidLeave.Town
                     Cyl(M(0xd8d8d4, 0.4), f, 0.035, 0.1, w * 0.25, h + 0.05, -0.1);
                     break;
                     case "chair":
-                    if (k < 0.6)
+                    // (A chair that can fly leaves it behind in the air.)
+                    if (k < 0.6 && !Mayhem.On)
                         Box(M(0x3a4a3a, 0.95), f, 0.4, 0.08, 0.1, 0, 0.62, -d / 2 + 0.1);
                     break;
                     case "tv":
@@ -292,7 +293,7 @@ namespace PaidLeave.Town
                 n2++;
             }
             // By map tile, or a book in every house in town is drawn whichever way you look.
-            batch.Flush(root, true, BUILT_UP);
+            batch.FlushRoom(root, true, BUILT_UP, hung);
             return new InteriorView { update = t =>
                 {
                     tvGlow.opacity = 0.3 + Math.Sin(t * 6) * 0.06 + Math.Sin(t * 17.3) * 0.05;

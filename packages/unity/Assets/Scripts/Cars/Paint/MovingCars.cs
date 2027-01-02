@@ -56,6 +56,7 @@ namespace PaidLeave.CarPaint
             public bool flat;
             public List<Mesh> blinkers;
             public DashSlide dash;
+            public readonly SmashFx.Wreck wreck = new SmashFx.Wreck();
         }
 
         readonly Group root = new Group { name = "cars" };
@@ -68,6 +69,15 @@ namespace PaidLeave.CarPaint
         /// Pale smoke off the back tyres of a car that slides, and lumps of lawn thrown up by one that crosses it: called for every picture
         /// it does so in. Whoever draws smoke and chips hangs in here.
         public Action<FrameCars, double> smokes, digs;
+
+        /// With `Smash.On`: hoods, trunk lids, light bars and ladders that come off. Or null.
+        LoosePanels panels;
+
+        /// For checks: the hoods, lids and bars off their cars that do not lie still yet.
+        public IEnumerable<string> Restless => panels?.Restless() ?? Array.Empty<string>();
+        public LoosePanels Panels(Func<World> world) => panels = new LoosePanels(root, world) { bending = dents.Bending };
+        /// What flies, breaks and steams in a crash, with `Smash.On`.
+        public SmashFx smash;
 
         public MovingCars(Object3D parent, ICarSprings springs = null)
         {
@@ -112,6 +122,7 @@ namespace PaidLeave.CarPaint
             if (l.rig != null) Park(l.rig);
             root.Remove(l.view.group);
             dents.Forget(l.view.group);
+            panels?.Forget(l.view.group);
             // Only what is this car's own: the other shapes are shared by every car of its type.
             l.view.group.Traverse(o => { if (o.userData.ContainsKey("ownShape")) (o as Mesh)?.geometry?.Dispose(); });
         }
@@ -120,6 +131,8 @@ namespace PaidLeave.CarPaint
             c.ambulance == true ? (c.engine == true ? "fireEngine" : c.wreck != null ? "ambulanceWreck" : "ambulance")
             : c.hirail == true ? "railTruck"
             : c.police ? (c.suv == true ? "suv" : "police") : "car";
+        /// What folds like which (`Creases`): an ordinary car by its body.
+        static string BodyOf(FrameCars c) => KindOf(c) is var kind && kind == "car" ? PaintedCars.TypeOf(PaintedCars.Common(c.color ?? 0x6e7378)) : kind;
         static string KeyOf(FrameCars c)
         {
             var kind = KindOf(c);
@@ -181,6 +194,8 @@ namespace PaidLeave.CarPaint
             springs?.Picture(cars ?? Array.Empty<FrameCars>(), t);
             springs?.Marks((ax, az, bx, bz, dark, wide) => (dark < 0 ? ruts : skids).Lay(ax, az, bx, bz, dark, wide));
             for (var i = 0; i < many; i++) One(cars[i], live[i], i, t, eye, ph, on);
+            panels?.Step(t);
+            smash?.Apply(t);
         }
 
         void One(FrameCars c, Live l, int i, double t, (double x, double z)? eye, double ph, bool on)
@@ -206,18 +221,28 @@ namespace PaidLeave.CarPaint
             l.ruts = ruts.Track(c, springs == null && mud, l.ruts);
             if (slides) smokes?.Invoke(c, t);
             if (mud) digs?.Invoke(c, t);
+            smash?.Before(c, l.view, l.wreck, l.at is { } o && Js.Hypot(o.x - c.pos.x, o.z - c.pos.z) < 4, t);
             var went = AxleTurn.Drove(l.at, (c.pos.x, c.pos.z), c.yaw);
             l.steer = AxleTurn.Steered(l.steer, went, c.yaw - (l.at?.yaw ?? c.yaw), engine ? 4.2 : 2.8);
             l.wheels.Roll(went, l.steer);
+            // (Dented before it came into the picture.)
+            var old = l.at is not { } had || Js.Hypot(had.x - c.pos.x, had.z - c.pos.z) > 3;
             l.at = (c.pos.x, c.pos.z, c.yaw);
             var hurt = c.dents?.Count ?? 0;
             if (hurt > l.dented)
             {
-                dents.Hit(l.view.group, c.dents.GetRange(l.dented, hurt - l.dented), engine ? FireCrewRules.ENGINE_HALF.z : van ? VehicleRules.AMBULANCE_HALF.z : (double?)null);
+                var anew = c.dents.GetRange(l.dented, hurt - l.dented);
+                if (Smash.On) dents.Fold(l.view.group, anew, BodyOf(c));
+                else dents.Hit(l.view.group, anew, engine ? FireCrewRules.ENGINE_HALF.z : van ? VehicleRules.AMBULANCE_HALF.z : (double?)null);
+                panels?.Hit(l.view, c, anew, t, old);
                 l.dented = hurt;
             }
             var blink = c.blink ?? 0;
-            if (blink != 0) l.blinkers ??= PaintedCars.Blinkers(l.view.group);
+            if (blink != 0 && l.blinkers == null)
+            {
+                l.blinkers = PaintedCars.Blinkers(l.view.group);
+                if (Smash.On && hurt > 0) dents.Late(l.view.group, l.blinkers, c.dents, BodyOf(c));
+            }
             if (l.blinkers != null) foreach (var b in l.blinkers) b.visible = blink != 0 && Convert.ToDouble(b.userData["side"]) == blink && t * 1.5 % 1 < 0.55;
 
             var sits = Terrain.CarSits(new XZ { x = c.pos.x, z = c.pos.z }, c.yaw);
@@ -230,7 +255,9 @@ namespace PaidLeave.CarPaint
                 c.yaw,
                 (Bit(1) + Bit(3) - Bit(0) - Bit(2)) * 0.02 + body.Item3 * sway + sits.left + w.lean);
             springs?.Placed(i, g, sway);
+            panels?.Placed(l.view, c, t);
             if (c.wreck != null) return;
+            smash?.After(c, l.view, l.wreck, t);
 
             var v = l.view;
             if (v.beacon != null) v.beacon.emissiveIntensity = 0.4 + 9 * Math.Pow(Math.Max(0, Math.Sin(t * 7)), 3);
@@ -238,14 +265,14 @@ namespace PaidLeave.CarPaint
             double Leaf(int n, double or) => c.leaves != null && n < c.leaves.Count ? c.leaves[n] : or;
             v.openBack?.Invoke(Leaf(0, c.rear ?? 0), Leaf(1, c.rear ?? 0));
             v.openCab?.Invoke(Leaf(2, 0), Leaf(3, 0));
-            v.setGlass?.Invoke((int)(c.glass ?? 0));
+            v.setGlass?.Invoke((int)(c.glass ?? 0) | l.wreck.broken);
             if (v.lid != null)
             {
                 // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the rules have it).
                 var since = c.trunkAt is { } at ? t - at : double.PositiveInfinity;
                 var open = since < 0 || since >= Spikes.TRUNK_OPEN_S ? 0 : Math.Min(1, Math.Min(since / 0.35, (Spikes.TRUNK_OPEN_S - since) / 0.5));
                 v.lid.rotation.x = -open * 1.25;
-                v.inside.visible = open > 0.05;
+                v.inside.visible = open > 0.05 || panels?.Open(g) == true;
                 for (var n = 0; n < v.strips.Count; n++) v.strips[n].visible = n < (c.strips ?? 0);
             }
             int red = c.lights && ph < 0.5 && on ? 1 : 0, blue = c.lights && ph >= 0.5 && on ? 1 : 0;
@@ -254,8 +281,9 @@ namespace PaidLeave.CarPaint
                 // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it doesn't flood it. Stood at the SUV's
                 // open door, it mustn't paint the face you are talking to.
                 var k = seated ? 0.2 : (c.rear ?? 0) != 0 && far < 4 ? 0.12 : 1;
-                l.rig.red.intensity = red * 80 * k;
-                l.rig.blue.intensity = blue * 95 * k;
+                var (r, b) = c.lights ? Views.Flashing.Bar(t) : (0, 0);
+                l.rig.red.intensity = r * 80 * k;
+                l.rig.blue.intensity = b * 95 * k;
                 l.rig.cabin.intensity = seated ? 1.3 : 0;
             }
             if (v.red == null) return;
@@ -274,6 +302,7 @@ namespace PaidLeave.CarPaint
             foreach (var l in live) Drop(l);
             live.Clear();
             springs?.Clear();
+            smash?.Clear();
             skids.Clear();
             ruts.Clear();
         }

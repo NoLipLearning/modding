@@ -25,12 +25,14 @@ namespace PaidLeave.Town
     {
         internal static string ThemeOf(Room r) => Js.Rx(@"^bar$", RegexOptions.IgnoreCase).Test(r.name) ? "bar" : Js.Rx(@"laundr|spin cycle",
             RegexOptions.IgnoreCase).Test(r.name) ? "laundry" : Js.Rx(@"store|shop|lobby|front desk|back kitchen", RegexOptions.IgnoreCase).Test(r.name) ? "shop" : "home";
-        public static void DressRooms(Level level, Object3D root)
+        public static void DressRooms(Level level, Object3D root, Hung hung)
         {
             var interior = level.interior;
             if (interior == null)
                 return;
             var batch = new Batch();
+            // Panelling, frames and boards flat on a wall. They hold nothing up: a frame on the panelling's rail counted as standing on the floor.
+            var onWall = new Batch();
             var mats = new JsMap<string, Material>();
             Material M(double c, double r = 0.85)
             {
@@ -48,7 +50,7 @@ namespace PaidLeave.Town
                 return m;
             }
             // `far`: the plainer shape that stands in for it past FAR.
-            void Put(Material m, BufferGeometry g, double x, double y, double z, double ry = 0, BufferGeometry far = null) => batch.Add(m, g, x, y, z,
+            void Put(Material m, BufferGeometry g, double x, double y, double z, double ry = 0, BufferGeometry far = null, Batch to = null) => (to ?? batch).Add(m, g, x, y, z,
                 new AddOptions { ry = ry, small = Tiny(g), far = far });
             double Hs(double x, double z, double k = 0)
             {
@@ -103,13 +105,13 @@ namespace PaidLeave.Town
                 // No back: it is against the wall.
                 var g = new BoxGeometry(w, h, d);
                 g.SetIndex(new List<int>(g.index.array).Sub(0, -6));
-                Put(m, g, p.x, y, p.z, p.ry);
+                Put(m, g, p.x, y, p.z, p.ry, null, onWall);
             }
             void Disc(Material m, Run r, double u, double y, double rad, double d, double lift = 0)
             {
                 var p = At(r, u, T(r) + lift + d / 2);
                 BufferGeometry Round(double sides) => new CylinderGeometry(rad, rad, d, sides).RotateX(Math.PI / 2);
-                Put(m, Round(16), p.x, y, p.z, p.ry, Round(8));
+                Put(m, Round(16), p.x, y, p.z, p.ry, Round(8), onWall);
             }
             var trimOf = new Table<double> { ["home"] = 0xe6e0d2, ["bar"] = 0x2e1c12, ["shop"] = 0x4a4d52, ["laundry"] = 0x6a7480 };
             var widest = new JsMap<Room, Run>();
@@ -348,7 +350,7 @@ namespace PaidLeave.Town
                     }
                 }
             }
-            batch.Flush(root, false, BUILT_UP);
+            batch.FlushRoom(root, false, BUILT_UP, hung, onWall);
         }
     }
 

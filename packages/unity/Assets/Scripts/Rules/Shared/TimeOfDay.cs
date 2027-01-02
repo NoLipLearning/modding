@@ -52,6 +52,8 @@ namespace PaidLeave.Sim
         /// <summary>Places drawn in whatever light the call happens in; the rest have a sky of their own.</summary>
         internal static readonly List<string> DRAWN_BY_CALL = new List<string> {
             "neighborhood",
+            // (Its front door opens on the street: the noise complaint is at five past two.)
+            "apartment",
             "church-road",
             "last-chance",
             "half-acre",
@@ -64,10 +66,17 @@ namespace PaidLeave.Sim
         /// </summary>
         public static string CallTime(CallTimeIncident incident, ISceneCastIncCivilians level)
         {
-            if (incident.env != null || !DRAWN_BY_CALL.Contains(level.id) || RunsAt(incident.when, "night"))
-                return null;
-            return incident.when.At(0);
+            if (OwnSky(incident.env, incident.clock) || !DRAWN_BY_CALL.Contains(level.id)) return null;
+            if (incident.env != null) return incident.when?.At(0) ?? "day";
+            return RunsAt(incident.when, "night") ? null : incident.when.At(0);
         }
+
+        /// <summary>
+        /// Whether the sky written in a call is the one it is played under: only for dawn, which the town has no sky for.
+        /// (Calls built on another one got its dull morning along with the rest, at half past eleven.)
+        /// </summary>
+        public static bool OwnSky(LevelEnv env, string clock) =>
+            env != null && int.TryParse((clock ?? "").Split(':')[0], out var h) && h >= 4 && h < 8;
 
         /// <summary>The shift card's one-liner for a day or swing shift (the graveyard needs no introduction).</summary>
         public static readonly Table<string> SHIFT_TAGLINES = new Table<string> {
@@ -113,5 +122,9 @@ namespace PaidLeave.Sim
             var rest = Js.Truthy(Js.Let(clock.SplitBy(":").Slice(1).Join(":"), out var t1)) ? t1 : "14:07";
             return $"{Js.Str(CLOCK_HOURS[time]).PadLeft(2, '0')}:{rest}";
         }
+
+        /// <summary>The line on a video's title card, with the time the bodycam showed instead of the call's own (`own`).</summary>
+        public static string CaptionAt(string caption, string clock, string own) =>
+            Js.Truthy(clock) && clock != own ? System.Text.RegularExpressions.Regex.Replace(caption, @"\b[0-9]{2}:[0-9]{2}\z", clock.Substring(0, 5)) : caption;
     }
 }

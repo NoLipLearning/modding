@@ -738,6 +738,9 @@ namespace PaidLeave.Front
     /// `document` and `window`: the one page there is.
     public static class Doc
     {
+        /// What was asked for by name since the last change, null where there is none: some of it is asked in every picture of the play. (First of
+        /// all, because the page below already changes something.)
+        static readonly Dictionary<string, El> found = new Dictionary<string, El>();
         public static El Root { get; private set; } = new El("html");
         public static El Body { get; private set; } = Root.AppendChild(new El("body"));
         public static IPageHost Host;
@@ -756,12 +759,18 @@ namespace PaidLeave.Front
         public static El ActiveElement => Focus ?? Body;
         /// How many times larger the menus are drawn (`--ui`).
         public static double Zoom => Js.ParseFloat(Root.Style["--ui"]) is var z && z > 0 ? z : 1;
-        internal static void Touch() => Changed = Stale = true;
+        internal static void Touch()
+        {
+            Changed = Stale = true;
+            found.Clear();
+        }
 
         public static El ById(string id)
         {
-            foreach (var e in Root.All()) if (e.GetAttribute("id") == id) return e;
-            return null;
+            if (found.TryGetValue(id, out var known)) return known;
+            El one = null;
+            foreach (var e in Root.All()) if (e.GetAttribute("id") == id) { one = e; break; }
+            return found[id] = one;
         }
         public static El Query(string sel) => Root.QuerySelector(sel);
         public static List<El> QueryAll(string sel) => Root.QuerySelectorAll(sel);

@@ -159,12 +159,15 @@ namespace PaidLeave.Sculpting
             return soft;
         }
 
+        [ThreadStatic] static byte[] painting;
         /// Puts one part's colours in a person's picture (four bytes a pixel): hands on each row of it and where it goes.
         public static void Colour(Segment seg, byte[] slots, byte[] colours, Action<byte[], int, int> row)
         {
             var t = Of(seg.painted);
             int w = seg.painted < CylFrom ? t.w * 2 : t.w, size = w * t.h;
-            var pixels = new byte[size * 4];
+            // Every row is copied out of it before this is done.
+            if (painting == null || painting.Length < size * 4) painting = new byte[size * 4];
+            var pixels = painting;
             for (int i = 0, to = 0; i < size; i++, to += 4)
             {
                 int from = slots[i] * 4;

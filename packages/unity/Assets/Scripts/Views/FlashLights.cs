@@ -12,19 +12,24 @@ namespace PaidLeave.Views
         void Update(double dt);
     }
 
-    /// The light of a muzzle flash (render/lights.ts).
+    /// The light of a muzzle flash, on what is within a few metres of the gun. (render/lights.ts reached 14 m, as bright by day.)
+    /// It is `soft`: the hands that hold the gun are no brighter than what is 2 m away, or they glow like lamps at night.
     public sealed class FlashLights
     {
-        readonly PointLight[] lights =
+        /// Shots that come quicker after each other than this (s) don't each flash again: the light stands still, dimmer, until they stop.
+        const double REST = 0.5, STEADY = 0.4, REACH = 6;
+        sealed class Glow
         {
-            new PointLight(new Color(0xffc070), 0, 14, 2),
-            new PointLight(new Color(0xffc070), 0, 14, 2),
-        };
+            public readonly PointLight light = new PointLight(new Color(0xffc070), 0, REACH, 2) { soft = true };
+            public double peak, since = 99, moved = 99;
+            public bool steady;
+        }
+        readonly Glow[] glows = { new Glow(), new Glow() };
         readonly IMuzzleFlame flame;
 
         public FlashLights(Object3D scene, IMuzzleFlame flame = null)
         {
-            scene.Add(lights[0], lights[1]);
+            scene.Add(glows[0].light, glows[1].light);
             this.flame = flame;
             if (flame != null) scene.Add(flame.Mesh);
         }
@@ -43,15 +48,30 @@ namespace PaidLeave.Views
                 }
                 else if (e.dir != null) flame.Shot(at, e.dir.x, e.dir is Sim.Vec3 d ? d.y : 0, e.dir.z, e.gun, e.t);
             }
-            var light = lights[soft > 0 ? 1 : 0];
-            light.position.Set(at.x, at.y, at.z);
-            light.intensity = 25;
+            var g = glows[soft > 0 ? 1 : 0];
+            g.steady = g.since < REST;
+            g.since = 0;
+            // Two people firing at once: it doesn't hop from one to the other with every round.
+            if (!g.steady || g.moved > REST || g.light.position.DistanceTo(at) < 1.5)
+            {
+                if (g.light.position.DistanceTo(at) >= 1.5) g.moved = 0;
+                g.light.position.Set(at.x, at.y, at.z);
+            }
+            g.peak = Flashing.Shot();
+            if (!g.steady) g.light.intensity = g.peak;
         }
 
         public void Update(double dt)
         {
             flame?.Update(dt);
-            foreach (var l in lights) l.intensity = Math.Max(0, l.intensity - dt * 330);
+            foreach (var g in glows)
+            {
+                g.since += dt;
+                g.moved += dt;
+                var to = g.steady && g.since < REST ? g.peak * STEADY : 0;
+                var by = g.peak * dt * (g.steady ? 4 : 13);
+                g.light.intensity = to > g.light.intensity ? Math.Min(to, g.light.intensity + by) : Math.Max(to, g.light.intensity - by);
+            }
         }
     }
 }

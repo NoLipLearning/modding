@@ -80,6 +80,15 @@ namespace PaidLeave.Sim
             return V8.Hypot(p.x - c.x, p.z - c.z);
         }
 
+        /// <summary>A door so far from `p` that no part of it is within `reach`, wherever it has swung (quick, never wrong about a near one).</summary>
+        internal static bool DoorFar(Door def, Vec3 p, double reach)
+        {
+            var dx = p.x - def.hinge.x;
+            var dz = p.z - def.hinge.z;
+            var most = Math.Abs(def.width) + reach + 0.01;
+            return dx * dx + dz * dz > most * most;
+        }
+
         /// <summary>Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null.</summary>
         public static double? ShutDoorCrossing(World world, Vec3 a, Vec3 b)
         {
@@ -147,8 +156,9 @@ namespace PaidLeave.Sim
             double best = -1;
             var bestD = USE_RANGE;
             (world.level.doors ?? new List<Door>()).ForAll(
-                (_, i) =>
+                (def, i) =>
                 {
+                    if (DoorFar(def, world.officer.pos, bestD)) return;
                     var d = DoorDistance(world, i, world.officer.pos);
                     if (d < bestD)
                     {
@@ -327,7 +337,7 @@ namespace PaidLeave.Sim
                 (def, i) =>
                 {
                     var st = world.doors[(int)i];
-                    if (st.open || def.kind == "gate" || DoorDistance(world, i, pos) > 0.9) return;
+                    if (st.open || DoorFar(def, pos, 0.9) || def.kind == "gate" || DoorDistance(world, i, pos) > 0.9) return;
                     SwingAway(world, i, pos);
                     st.locked = false;
                     st.peek = false;

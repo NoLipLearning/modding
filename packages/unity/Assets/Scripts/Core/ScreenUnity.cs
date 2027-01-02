@@ -2,6 +2,7 @@ using PaidLeave.Replay;
 using PaidLeave.Front;
 using PaidLeave.Town;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace PaidLeave.Core
@@ -19,6 +20,8 @@ namespace PaidLeave.Core
 
         /// Filming: wait for every painted picture, so that no still shows one half done.
         public bool Filming { get; set; }
+        /// The setting counts in a film too, to see what it looks like (`--quality`).
+        public bool AsSet;
         /// The game goes on, but nothing is painted (`blind`).
         public bool Blind;
 
@@ -30,16 +33,66 @@ namespace PaidLeave.Core
 
         public double Share { set => stage.Share = value; }
         public bool Settled => Blind || stage.Settled;
+        public (double shapes, double pictures, double paints) Kept => stage.Kept;
 
         /// Another call: the sensor starts over (`resetExposure`).
         public void ResetExposure() => LensFeature.Fresh = true;
 
-        /// The graphics setting. How finely the picture is drawn and how large a shadow's picture is stay as Unity has them, as in today's Unity game.
+        /// The graphics setting. Only the 3D is drawn smaller: the lens, the words and the menus keep the window's own size (LensFeature.cs).
         public void SetQuality(QualityPreset preset)
         {
             bloom = preset.Bloom;
-            eye.GetUniversalAdditionalCameraData().renderShadows = preset.Shadows;
+            shadows = preset.Shadows;
+            quality = preset.Copy();
+            Fit();
         }
+        bool shadows = true, covered;
+        int sees;
+        /// The camera stays, because the page is laid over its picture, but it sees nothing and its picture is small. Until Jan 2 it drew the whole
+        /// street behind the title screen's film, at the full size of the window, and on Eric's Mac the cursor dragged.
+        public bool Covered
+        {
+            set
+            {
+                if (value == covered) return;
+                covered = value;
+                if (covered) (sees, eye.cullingMask) = (eye.cullingMask, 0);
+                else eye.cullingMask = sees;
+                Fit();
+            }
+        }
+        /// Null on a screen that was never given a setting (PhotoUnity.cs): it draws with the game's.
+        QualityPreset quality;
+
+        /// A film is made at full size whatever the setting is.
+        void Fit()
+        {
+            var full = Filming && !AsSet;
+            eye.GetUniversalAdditionalCameraData().renderShadows = shadows && !covered;
+            if (quality == null || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset pipe)) return;
+#if UNITY_EDITOR
+            Keep(pipe);
+#endif
+            var scale = covered ? 0.25f : full ? 1 : (float)quality.Part;
+            if (!Mathf.Approximately(pipe.renderScale, scale)) pipe.renderScale = scale;
+            var shadow = (int)(full ? System.Math.Max(2048, quality.ShadowMap) : quality.ShadowMap);
+            // The sun's sheet holds a near and a far picture, each half as wide as the sheet.
+            if (pipe.mainLightShadowmapResolution != shadow * 2) pipe.mainLightShadowmapResolution = shadow * 2;
+            // The lamps stay at least as fine as High: at 1024 there were soft stripes on the ceiling inside a car.
+            var lamps = System.Math.Max(2048, shadow);
+            if (pipe.additionalLightsShadowmapResolution != lamps) pipe.additionalLightsShadowmapResolution = lamps;
+        }
+#if UNITY_EDITOR
+        static bool kept;
+        /// In the editor the pipeline is the file itself, so it gets its own numbers back afterwards.
+        static void Keep(UniversalRenderPipelineAsset pipe)
+        {
+            if (kept) return;
+            kept = true;
+            var (scale, sun, lamps) = (pipe.renderScale, pipe.mainLightShadowmapResolution, pipe.additionalLightsShadowmapResolution);
+            Application.quitting += () => (pipe.renderScale, pipe.mainLightShadowmapResolution, pipe.additionalLightsShadowmapResolution, kept) = (scale, sun, lamps, false);
+        }
+#endif
 
         /// A face to make unreadable in this picture (`OverlayState.face`), or null: nobody's. After `Render`, which begins with nobody's.
         public void Blur(OverlayState.FaceSquares face) => stage.Face(face?.x ?? 0, face?.y ?? 0, face?.w ?? 0, face?.h ?? 0, face?.square ?? 1);
@@ -62,6 +115,7 @@ namespace PaidLeave.Core
                 scene.UpdateMatrixWorld();
                 return;
             }
+            Fit();
             stage.Show(scene, camera, now, eye, Filming);
             pass.SetUniforms(post, 1, bloom);
             BodycamPassUnity.Send(pass.uniforms);

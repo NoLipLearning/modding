@@ -46,6 +46,12 @@ namespace PaidLeave.People
     {
         public double x, y, z, hx, hy, hz, sin, cos = 1;
         public bool open, car, seat, glass;
+        /// It can be knocked away (`Mayhem.Light`).
+        public bool light;
+        /// How it lies, if it was: then `sin` and `cos` don't count.
+        public Quaternion turn;
+        /// Part of somebody who lies there: his hips.
+        public Vector3 whose;
     }
 
     /// What hangs from the fist: where, its points in that thing's space, how it rests in the hand, and whether it is hugged to the chest.
@@ -61,7 +67,7 @@ namespace PaidLeave.People
     public interface IBodyParts
     {
         /// How far outside a part a spot is, in that joint's space (rig units; below 0: in it).
-        double Depth(string part, Vector3 at);
+        double Depth(Joint part, Vector3 at);
         /// What the arms stay out of: the shape of the head and chest.
         PaidLeave.Sculpting.Variant Shape { get; }
         void SetAnkle(int side, Quaternion q);
@@ -75,6 +81,8 @@ namespace PaidLeave.People
         string Held { get; }
         /// What is in the hand has got there: its size is its own.
         bool Settled { get; }
+        /// Both hands are in handcuffs.
+        bool Cuffed { get; }
         /// A helmet or a bun: the head can't lie flat on the ground.
         bool HardHead { get; }
         /// The points that stick out furthest on the head and hat, in the neck's space, and the highest anything on it gets when they nod (`HeadShape`).

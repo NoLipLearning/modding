@@ -68,12 +68,25 @@ namespace PaidLeave.Front
             b.Type = "button";
             b.On("click", StartHordeRun);
             Doc.ById("devCalls")?.Prepend(b);
+            if (!HotAirHud.Offered || !(Doc.ById("pickBtn") is { } pick)) return;
+            var march = Doc.El("button", "navBtn");
+            (march.Id, march.Type) = ("hotAirBtn", "button");
+            march.Append(Doc.El("span", "nt", "Hot Air"));
+            march.Append(Doc.El("span", "nd", "A protest in inflatable suits. You have pepper spray"));
+            march.On("click", StartMarch);
+            pick.After(march);
         }
         /// Hosting a co-op room still in the lobby: the whole room goes into the arena together.
         void StartHordeRun()
         {
             if (d.Room.IsHost && (d.Room.Status == "lobby" || d.Room.Status == "ended")) d.Room.Start(HordePick());
             else Start(Json.Object(("horde", true), ("driverMode", "comply")));
+        }
+
+        void StartMarch()
+        {
+            if (d.Room.IsHost && (d.Room.Status == "lobby" || d.Room.Status == "ended")) d.Room.Start(MarchPick());
+            else Start(Json.Object(("horde", true), ("protest", true), ("driverMode", "comply")));
         }
 
         // ---- The developer menu's tools for the newer systems (traffic stop overrides, shift quick start, career) ----
@@ -104,6 +117,7 @@ namespace PaidLeave.Front
                 BrowserVoiceOn = () => sounds.BrowserVoice, SetBrowserVoice = on => sounds.BrowserVoice = on,
             });
             WhenSaveShows(devTools.Refresh);
+            menu.Shown += page => { if (page == "dev") devTools.Refresh(); };
         }
 
         partial void PinStop(ref Json stop)
@@ -122,7 +136,10 @@ namespace PaidLeave.Front
                 Kept.Set(NoticeKey, "1");
                 if (notice != null) notice.Hidden = true;
             }
-            if (notice != null && Shares && string.IsNullOrEmpty(Kept.Get(NoticeKey))) notice.Hidden = false;
+            // One card at a time: with both, the second ended below the edge of a small window.
+            void Notice() { if (notice != null && Shares && string.IsNullOrEmpty(Kept.Get(NoticeKey))) notice.Hidden = false; }
+            if (Doc.ById("bringSave") is { Hidden: false }) BrowserSaveUi.Closed = Notice;
+            else Notice();
             Press("betaNoticeOk", NoticeDone);
             // Beta stamp, and what's new for returning players (plan B4).
             WelcomeUi.Bind(d.Reports.Build, save.Count("calls") + save.Count("shifts") > 0);

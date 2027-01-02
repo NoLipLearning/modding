@@ -72,6 +72,7 @@ class ToolStage : IChestRig, ITaserWires, ISprayMist, IReplayPeople, IToolSounds
     void ITaserWires.Clear() { pairs.Clear(); lying = 0; Say("noWires"); }
 
     void ISprayMist.Fired(V3 nozzle, V3 eye, V3 dir, double range, double cone, int? powder, double? thick) => Say("mist", nozzle, eye, dir, range, cone, powder, thick);
+    void ISprayMist.Squirt(PaidLeave.Replay.Stream s, double range, double cone) => Say("squirt", s.nozzle, s.eye, s.to, s.hit, range, cone);
     void ISprayMist.Update(double dt, V3 camera) => Say("mists", dt, camera);
     void ISprayMist.Clear() => Say("noMist");
 

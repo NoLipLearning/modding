@@ -159,7 +159,7 @@ namespace PaidLeave.Town
             foreach (var p in only?.props ?? level.props) Place(p);
             scatter.Flush(root);
             if (only == null) updates.Add(BuildWorldDetail(level, root, maxAniso, props).update);
-            if (level.interior != null) props.Flush(root, true, BUILT_UP);
+            if (level.interior != null) props.FlushTown(root, true, BUILT_UP, Hung.OnWalls(level));
             else props.Flush(root, true);
             if (only == null) lamps = CreateSpareLamps(level, root);
             foreach (var l in only?.lights ?? level.lights ?? new List<Sim.Light>()) AddLight(l);
@@ -365,7 +365,13 @@ namespace PaidLeave.Town
                     piece.group.scale.SetScalar(Num("scale", 1));
                     piece.group.visible = !Set("gone");
                     if (!string.IsNullOrEmpty(p.id)) pieces.Add(new CallPiece { id = p.id, view = piece, hidden = Set("gone") });
-                    if (ROOMS.Has(model)) root.Add(RoomUpClose(piece.group));
+                    if (ROOMS.Has(model))
+                    {
+                        // The station's signs and lamps are pictures and glowing shapes of their own (other rooms: `BakeRoom`); the walls they are on can be taken away.
+                        foreach (var o in piece.group.children)
+                            if (model.StartsWith("station") && o is Mesh && string.IsNullOrEmpty(o.name) && new Box3().SetFromObject(o).min.y > y + 0.6) o.name = Hung.Name;
+                        root.Add(RoomUpClose(piece.group));
+                    }
                     if (Set("rides")) riders.Add(piece.group);
                     if (model == "crossingArm") movingArm = true;
                     break;
@@ -508,7 +514,8 @@ namespace PaidLeave.Town
             }
             else
             {
-                MakeMesh(new BoxGeometry(d.width, 2.05, 0.05), Std(d.color ?? 0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
+                // It goes with its wall when a camera looks through that.
+                MakeMesh(new BoxGeometry(d.width, 2.05, 0.05), Std(d.color ?? 0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g).name = Hung.Name;
                 // The wedge an officer kicks under one that won't stay open: out of sight until then.
                 var wedge = MakeMesh(new BoxGeometry(0.09, 0.06, 0.34), Std(0xf08a24, 0.8), V(d.width - 0.16, 0.035, 0), g);
                 wedge.name = "wedge";
@@ -573,7 +580,8 @@ namespace PaidLeave.Town
             var on = Math.Sin(t * 44) > -0.2;
             var ph = t * 1.6 % 1;
             double r = ph < 0.5 && on ? 1 : 0, b = ph >= 0.5 && on ? 1 : 0;
-            foreach (var s in strobes) s.light.intensity = (s.red ? r : b) * s.peak;
+            var bar = Views.Flashing.Bar(t);
+            foreach (var s in strobes) s.light.intensity = (s.red ? bar.red : bar.blue) * s.peak;
             foreach (var l in blinkers) l.light.intensity = t % 1.6 < 0.8 ? l.peak : 0;
             if (patrol?.lightMats != null)
             {
@@ -584,8 +592,10 @@ namespace PaidLeave.Town
             foreach (var f in failing)
             {
                 var k = t + f.seed;
-                var lit = Math.Sin(k * 0.7) > -0.75 && Math.Sin(k * 31) + Math.Sin(k * 17) > -1.1;
-                f.light.intensity = lit ? f.peak : 0;
+                // The bulb stutters; what it throws on the street only goes out now and then, or the whole street would flash.
+                var works = Math.Sin(k * 0.7) > -0.75;
+                var lit = works && Math.Sin(k * 31) + Math.Sin(k * 17) > -1.1;
+                f.light.intensity = !works ? 0 : lit ? f.peak : f.peak * 0.85;
                 f.head.emissiveIntensity = lit ? 3.2 : 0.1;
             }
         }

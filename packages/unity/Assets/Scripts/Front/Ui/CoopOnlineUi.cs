@@ -24,7 +24,7 @@ namespace PaidLeave.Front
         readonly Func<string> url;
         readonly Action<string, Action<bool>> get;
         readonly double every;
-        readonly int tries;
+        readonly int? most;
         int run, timer, tick;
         double wakeAt;
         /// checking, waking, ready or missing
@@ -34,10 +34,13 @@ namespace PaidLeave.Front
         public CoopOnlineUi(El el, Func<string> url, Action<string, Action<bool>> get, double every = 5000, int? tries = null)
         {
             (this.el, this.url, this.get, this.every) = (el, url, get, every);
-            // A hosted server may be asleep: keep trying for about 90 s, longer than a free one takes to wake. Elsewhere one try is enough.
-            this.tries = tries ?? (Doc.Query("meta[name=\"coop-server\"]")?.GetAttribute("content") == "same-origin" ? 18 : 1);
+            most = tries;
             Check();
         }
+
+        /// A hosted server may be asleep: keep trying for about 90 s, longer than one takes to wake. That is the one this page came from, and
+        /// for the installed game the online game's (the only one with a safe line, wss). Elsewhere one try is enough.
+        int Tries => most ?? (Doc.Query("meta[name=\"coop-server\"]")?.GetAttribute("content") == "same-origin" || url().StartsWith("wss:", StringComparison.OrdinalIgnoreCase) ? 18 : 1);
 
         void Draw()
         {
@@ -74,7 +77,7 @@ namespace PaidLeave.Front
         {
             Clock.Clear(timer);
             var mine = ++run;
-            var n = 0;
+            var (n, tries) = (0, Tries);
             wakeAt = Clock.Date();
             State = "checking";
             Draw();

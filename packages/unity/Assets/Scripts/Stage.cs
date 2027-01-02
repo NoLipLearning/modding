@@ -19,8 +19,8 @@ namespace PaidLeave
     /// the dog. It hands over shapes and paints when they change, and every picture a list of what goes where.
     public sealed partial class Stage : IDisposable
     {
-        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; }
-        sealed class Look { public Material mat; public int map, shines, art; public Texture2D table; public float size; public bool see; }
+        sealed class Form { public Mesh mesh; public int kind; public bool skinned; public Vector3[] dots; public Color[] colors; public int stamp = -1; public bool again; public int[] index; public float[] uv; public Vector3[] moved; }
+        sealed class Look { public Material mat; public int map, shines, art; public Texture2D table; public float size; public bool see, simple; }
 
         static int Id(string s) => Shader.PropertyToID(s);
         static readonly int Bent = Id("_Bent"), Boned = Id("_Boned"), HoleN = Id("_HoleN"), HoleKind = Id("_HoleKind"), BendA = Id("_BendA"), BendB = Id("_BendB"), BendC = Id("_BendC"),
@@ -32,7 +32,11 @@ namespace PaidLeave
         readonly Dictionary<int, Form> forms = new();
         readonly Dictionary<int, Look> looks = new();
         readonly Dictionary<int, Sheet> sheets = new();
+        public (double shapes, double pictures, double paints) Kept =>
+            scene?.Held is { } held && engine == null ? (held.shapes, held.pictures, held.paints) : (forms.Count, sheets.Count, looks.Count);
         readonly List<Light> lamps = new();
+        readonly Vector4[] soft = new Vector4[2];
+        int softs;
         readonly MaterialPropertyBlock block = new();
         readonly Matrix4x4[] bones = new Matrix4x4[64];
         readonly Vector4[] holes = new Vector4[24];
@@ -61,6 +65,10 @@ namespace PaidLeave
         {
             (this.engine, this.paint) = (engine, paint);
             Sheet.Font(Resources.Load<TextAsset>("letters").bytes);
+            Sheet.Lean = engine == null;
+            Three.Pen.Wide = (font, words) => Letters.Read(font).Shape(words, out _);
+            // What only people have is nothing for everything else.
+            foreach (var none in new[] { Bent, Boned, HoleN, HoleKind, MarkN }) Shader.SetGlobalFloat(none, 0);
             // Without a script engine everything is drawn from C# (`Show` in Core/StageUnity.cs).
             if (engine == null) return;
             engine.AddHostObject("host", this);
@@ -106,6 +114,7 @@ namespace PaidLeave
         void Make(int id, int kind, float[] at, float[] n, float[] uv, float[] c, int cSize, int[] index, float[] bone, float[] weight, float[] rest)
         {
             if (!forms.TryGetValue(id, out var f)) forms[id] = f = new Form { mesh = new Mesh { name = "stage " + id, indexFormat = IndexFormat.UInt32 }, kind = kind };
+            if (Moved(f, kind, at, n, uv, c, index, bone, rest)) return;
             var v = Triples(at);
             Color[] colors = null;
             if (c is { } q)
@@ -114,7 +123,9 @@ namespace PaidLeave
                 for (var i = 0; i < v.Length; i++) colors[i] = new(q[i * cSize], q[i * cSize + 1], q[i * cSize + 2], cSize > 3 ? q[i * cSize + 3] : 1);
             }
             f.stamp = -1;
+            if (!f.mesh.isReadable) Anew(f);
             if (kind == 1) { (f.dots, f.colors) = (v, colors); f.mesh.MarkDynamic(); return; }
+            if (Sheet.Lean && !f.again) fresh.Add(f);
             var m = f.mesh;
             m.Clear();
             m.vertices = v;
@@ -146,6 +157,23 @@ namespace PaidLeave
                 for (var i = 0; i + 2 < ix.Length; i += 3) (ix[i + 1], ix[i + 2]) = (ix[i + 2], ix[i + 1]);
                 m.SetTriangles(ix, 0);
             }
+        }
+
+        /// The same shape with its corners elsewhere (a net, water), as it comes in every picture: only those are given, and nothing new is made.
+        static bool Moved(Form f, int kind, float[] at, float[] n, float[] uv, float[] c, int[] index, float[] bone, float[] rest)
+        {
+            var same = f.mesh.isReadable && kind == 0 && index != null && f.index == index && f.uv == uv && n != null && c == null && bone == null && rest == null && f.mesh.vertexCount == at.Length / 3;
+            (f.index, f.uv) = (index, uv);
+            if (!same) return false;
+            if (f.moved?.Length != at.Length / 3) { f.moved = new Vector3[at.Length / 3]; f.mesh.MarkDynamic(); }
+            void Turn(float[] q) { var to = f.moved; for (int i = 0, o = 0; i < to.Length; i++, o += 3) to[i] = new(-q[o], q[o + 1], q[o + 2]); }
+            f.stamp = -1;
+            Turn(at);
+            f.mesh.SetVertices(f.moved);
+            Turn(n);
+            f.mesh.SetNormals(f.moved);
+            f.mesh.RecalculateBounds();
+            return true;
         }
 
         static T[] Filled<T>(int n, T with) { var a = new T[n]; Array.Fill(a, with); return a; }
@@ -273,6 +301,7 @@ namespace PaidLeave
             m.renderQueue = p.see ? 3000 : p.cut > 0 ? 2450 : 2000;
             m.SetOverrideTag("RenderType", p.see ? "Transparent" : "Opaque");
             (l.map, l.size, l.see) = (p.map, (float)p.size, p.see);
+            l.simple = !p.see && !p.person && p.weave == null && p.self[0] == 0 && p.self[1] == 0 && p.self[2] == 0 && p.self[4] == 0;
             m.SetTexture(Map, l.map != 0 && sheets.TryGetValue(l.map, out var s) ? s.picture : null);
         }
 
@@ -297,7 +326,7 @@ namespace PaidLeave
         {
             if (id == -1) Sheet.Words = Sheet.Words.Concat(JArray.Parse((string)data).Select(x => (string)x)).ToArray();
             else if (id < -1) Sheet.Images[-2 - id] = ((ITypedArray<byte>)data).ToArray();
-            else { var t = sheets[id].picture; t.SetPixelData(((ITypedArray<byte>)data).ToArray(), 0); t.Apply(true); }
+            else sheets[id].Fill(((ITypedArray<byte>)data).ToArray());
         }
 
         // ---- One picture ----
@@ -339,16 +368,28 @@ namespace PaidLeave
             stamp++;
             drawn = 0;
             Shader.SetGlobalFloat("_PdSting", 0);
-            lamp = 0;
+            LampsFrom();
             var tan = Mathf.Tan(nums[12] * Mathf.Deg2Rad / 2);
             Listed(13, now, eye, tan);
             Ours(now, eye, tan);
-            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            LampsTo();
             foreach (var k in kept.Values)
             {
                 drawn += k.shown.Count;
                 foreach (var (how, form, part, at) in k.drawn) Put(how, form, part, at);
             }
+        }
+
+        /// Around the lists of a picture, here and in `Show`: no lamp yet, and then the ones left over go out.
+        void LampsFrom()
+        {
+            lamp = softs = 0;
+            Array.Clear(soft, 0, soft.Length);
+        }
+        void LampsTo()
+        {
+            for (; lamp < lamps.Count; lamp++) lamps[lamp].enabled = false;
+            Shader.SetGlobalVectorArray("_SoftAt", soft);
         }
 
         /// Draws one list, from its number `i` on.
@@ -431,7 +472,9 @@ namespace PaidLeave
                     var c = what == 2 ? i + 3 : i + 6;
                     l.color = new Color(nums[c], nums[c + 1], nums[c + 2]).gamma;
                     l.intensity = nums[c + 3];
-                    l.range = nums[c + 4] > 0 ? nums[c + 4] : 20;
+                    // Less than nothing: a soft one (`PointLight.soft`).
+                    l.range = nums[c + 4] != 0 ? Mathf.Abs(nums[c + 4]) : 20;
+                    if (nums[c + 4] < 0 && softs < soft.Length) soft[softs++] = new(-nums[i], nums[i + 1], nums[i + 2], 1);
                     l.shadows = LightShadows.None;
                     if (what == 4)
                     {
@@ -465,6 +508,7 @@ namespace PaidLeave
                 i += 12;
                 block.Clear();
                 var mine = false;
+                var reach = Anywhere;
                 if ((flags & 2) != 0)
                 {
                     block.SetFloat(Bent, 1);
@@ -477,6 +521,7 @@ namespace PaidLeave
                 {
                     var many = (int)nums[i++];
                     for (var b = 0; b < many; b++, i += 12) if (b < bones.Length) bones[b] = Plain(i);
+                    if (form != null) reach = Reach(at, Mathf.Min(many, bones.Length), form.mesh.bounds);
                     block.SetFloat(Boned, 1);
                     block.SetMatrixArray(Bones, bones);
                     mine = true;
@@ -513,8 +558,8 @@ namespace PaidLeave
                     rendererPriority = order,
                     matProps = mine ? block : null,
                 };
-                // The bones may take it anywhere.
-                if ((flags & 4) != 0) how.worldBounds = Anywhere;
+                // It goes where its bones go: what nobody sees, and what throws no shadow into the picture, is left out like everything else.
+                if ((flags & 4) != 0) how.worldBounds = reach;
                 if ((flags & 16) != 0)
                 {
                     var many = (int)nums[i++];
@@ -549,7 +594,7 @@ namespace PaidLeave
 
         // ---- What stands still ----
 
-        sealed class Stand { public readonly List<MeshRenderer> shown = new(); public readonly List<(RenderParams, Form, int, Matrix4x4)> drawn = new(); }
+        sealed class Stand { public Mesh made; public readonly List<MeshRenderer> shown = new(); public readonly List<(RenderParams, Form, int, Matrix4x4)> drawn = new(); }
         readonly Dictionary<int, Stand> kept = new();
         readonly Stack<MeshRenderer> spare = new();
         readonly MaterialPropertyBlock tinted = new();
@@ -568,6 +613,7 @@ namespace PaidLeave
             i += 12;
             if ((flags & 16) == 0) { Stood(k, form, look, part, flags, order, at, null); return i; }
             var many = (int)nums[i++];
+            if (Together(k, form, look, flags, order, many, i)) return i + many * ((flags & 32) != 0 ? 15 : 12);
             for (var c = 0; c < many; c++)
             {
                 var one = Turned(i);
@@ -582,6 +628,64 @@ namespace PaidLeave
                 Stood(k, form, look, part, flags, order, one, tint);
             }
             return i;
+        }
+
+        const int Small = 600;
+        /// Thousands of blades of grass are one thing to draw, not thousands: small solid ones that stand still become one shape, each where it
+        /// stands and in its own colour. See-through ones stay apart, as they have to be drawn from far to near.
+        bool Together(Stand k, Form form, Look look, int flags, int order, int many, int i)
+        {
+            var from = form.mesh;
+            if (many < 8 || form.kind != 0 || form.skinned || !look.simple || !from.isReadable || from.subMeshCount != 1 || from.vertexCount > Small
+                || from.HasVertexAttribute(VertexAttribute.TexCoord3) || from.HasVertexAttribute(VertexAttribute.TexCoord4)) return false;
+            var (at, up, uv, color, ix) = (from.vertices, from.normals, from.uv, from.colors, from.triangles);
+            var n = at.Length;
+            if (n == 0 || up.Length != n || color.Length != n || uv.Length != 0 && uv.Length != n || (long)n * many > 400000) return false;
+            var tinted = (flags & 32) != 0;
+            var (ats, ups, colors) = (new List<Vector3>(n * many), new List<Vector3>(n * many), new List<Color>(n * many));
+            var uvs = uv.Length == 0 ? null : new List<Vector2>(n * many);
+            var all = new List<int>(ix.Length * many);
+            for (var c = 0; c < many; c++)
+            {
+                var m = Turned(i);
+                i += 12;
+                var (r, g, b) = (1f, 1f, 1f);
+                if (tinted) { (r, g, b) = (nums[i], nums[i + 1], nums[i + 2]); i += 3; }
+                if (m.m00 == 0 && m.m11 == 0 && m.m22 == 0 && m.m01 == 0) continue;
+                // Upright on a thing that is squeezed: turned by the other way round of the squeeze, as the graphics card does it.
+                var (x, y, z) = ((Vector3)m.GetColumn(0), (Vector3)m.GetColumn(1), (Vector3)m.GetColumn(2));
+                var (nx, ny, nz) = (Vector3.Cross(y, z), Vector3.Cross(z, x), Vector3.Cross(x, y));
+                // Mirrored: its front would be its back.
+                var turned = Vector3.Dot(x, nx) < 0;
+                var side = turned ? -1 : 1;
+                var first = ats.Count;
+                for (var v = 0; v < n; v++)
+                {
+                    ats.Add(m.MultiplyPoint3x4(at[v]));
+                    var e = (nx * up[v].x + ny * up[v].y + nz * up[v].z) * side;
+                    // `normalized` makes nothing of a very short one.
+                    var far = e.magnitude;
+                    ups.Add(far > 0 ? e / far : Vector3.up);
+                    colors.Add(new Color(color[v].r * r, color[v].g * g, color[v].b * b, color[v].a));
+                    uvs?.Add(uv[v]);
+                }
+                for (var t = 0; t + 2 < ix.Length; t += 3)
+                {
+                    all.Add(first + ix[t]);
+                    all.Add(first + ix[turned ? t + 2 : t + 1]);
+                    all.Add(first + ix[turned ? t + 1 : t + 2]);
+                }
+            }
+            if (ats.Count == 0) return true;
+            var made = k.made = new Mesh { name = from.name + " x " + many, indexFormat = IndexFormat.UInt32 };
+            made.SetVertices(ats);
+            made.SetNormals(ups);
+            made.SetColors(colors);
+            if (uvs != null) made.SetUVs(0, uvs);
+            made.SetTriangles(all, 0);
+            made.UploadMeshData(true);
+            Stood(k, new Form { mesh = made }, look, -1, flags, order, Matrix4x4.identity, null);
+            return true;
         }
 
         void Stood(Stand k, Form form, Look look, int part, int flags, int order, Matrix4x4 at, Vector4? tint)
@@ -626,8 +730,30 @@ namespace PaidLeave
         {
             if (!kept.Remove(n, out var k)) return;
             foreach (var r in k.shown) { r.enabled = false; if (r.sharedMaterials.Length > 1) r.sharedMaterials = new Material[1]; spare.Push(r); }
+            if (k.made) UnityEngine.Object.Destroy(k.made);
         }
 
+        /// Where a shape can be that hangs from these bones: every corner of it lies between the places the bones would take it to.
+        Bounds Reach(Matrix4x4 at, int many, Bounds still)
+        {
+            Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity, c = still.center, e = still.extents;
+            for (var b = 0; b < many; b++)
+            {
+                // (The bones are still the right way round, the shape and its place are mirrored.)
+                var m = bones[b];
+                (m.m01, m.m02, m.m03, m.m10, m.m20) = (-m.m01, -m.m02, -m.m03, -m.m10, -m.m20);
+                m = at * m;
+                Vector3 mid = m.MultiplyPoint3x4(c), to = new(Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z,
+                    Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z, Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
+                (low, high) = (Vector3.Min(low, mid - to), Vector3.Max(high, mid + to));
+            }
+            if (many == 0 || float.IsNaN(low.x + high.x + low.y + high.y + low.z + high.z)) return Anywhere;
+            var all = new Bounds();
+            all.SetMinMax(low, high);
+            // (A little room for what bends besides.)
+            all.Expand(0.1f);
+            return all;
+        }
         void Put(in RenderParams how, Form f, int part, Matrix4x4 at)
         {
             // Drawn in one paint, but cut in parts for somebody who uses more.
@@ -680,6 +806,7 @@ namespace PaidLeave
         {
             lips?.Dispose();
             if (town) UnityEngine.Object.Destroy(town.gameObject);
+            foreach (var k in kept.Values) if (k.made) UnityEngine.Object.Destroy(k.made);
             foreach (var f in forms.Values) UnityEngine.Object.Destroy(f.mesh);
             foreach (var l in looks.Values) Drop(l);
             foreach (var s in sheets.Values) s.Dispose();

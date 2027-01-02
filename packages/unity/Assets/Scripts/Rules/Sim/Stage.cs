@@ -916,6 +916,8 @@ namespace PaidLeave.Sim
             ["thumbsBelt"] = new List<double> { 0.1, 0.5, -1.05, 0.1, -0.5, -1.05 },
             ["wring"] = new List<double> { -0.5, -0.5, -1, -0.5, 0.5, -1 },
             ["signing"] = new List<double> { -0.6, -0.55, -0.95, -0.3, 0.42, -1.05 },
+            ["oneUp"] = new List<double> { -1, 1.2, -1.6, -0.12, 0.28, -0.95 },
+            ["bothUp"] = new List<double> { -0.85, 0.28, -1.55, -0.85, -0.28, -1.55 },
         };
 
         internal static readonly List<double> LOW_READY = new List<double> { -0.95, 0.05, -0.8, -0.42, 0.95, -0.75 };
@@ -1088,7 +1090,7 @@ namespace PaidLeave.Sim
             },
         };
 
-        internal static void SetArms(List<double> @out, List<double> a) =>
+        public static void SetArms(List<double> @out, List<double> a) =>
             ARM_KEYS.ForAll((k, i) => @out.Put(k, a[(int)i]));
 
         /// <summary>A person's own offset in time, so two people with a drink don't lift it together.</summary>
@@ -1298,6 +1300,8 @@ namespace PaidLeave.Sim
             foreach (var k in ARM_KEYS) @out.Put(k, full[(int)k]);
             return @out;
         }
+
+        public static IReadOnlyList<double> HandsBack => ARM_POSES["handsBack"];
 
         /// <summary>The same pose with the hands cuffed behind the back.</summary>
         public static List<double> CuffedArms(List<double> from)

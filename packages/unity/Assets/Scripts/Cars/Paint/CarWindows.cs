@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PaidLeave.Sim;
 using PaidLeave.Three;
 
 namespace PaidLeave.CarPaint
@@ -50,8 +51,8 @@ namespace PaidLeave.CarPaint
         };
 
         /// Takes the broken windows out of a drawn car (one bit each, see `CarPanes.Pane`), and puts them back. Ask for it while the doors
-        /// are shut: later one may be swinging, and its window is not where it was.
-        public static Action<int> Setter(Object3D group, string type)
+        /// are shut: later one may be swinging, and its window is not where it was. `pane`: see `CarView.pane`.
+        public static Action<int> Setter(Object3D group, string type, out Func<int, IReadOnlyList<Vector3>> pane)
         {
             var g = Of(type);
             var mids = new List<(CarPanes.Pane, ShotPoint)>
@@ -68,6 +69,8 @@ namespace PaidLeave.CarPaint
 
             // Each window by its mesh, not by its corners: a dent gives the mesh a shape of its own, and the window is broken in that one.
             var panes = new List<(int bit, PaidLeave.Three.Mesh mesh, int from, float[] whole)>();
+            // How many corners each had: metal that was cut finer when it bent has more, and its windows lie elsewhere in the list.
+            var had = new Dictionary<Mesh, int>();
             var shown = 0;
             // The light on the windscreen goes with it.
             var glints = new List<Object3D>();
@@ -79,6 +82,7 @@ namespace PaidLeave.CarPaint
                 if (part == "glint") glints.Add(o);
                 if (!(o is Mesh mesh) || !IsGlass(part)) return;
                 var pos = mesh.geometry.attributes.position;
+                had[mesh] = pos.count;
                 // Where it hangs when it is shut and wound up.
                 var at = mesh.position.Clone();
                 mesh.position.Set(0, 0, 0);
@@ -95,12 +99,47 @@ namespace PaidLeave.CarPaint
                         if (seen.Add((Math.Round(v.x * 1000), Math.Round(v.y * 1000), Math.Round(v.z * 1000)))) mid.Add(v);
                     }
                     mid.MultiplyScalar(1.0 / seen.Count);
-                    foreach (var (pane, c) in mids)
-                        if (c.Plus(new ShotPoint(-mid.x, -mid.y, -mid.z)).Length <= 0.09) panes.Add((1 << (int)pane, mesh, from, new ArraySegment<float>(pos.array, from * 3, 18).ToArray()));
+                    foreach (var (which, c) in mids)
+                        if (c.Plus(new ShotPoint(-mid.x, -mid.y, -mid.z)).Length <= 0.09) panes.Add((1 << (int)which, mesh, from, new ArraySegment<float>(pos.array, from * 3, 18).ToArray()));
                 }
                 mesh.position.Copy(at);
                 mesh.UpdateMatrixWorld(true);
             });
+            pane = which =>
+            {
+                foreach (var (bit, mesh, _, whole) in panes)
+                {
+                    if (bit != 1 << which) continue;
+                    mesh.UpdateWorldMatrix(true, false);
+                    var to = new Vector3[6];
+                    for (var i = 0; i < 6; i++) to[i] = new Vector3(whole[i * 3], whole[i * 3 + 1], whole[i * 3 + 2]).ApplyMatrix4(mesh.matrixWorld);
+                    return to;
+                }
+                return null;
+            };
+            // Takes out one window of a shape that was cut finer: every face that is nearer to it than to the others in there.
+            void Cut(Mesh from, float[] whole)
+            {
+                var (pos, index) = (from.geometry.attributes.position, from.geometry.index);
+                static (double x, double y, double z) Middle(float[] w)
+                {
+                    double x = 0, y = 0, z = 0;
+                    for (var i = 0; i < 18; i += 3) (x, y, z) = (x + w[i] / 6, y + w[i + 1] / 6, z + w[i + 2] / 6);
+                    return (x, y, z);
+                }
+                var many = index?.count ?? pos.count;
+                int At(int i) => index == null ? i : (int)index.GetX(i);
+                for (var i = 0; i + 2 < many; i += 3)
+                {
+                    int a = At(i), b = At(i + 1), c = At(i + 2);
+                    double x = (pos.GetX(a) + pos.GetX(b) + pos.GetX(c)) / 3, y = (pos.GetY(a) + pos.GetY(b) + pos.GetY(c)) / 3, z = (pos.GetZ(a) + pos.GetZ(b) + pos.GetZ(c)) / 3;
+                    double Far(float[] w) { var m = Middle(w); return Math.Pow(m.x - x, 2) + Math.Pow(m.y - y, 2) + Math.Pow(m.z - z, 2); }
+                    var mine = Far(whole);
+                    if (mine > 1.2 || panes.Exists(o => o.mesh == from && o.whole != whole && Far(o.whole) < mine)) continue;
+                    foreach (var k in new[] { b, c }) pos.SetXYZ(k, pos.GetX(a), pos.GetY(a), pos.GetZ(a));
+                }
+                pos.needsUpdate = true;
+            }
             return broken =>
             {
                 if (broken == shown) return;
@@ -108,6 +147,7 @@ namespace PaidLeave.CarPaint
                 {
                     if (((shown ^ broken) & bit) == 0) continue;
                     var pos = mesh.geometry.attributes.position;
+                    if (Smash.On && pos.count != had[mesh]) { if ((broken & bit) != 0) Cut(mesh, whole); continue; }
                     for (var i = 0; i < 6; i++) Array.Copy(whole, (broken & bit) == 0 ? i * 3 : 0, pos.array, (from + i) * 3, 3);
                     pos.needsUpdate = true;
                 }

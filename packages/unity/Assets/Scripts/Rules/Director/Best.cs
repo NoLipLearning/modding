@@ -98,10 +98,13 @@ namespace PaidLeave.Sim
             foreach (var (index, rec) in recs.Entries())
             {
                 var before = new JsSet<string>();
+                // Who lies where, worked out once a picture: every fall looks four seconds ahead, and a brawl has dozens.
+                var limp = new JsMap<string, List<double>>[rec.frames.Count];
+                JsMap<string, List<double>> Limp(int at) => limp[at] ??= new JsMap<string, List<double>>(DirectorLimpBodies.LimpBodies(rec.frames[at]));
                 foreach (var (i, f0) in rec.frames.Entries())
                 {
                     var now = new JsSet<string>();
-                    foreach (var (id, body) in DirectorLimpBodies.LimpBodies(f0))
+                    foreach (var (id, body) in Limp((int)i))
                     {
                         now.Add(id);
                         if (before.Has(id) || i == 0 || f0.t - rec.frames[(int)(i - 1)].t > GAP_S) continue;
@@ -119,7 +122,7 @@ namespace PaidLeave.Sim
                         {
                             var f = rec.frames[(int)k];
                             if (f.t > f0.t + FALL_S || f.t - last.t > GAP_S) break;
-                            var b = new JsMap<string, List<double>>(DirectorLimpBodies.LimpBodies(f)).Get(id);
+                            var b = Limp((int)k).Get(id);
                             if (b == null) break;
                             var y = b[(int)(DirectorLimpBodies.NECK + 1)];
                             var speed = (high - y) / Math.Max(1e-3, f.t - last.t);
@@ -150,7 +153,9 @@ namespace PaidLeave.Sim
                                     DirectorPartnerCams.ViewScore(later, end)
                                 );
                                 var eye = new Vec3(o.pos) { y = o.pos.y + 1.4 };
-                                if (v > view && clear(index, f0, eye, At(body, DirectorLimpBodies.NECK)))
+                                if (v > view
+                                    && clear(index, f0, eye, At(body, DirectorLimpBodies.NECK))
+                                    && !DirectorPartnerCams.AgainstSomething((a, b) => clear(index, f0, a, b), eye, o))
                                     (cam, view) = (oi, v);
                             }
                         );
@@ -210,7 +215,7 @@ namespace PaidLeave.Sim
             return got.ConvertAll(
                 g =>
                 {
-                    var dur = recs[(int)g.index].duration;
+                    var dur = LitUntil(recs[(int)g.index]);
                     var len = Math.Min(dur, LEAD_S + TAIL_S);
                     var start = Math.Max(0, Math.Min(g.peak - LEAD_S, dur - len));
                     var part = new BestPart { index = g.index, start = start, end = start + len, label = g.label };
@@ -222,6 +227,16 @@ namespace PaidLeave.Sim
                     return new BestPart(part) { slow = slow, cam = g.fall.cam };
                 }
             );
+        }
+
+        /// <summary>After the button is pressed the picture is still there for this long (client/src/render/camOff.ts).</summary>
+        const double CAM_OFF_CUT_S = 0.12;
+
+        /// <summary>Until when a recording has a picture: a moment late in a call ended on black once the bodycam was switched off.</summary>
+        static double LitUntil(PlanBestRecs rec)
+        {
+            var off = rec.events.Find(e => e.type == "camOff");
+            return off != null ? Math.Min(rec.duration, off.t + CAM_OFF_CUT_S) : rec.duration;
         }
 
         /// <summary>How fast a moment plays at footage time `t`.</summary>

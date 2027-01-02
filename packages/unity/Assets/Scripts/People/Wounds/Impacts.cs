@@ -110,15 +110,25 @@ namespace PaidLeave.People
             root.Traverse(o =>
             {
                 if (!(o is Mesh m) || !m.visible || m is Line || m is LineSegments || m is Points) return;
-                var mat = m.material;
                 // The sky (a small ball in the middle of the map) has no plain colour, and no round can chip it.
-                if (m.materials != null || mat?.color == null) return;
-                // A material that glows black does not glow.
-                var glows = mat.emissiveIntensity > 0.3 && ((mat.emissive?.GetHex() ?? 0) != 0 || mat.emissiveMap != null);
-                if (!Js.Truthy(m.userData.Get("part")) && (mat.transparent || glows)) return;
+                if (m.materials != null || m.material?.color == null) return;
                 to.Add(m);
             });
             return to;
+        }
+        static readonly Func<Mesh, bool> Chippable = m =>
+        {
+            var mat = m.material;
+            // A material that glows black does not glow.
+            var glows = mat.emissiveIntensity > 0.3 && ((mat.emissive?.GetHex() ?? 0) != 0 || mat.emissiveMap != null);
+            return Js.Truthy(m.userData.Get("part")) || !mat.transparent && !glows;
+        };
+
+        /// Measures what never moves in a place while that is being made (`AtRest`).
+        public static void Ready(Object3D root)
+        {
+            foreach (var o in root.children)
+                if (o.still) o.Traverse(p => { if (p is Mesh m && m.materials == null) Rays.Ready(m.geometry); });
         }
 
         /// Casts along the shot against the level's meshes, and takes the first face within a hand's width of where the rules say the round
@@ -126,7 +136,7 @@ namespace PaidLeave.People
         public static Found Probe(Object3D root, Vector3 p, Vector3 dir)
         {
             const double back = 0.5;
-            foreach (var h in Rays.Cast(Targets(root), p.Clone().AddScaledVector(dir, -back), dir, back + 0.3))
+            foreach (var h in Rays.Cast(Targets(root), p.Clone().AddScaledVector(dir, -back), dir, back + 0.3, Chippable))
             {
                 if (h.distance < back - 0.4) continue;
                 var mesh = h.mesh;
@@ -186,6 +196,8 @@ namespace PaidLeave.People
             var pos = p.mesh.geometry.attributes.position;
             for (var i = 0; i < 6; i++) { var v = to(i); pos.SetXYZ(p.first + i, v.x, v.y, v.z); }
             pos.needsUpdate = true;
+            // The town stands still: it has to be told.
+            AtRest.Touch(p.mesh);
         }
         static Vector3 Middle(Vector3[] all)
         {

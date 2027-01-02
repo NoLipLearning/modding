@@ -27,8 +27,8 @@ namespace PaidLeave.GameSound
 
         bool Rec(string name, Node to, double loud = 1, double delay = 0, double speed = 1, long? pick = null) => all.Samples.Play(name, to, loud, delay, speed, pick);
 
-        /// Where a sound goes: placed in the world when `at` is given, else straight into the bus.
-        internal Node Out(V3? at, Node bus = null)
+        /// Where a sound goes: placed in the world when `at` is given, else straight into the bus. `near`: as loud as it gets up to this far (m).
+        internal Node Out(V3? at, Node bus = null, double near = 2)
         {
             bus ??= W.Bus;
             if (W.Desk == null || bus == null) return null;
@@ -45,7 +45,7 @@ namespace PaidLeave.GameSound
             }
             place.Heads = true;
             place.Fade = Fade.Inverse;
-            place.Near = 2;
+            place.Near = near;
             place.Rolloff = 1;
             place.X.Value = heard.At.x;
             place.Y.Value = heard.At.y;
@@ -474,13 +474,15 @@ namespace PaidLeave.GameSound
             shake.Stop(t + seconds + 0.05);
             for (var i = 0; i < Math.Floor(seconds / 0.07); i++) Hit(d, 0.04, 4200, 2600, 0.12, Pass.Band, 5, i * 0.07);
         }
-        /// Pepper spray: a long hiss from the can.
+        /// Pepper spray: a stream out of a can under pressure, and the patter of it where it lands.
         public void Spray(V3? at = null)
         {
             Note("spray");
             var d = Out(at);
-            Hit(d, 0.7, 5200, 3800, 0.3, Pass.High, 0.8);
-            Hit(d, 0.5, 2600, 2200, 0.18, Pass.Band, 2, 0.05);
+            Hit(d, 0.45, 6400, 4600, 0.14, Pass.High, 0.8);
+            Hit(d, 0.5, 2300, 1500, 0.34, Pass.Band, 1.1, 0.01);
+            Hit(d, 0.45, 760, 520, 0.2, Pass.Band, 1.6, 0.05);
+            for (var i = 0; i < 9; i++) Hit(d, 0.035, 900 + Random() * 1500, 500, 0.1 + Random() * 0.16, Pass.Band, 3, 0.16 + i * 0.045 + Random() * 0.03);
         }
         /// One puff of a fire extinguisher; five of them a second run together into a roar.
         public void Extinguisher(V3? at = null)
@@ -587,15 +589,75 @@ namespace PaidLeave.GameSound
             var d = Out(at);
             if (!Rec("swing", d, 0.45, delay)) Hit(d, 0.24, 500, 1500, 0.2, Pass.Band, 1.2, delay);
         }
+        /// A whole person against the front of a car (`metal`), or coming down flat after a flight: low, heavy, and heard from further off
+        /// than what is said around it.
+        public void BodyHit(V3? at, double speed, bool metal = true)
+        {
+            Note("bodyHit");
+            var hard = Math.Min(1, Math.Max(0.4, speed / 12));
+            var d = Out(at, null, 9);
+            Beep(d, metal ? 105 : 85, 0.34, 2.4 * hard, Wave.Sine, 36);
+            Beep(d, 190, 0.07, 1.1 * hard, Wave.Triangle, 70);
+            Hit(d, 0.16, 1100, 110, 1.9 * hard, Pass.Low, 0.8);
+            if (!metal) return;
+            Hit(d, 0.05, 2600, 700, 0.9 * hard, Pass.Band, 1);
+            Rec("carCrash", d, 0.8 * hard);
+        }
         /// A car into something hard: a scrape is a knock, full speed is the whole front of the car.
         public void CarCrash(V3? at = null, double speed = 12)
         {
             Note("carCrash");
+            if (Layered?.Invoke() == true) { Smashed(at, speed); return; }
             var d = Out(at);
             var hard = Math.Min(1, Math.Max(0.35, speed / 18));
             if (Rec("carCrash", d, 0.95 * hard)) return;
             Beep(d, 70, 0.3, hard, Wave.Sine, 34);
             Hit(d, 0.45, 1800, 200, 0.9 * hard, Pass.Low, 0.8);
+        }
+        /// Is a car crash made of layers (`Smash.On`)? Told by who knows the rules (Core/LiveSounds.cs).
+        public static Func<bool> Layered;
+        /// The last crash of a row of them: when, where, and how many there were.
+        double rowAt = -9;
+        V3? rowOf;
+        int row;
+        /// The thud, the metal folding up, glass from 10 m/s on, a hubcap and small bits rolling out, and from 12 m/s the radiator.
+        /// Cars that run into one another within a moment are one crash: the later ones only knock, each softer, and a fifth is not heard.
+        void Smashed(V3? at, double speed)
+        {
+            var t = W.Desk?.Now ?? 0;
+            var near = rowOf is { } a && at is { } b ? Math.Abs(a.x - b.x) + Math.Abs(a.z - b.z) < 30 : rowOf == null == (at == null);
+            row = near && t >= rowAt && t - rowAt < 0.5 ? row + 1 : 0;
+            (rowAt, rowOf) = (t, at);
+            if (row > 3) return;
+            // (As loud as up close for the first nine metres: it is heard down the street.)
+            var d = Out(at, null, 9);
+            var hard = Math.Min(1, Math.Max(0.35, speed / 18)) * Math.Pow(0.55, row);
+            if (!Rec("carCrash", d, 1.15 * hard)) Hit(d, 0.45, 1800, 200, 1.1 * hard, Pass.Low, 0.8);
+            Beep(d, 84, 0.42, 1.3 * hard, Wave.Sine, 32);
+            Hit(d, 0.22, 900, 90, 1.1 * hard, Pass.Low, 0.8);
+            // Sheet metal gives way in steps, each lower than the last.
+            var folds = row > 0 ? 1 : 2 + (int)(3 * hard);
+            for (var i = 0; i < folds; i++) Hit(d, 0.11, 1900 - i * 240, 480, (0.5 - i * 0.06) * hard, Pass.Band, 2.6, 0.03 + i * 0.065 + Random() * 0.02);
+            if (row > 0) return;
+            if (speed > 10)
+            {
+                Hit(d, 0.06, 5200, 2400, 0.3 * hard, Pass.High, 0.8, 0.05);
+                GlassFalls(d, 3 + (int)(5 * hard), 0.25 * hard, 0.16, 0.08);
+            }
+            if (speed > 8)
+            {
+                // A hubcap: it rings, and rocks faster and faster until it lies flat.
+                Beep(d, 1320, 0.9, 0.035 * hard, Wave.Triangle, 1210, 0.55);
+                double when = 0.6, gap = 0.17;
+                for (var i = 0; i < 9; i++)
+                {
+                    Hit(d, 0.04, 3900, 2300, (0.15 - i * 0.012) * hard, Pass.Band, 5, when);
+                    when += gap;
+                    gap *= 0.84;
+                }
+                for (var i = 0; i < 3; i++) Beep(d, 2350 + Random() * 1500, 0.07, 0.03 * hard, Wave.Triangle, null, 0.45 + i * 0.3 + Random() * 0.2);
+            }
+            if (speed > 12) Hit(d, 3.2, 5200, 3300, 0.085 * hard, Pass.High, 0.7, 0.3);
         }
         public void Cuff(V3? at = null)
         {
@@ -681,6 +743,77 @@ namespace PaidLeave.GameSound
             Beep(d, 110, 0.09, 0.9, Wave.Sine, 50);
             Hit(d, 0.06, 3200, 900, 0.8, Pass.Band, 1.5);
             Hit(d, 1.1, 5200, 2600, 0.22, Pass.High, 0.7, 0.05);
+        }
+        /// What happens to somebody's blow-up suit (`Protest`). A suit for two is lower.
+        public void Suit(string phase, V3? at, double size = 1, long? pick = null)
+        {
+            Note("suit:" + phase);
+            var d = Out(at);
+            var low = size > 1 ? 0.62 : 1;
+            // Air past wet vinyl: a low buzz that flutters, with the hiss over it.
+            void Raspberry(double from, double to, double dur, double loud, double delay = 0)
+            {
+                var n = (int)Math.Ceiling(dur / 0.055);
+                for (var i = 0; i < n; i++)
+                {
+                    double k = (double)i / n, hz = (from + (to - from) * k) * (0.9 + Random() * 0.2) * low;
+                    Beep(d, hz, 0.07, loud * (1 - 0.5 * k), Wave.Saw, hz * 0.8, delay + i * 0.055);
+                }
+                Hit(d, dur, 2600 * low, 900, loud * 0.5, Pass.Band, 1.2, delay);
+            }
+            void Boing(double hz, double loud)
+            {
+                Beep(d, hz * low, 0.1, loud, Wave.Triangle, hz * 2.1 * low);
+                Beep(d, hz * 2 * low, 0.22, loud * 0.7, Wave.Sine, hz * 1.1 * low, 0.09);
+                Hit(d, 0.05, 900, 300, loud * 0.8);
+            }
+            switch (phase)
+            {
+                // Pepper into the blades: they choke on it and come back.
+                case "fan": Hit(d, 0.3, 3200, 1500, 0.34, Pass.Band, 1.5); Beep(d, 210 * low, 0.28, 0.22, Wave.Saw, 120 * low); Beep(d, 120 * low, 0.3, 0.14, Wave.Saw, 205 * low, 0.26); break;
+                case "drip": Hit(d, 0.12, 2400, 900, 0.16, Pass.Band, 2); break;
+                // The recordings, each in the voice of whoever is in there, out through a layer of vinyl.
+                case "coughfit": if (!Voice(new[] { "coughfit" }, at, 1, 0, pick)) Voice(new[] { "cough" }, at, 1, 0, pick); Hit(d, 0.1, 500, 200, 0.2, Pass.Low, 2); break;
+                case "sick" when Voice(new[] { "vomit" }, at, 1, 0, pick): Rec("splat", d, 0.55, 1.15, low); break;
+                // Out of the back of it: the pump of the fan, then all of it on the road.
+                case "hurl": if (!Voice(new[] { "retch" }, at, 0.9, 0, pick)) Raspberry(95, 70, 0.3, 0.2); Raspberry(150, 70, 0.7, 0.2, 0.1); if (!Rec("splat", d, 1, 0.3, low)) Hit(d, 0.3, 620, 200, 0.6, Pass.Low, 3, 0.3); Rec("splat", d, 0.7, 0.62, 0.85 * low); break;
+                case "rain": Rec("splat", d, 0.45, 0.35, 1.25); break;
+                case "slip": Beep(d, 900, 0.16, 0.16, Wave.Sine, 2300); Hit(d, 0.12, 1900, 3600, 0.3, Pass.Band, 6); Thud(at); Rec("splat", d, 0.5, 0.3, 1.1); break;
+                // Everything the wrong way round: in, tighter, and it creaks.
+                case "tight": Beep(d, 620, 0.7, 0.14, Wave.Triangle, 150); Hit(d, 0.7, 3200, 500, 0.4, Pass.Band, 1.6); for (var i = 0; i < 6; i++) Hit(d, 0.05, 2300 - i * 180, 1900, 0.2, Pass.Band, 9, 0.35 + i * 0.1); break;
+                case "hop": Hit(d, 0.06, 1500, 2100, 0.18, Pass.Band, 8); Hit(d, 0.07, 300, 110, 0.35, Pass.Low, 1, 0.3); break;
+                case "plank": Beep(d, 420, 0.4, 0.1, Wave.Triangle, 190); Hit(d, 0.16, 400, 90, 0.9, Pass.Low, 1, 0.42); Hit(d, 0.06, 2200, 900, 0.3, Pass.Band, 2, 0.42); break;
+                case "ball": Boing(95, 0.4); for (var i = 1; i < 9; i++) Hit(d, 0.1, 380, 150, 0.45, Pass.Low, 1, i * 0.3); break;
+                case "sick": Raspberry(95, 70, 0.3, 0.2); Hit(d, 0.2, 620, 200, 0.6, Pass.Low, 3, 0.26); foreach (var i in new[] { 0, 1, 2 }) Beep(d, 150 + i * 35, 0.06, 0.22, Wave.Sine, 300 + i * 50, 0.34 + i * 0.1); break;
+                // Blown up too far: rubber stretching, higher and higher.
+                case "fill": Beep(d, 170 * low, 0.9, 0.16, Wave.Triangle, 620 * low); Hit(d, 0.9, 900, 3400, 0.16, Pass.Band, 2); for (var i = 0; i < 4; i++) Hit(d, 0.05, 1700 + i * 350, 2300 + i * 350, 0.16, Pass.Band, 9, 0.2 + i * 0.17); break;
+                case "fly": Hit(d, 0.06, 2200, 700, 0.5, Pass.Band, 1.5); Raspberry(260, 120, 1.5, 0.26); break;
+                case "trail": Raspberry(150 + Random() * 90, 120, 0.28, 0.14); break;
+                case "burst": Beep(d, 150 * low, 0.34, 2.8, Wave.Sine, 38); Hit(d, 0.06, 5200, 1500, 3.2, Pass.Band, 0.7); Hit(d, 0.65, 1700, 130, 3.6, Pass.Low, 0.7); Hit(d, 0.9, 4200, 1800, 0.22, Pass.High, 0.7, 0.04); Raspberry(120, 60, 0.4, 0.14, 0.25); break;
+                // "Paid! Leave! For all!" by a dozen people in balloons: no words, only the beat and the vowels.
+                case "chant":
+                    foreach (var (when, hz, vowel, dur, loud) in new[] { (0.0, 175.0, 620.0, 0.28, 1.1), (0.38, 185.0, 420.0, 0.28, 1.1), (0.76, 150.0, 480.0, 0.14, 0.8), (0.94, 165.0, 560.0, 0.38, 1.15) })
+                    {
+                        for (var i = 0; i < 6; i++)
+                        {
+                            double at1 = when + Random() * 0.07, own = hz * (i % 3 == 2 ? 1.5 : 1) * (0.9 + Random() * 0.2);
+                            Beep(d, own, dur, 0.1 * loud, Wave.Triangle, own * 0.88, at1);
+                            Beep(d, own * 3, dur * 0.7, 0.025 * loud, Wave.Triangle, own * 2.7, at1);
+                        }
+                        Hit(d, dur, vowel, vowel * 0.8, 0.5 * loud, Pass.Band, 2.2, when);
+                        // Somebody brought a bucket.
+                        Hit(d, 0.08, 900, 260, 0.35, Pass.Band, 2, when);
+                    }
+                    break;
+                case "land": Thud(at); Raspberry(110, 65, 0.35, 0.18, 0.08); break;
+                case "boing": Boing(150 + Random() * 60, 0.34); break;
+                case "sag": Raspberry(140, 52, 1.3, 0.17); break;
+                case "shed": Hit(d, 0.45, 1500, 3800, 0.2, Pass.Band, 5); Hit(d, 0.3, 1100, 300, 0.22, Pass.Low, 0.8, 0.45); Raspberry(90, 55, 0.3, 0.1, 0.55); break;
+                case "waddle": for (var i = 0; i < 3; i++) Hit(d, 0.07, 1300 + i * 200, 2000, 0.13, Pass.Band, 8, i * 0.2); break;
+                case "roll": Boing(120, 0.28); for (var i = 1; i < 4; i++) Hit(d, 0.09, 420, 180, 0.3, Pass.Low, 1, i * 0.32); break;
+                // Straps and buckles of riot gear.
+                case "gear": for (var i = 0; i < 3; i++) Hit(d, 0.05, 2600, 900, 0.2, Pass.Band, 2.5, i * 0.1); if (!Rec("cuff", d, 0.5, 0.3)) Beep(d, 2100, 0.05, 0.2, Wave.Triangle, null, 0.3); break;
+            }
         }
         /// Tyres letting go on a wet road: a long squeal that wanders down as it slows.
         public void Skid(V3? at = null)

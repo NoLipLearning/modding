@@ -83,6 +83,10 @@ Each file was converted to mono AAC (.m4a), trimmed, and normalised to a peak of
 | cough_1.m4a                 | AI-made sound effect                              | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 | cough_2.m4a                 | AI-made sound effect                              | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 | cough_3.m4a                 | AI-made sound effect                              | ElevenLabs sound effects (Dec 23, 2026)                            | Made for Eric's account                | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| coughfit_1 to 3             | Cut and layered from the cough, grunt and gasp    | tools/make-sick-sounds.py (Jan 1, 2027)                            | From sounds in this table              | As the sounds they are made from                                         |
+| retch_1 to 3                | Cut and layered from the groans and coughs        | tools/make-sick-sounds.py (Jan 1, 2027)                            | From sounds in this table              | As the sounds they are made from                                         |
+| vomit_1 to 3                | Groans and fallWater_1 (CC0), slowed and layered  | tools/make-sick-sounds.py (Jan 1, 2027)                            | From sounds in this table              | As the sounds they are made from                                         |
+| splat_1, splat_2            | fallWater_1 (CC0), slowed                         | tools/make-sick-sounds.py (Jan 1, 2027)                            | From sounds in this table              | As the sounds they are made from                                         |
 
 Kenney packs were downloaded from kenney.nl; each pack's License.txt says Creative Commons Zero (CC0).
 The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.

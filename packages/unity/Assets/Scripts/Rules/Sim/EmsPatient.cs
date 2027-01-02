@@ -342,6 +342,10 @@ namespace PaidLeave.Sim
             return !new List<Driver> { world.driver, Js.Spread(world.extras) }.Exists(Threat);
         }
 
+        /// <summary>Lying on the stretcher or carried there, the hands still behind them if they are in handcuffs.</summary>
+        internal static List<double> Lying(World world, string id, List<double> pose) =>
+            SuspectOf(world, id)?.state == "cuffed" ? EmsPose.Bound(pose) : pose;
+
         /// <summary>They are on the stretcher: put there, `up` metres off the ground, in this pose.</summary>
         public static void LayOn(World world, string id, Vec3 at, double up, double yaw, List<double> pose)
         {
@@ -486,7 +490,8 @@ namespace PaidLeave.Sim
                     var push = EmsCrew.Ahead(g, head, -EmsCrew.GURNEY_REACH);
                     // Level with the chest, not the hips.
                     var treat = EmsCrew.Ahead(EmsCrew.Ahead(p, l.perp, l.kneel), head, 0.3);
-                    if (l.polite && !EmsBeside.NobodyAt(world, treat)) continue;
+                    if (l.polite && !(EmsBeside.NobodyAt(world, treat) && EmsBeside.NobodyKneels(world, treat))) continue;
+                    if (!EmsBeside.Reaches(world, p, treat)) continue;
                     if (CotFits(world, g, head)
                         && Free(world, push, 0.3)
                         && Free(world, treat, 0.1)

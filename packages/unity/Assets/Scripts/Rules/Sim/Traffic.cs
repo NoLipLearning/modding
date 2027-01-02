@@ -427,6 +427,8 @@ namespace PaidLeave.Sim
                 if (best == null || rel.ahead < best.ahead) best = new Best6(t) { ahead = rel.ahead, lat = lat };
             }
             if (best == null) return new Avoid();
+            // (Somebody walking the line for an officer isn't edged round: they stop, and honk.)
+            if (best.o is Walker tested && StreetWork.LineOnRoad(world, tested)) return new Avoid();
             // Right (toward the kerb) first, then left; the nearer one if the right is no good.
             var right = best.lat + best.clear + 0.4;
             var left = best.lat - best.clear - 0.4;
@@ -687,7 +689,7 @@ namespace PaidLeave.Sim
                 {
                     if (Js.Same(o, avoid.around)) continue;
                     var rel = Relative(car, o.pos);
-                    if (rel.ahead > 0 && rel.ahead < 12 && Math.Abs(rel.side) < CLEAR_SIDE + 0.6)
+                    if (rel.ahead > 0 && rel.ahead < 12 && Math.Abs(rel.side) < CLEAR_SIDE + (o is Walker tested && StreetWork.LineOnRoad(world, tested) ? 1.6 : 0.6))
                     {
                         cruise = Math.Min(cruise, Math.Max(0, (rel.ahead - 4) * 1.2));
                         if (rel.ahead < 9) held = true;
@@ -865,6 +867,7 @@ namespace PaidLeave.Sim
             var waits = world.level.waits ?? new List<LevelWaits>();
             foreach (var (wi, w) in world.walkers.Entries())
             {
+                if (w.stop != null && !CarHit.Reeling(world, Raycast.WalkerId(wi))) StreetWork.Step(world, w, wi);
                 if (w.down == true)
                 {
                     w.react = null;
@@ -902,6 +905,8 @@ namespace PaidLeave.Sim
                     RoadworkRules.StandAbout(world, w, dir => StrollStep(world, w, dir));
                     continue;
                 }
+                // An officer has somebody stopped here: round the two of them, not between them and the officer.
+                if (StreetStop.GiveRoom(world, w, wi, walks.Find(x => x.id == w.walk)?.points)) continue;
                 // NPC life: errands, idling at a bench or a shop door, chats, keeping clear of you.
                 if (!Js.Truthy(w.waitT) && BrainLife.LifeStep(world, w, wi)) continue;
                 if (Js.Truthy(w.waitT))

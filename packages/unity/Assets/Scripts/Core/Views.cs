@@ -44,6 +44,8 @@ namespace PaidLeave.Core
         public IRainElsewhere rain;
         /// Smoke, steam, water and fire in the air.
         public IAirFx air;
+        /// Chips, sparks, glass and dust off a crash.
+        public IChips chips;
         /// Falls on Unity's physics (`Install()` comes before the first level is built); null: the rules' own bodies.
         public Ragdolls falls;
         /// Reads the dog's model; null: the models folder.
@@ -61,7 +63,7 @@ namespace PaidLeave.Core
         const double RESIDENTS_SEEN = 40;
         /// How long a hit shows on the face of somebody who is on their feet (again), and how long a tased face shakes.
         const double SORE_S = 1.5, TASED_FACE = 5;
-        const int SPARE_MAX = 10;
+        const int SPARE_MAX = 48;
 
         static Look Dress(int skin, int top, int bottom, int hair) => new Look { skin = skin, top = top, bottom = bottom, hair = hair };
         static readonly Look[] WALKER_LOOKS =
@@ -129,9 +131,16 @@ namespace PaidLeave.Core
         public IReadOnlyList<IPerson> extras => others;
         public IReadOnlyList<IPerson> civilians => bystanders;
         public IReadOnlyList<IPerson> teammates => mates;
+        /// The two medics, for the checks.
+        public IReadOnlyList<IPerson> Medics => medics;
+        public IReadOnlyList<IPerson> Walkers => walkers;
 
         /// The cars' springs, for whoever connects the computers of a co-op call.
         public SprungCars Springs => springs;
+        /// What flies off crashed cars, for the checks; null without `Smash.On`.
+        public SmashFx Crashes => cars.smash;
+        /// For checks: what came off a car and does not lie still yet.
+        public IEnumerable<string> Restless => cars.Restless;
         public readonly Ragdolls Falls;
 
         readonly IPeople people;
@@ -172,6 +181,8 @@ namespace PaidLeave.Core
         readonly OfficerPosing posing = new OfficerPosing();
 
         readonly List<IPerson> others = new List<IPerson>(), bystanders = new List<IPerson>(), mates = new List<IPerson>();
+        readonly HeadRoom headRoom = new HeadRoom();
+        readonly List<IPerson> patients = new List<IPerson>();
         readonly List<IPerson> medics = new List<IPerson>(), walkers = new List<IPerson>(), motorists = new List<IPerson>();
         readonly List<WalkerPosing> walks = new List<WalkerPosing>();
         /// Who each passer-by is dressed as: somebody who belongs there, one of the road men, or nobody special.
@@ -231,6 +242,7 @@ namespace PaidLeave.Core
             Falls?.Install();
             this.lent.level?.Invoke(first);
             faces = new OtherFaces(mouths);
+            glances = new Glances((i, f) => PlaceBystander(bystanders[i], i, f), (i, f) => Falls?.Limp(Id(civDefs, i), f, f.civilians[i].body));
             scene.Add(ShadowWarmer());
             underfoot = new UnderfootView(scene);
             whole = Build(first);
@@ -247,6 +259,10 @@ namespace PaidLeave.Core
             props = new SceneProps(scene);
             springs = new SprungCars(world);
             cars = new MovingCars(scene, springs);
+            Cars.Sinks = Smash.On ? 0.55f : 0.28f;
+            Cars.Drops = Smash.On;
+            if (Smash.On) cars.Panels(world);
+            if (Smash.On && lent.chips != null) cars.smash = new SmashFx(scene, lent.chips, lent.air?.Puffs(SmashFx.Most));
             tyreSmoke = new TyreSmoke(scene, lent.air?.Puffs(44));
             clods = new Clods(scene);
             cars.smokes = (c, t) => tyreSmoke.From(c.pos.x, c.pos.z, c.yaw, t);
@@ -261,6 +277,7 @@ namespace PaidLeave.Core
             fleet = new FleetView(scene, n => lent.air?.Puffs(n));
             litter = new LitterView(scene);
             fireDept = new FireDepartment(scene, people, faces, lent.air, Falls);
+            fireDept.Glances = glances;
             fireDept.SetLevel(first);
             dogCarry = new DogCarry(scene);
             racer = new FpvDrone(scene, Suspect);
@@ -285,6 +302,11 @@ namespace PaidLeave.Core
             var v = new LevelView(next, maxAniso, scene, look, only);
             Hills.Set(next);
             OffWalls.SetWalls(next);
+            if (only == null)
+            {
+                AtRest.Settle(v);
+                Impacts.Ready(v.root);
+            }
             return v;
         }
 
@@ -449,6 +471,63 @@ namespace PaidLeave.Core
 
         public void SetDriverLook(ILook look) => driver.SetLook(Dressed(look));
 
+        // ---- Made a picture later ----
+
+        /// A call begins whose bystanders could not be made on the way there: there was hardly any way. Whoever is in front of the officer is made
+        /// first, with the picture dark for as long as that takes, the others in the pictures after it (`MakeNext`). All of a crowd at once held
+        /// that picture up for a fifth of a second.
+        public bool Soon
+        {
+            get => soon;
+            set
+            {
+                soon = value;
+                // The helper begins at the other end.
+                if (!value && later.Count > 0) people.SculptAhead(Enumerable.Reverse(later).Select(x => x.look).ToList());
+            }
+        }
+        bool soon;
+        /// Stands in the row for everybody who is still to be made. Never seen.
+        IPerson nobody;
+        readonly List<(int i, Look look)> later = new List<(int, Look)>();
+
+        /// Those the officer has before them first, nearest first: up to `Near` ms of them. Then a few ms of the others a picture.
+        public bool MakeNext(TypesFrame f, OfficerFrame eye)
+        {
+            if (later.Count == 0) return false;
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            (double far, bool seen) At(int i)
+            {
+                if (f.civilians == null || i >= f.civilians.Count || eye == null) return (1e9, false);
+                double dx = f.civilians[i].pos.x - eye.pos.x, dz = f.civilians[i].pos.z - eye.pos.z, far = Math.Sqrt(dx * dx + dz * dz);
+                return (far, far < 3 || -Math.Sin(eye.yaw) * dx - Math.Cos(eye.yaw) * dz > far * 0.25);
+            }
+            bool Near((double far, bool seen) a) => a.seen && a.far < 25;
+            var line = later.Select(x => (x.i, x.look, at: At(x.i))).OrderBy(x => x.at.seen ? 0 : 1).ThenBy(x => x.at.far).ToList();
+            foreach (var (i, look, at) in line)
+            {
+                while (people.Prebuild(look)) { }
+                Put(i, look);
+                if (since.Elapsed.TotalMilliseconds > (Near(at) ? NearTime : LaterTime)) break;
+            }
+            // Once they have all been there it is over: turning round makes no dark picture.
+            return missing = missing && line.Exists(x => Near(x.at) && later.Exists(y => y.i == x.i));
+        }
+        const double NearTime = 50, LaterTime = 5;
+        bool missing;
+
+        void Put(int i, Look look)
+        {
+            later.RemoveAll(x => x.i == i);
+            var h = people.Make(look, scene);
+            h.Bones.gun.visible = h.Bones.phone.visible = false;
+            bystanders[i] = h;
+        }
+        void MakeAll()
+        {
+            foreach (var (i, look) in later.ToList()) Put(i, look);
+        }
+
         public void SetSpeechScene(string id, double seed = 0)
         {
             (speechSeed, speechScene) = (seed, id);
@@ -459,16 +538,25 @@ namespace PaidLeave.Core
         }
 
         static void EmptyHands(IPerson h) => h.Bones.gun.visible = h.Bones.knife.visible = h.Bones.phone.visible = false;
-        static void Drop(List<IPerson> list)
+        void Drop(List<IPerson> list)
         {
-            foreach (var h in list) h?.Dispose();
+            foreach (var h in list) if (h != nobody) h?.Dispose();
             list.Clear();
         }
 
         /// Somebody who looks like this: built ahead if there is one, else built now.
-        IPerson Take(Look look)
+        IPerson Take(Look look, bool soon = false)
         {
-            if (!spare.TryGetValue(Key(look), out var list) || list.Count == 0) return people.Make(look, scene);
+            if (!spare.TryGetValue(Key(look), out var list) || list.Count == 0)
+            {
+                if (!Soon || !soon) return people.Make(look, scene);
+                if (nobody == null)
+                {
+                    nobody = people.Make(OfficerDress(0), scene);
+                    nobody.Bones.root.visible = false;
+                }
+                return nobody;
+            }
             var h = list[list.Count - 1];
             list.RemoveAt(list.Count - 1);
             h.Bones.root.visible = true;
@@ -484,14 +572,19 @@ namespace PaidLeave.Core
 
         public void SetCivilians(IReadOnlyList<CivilianDef> defs, IReadOnlyList<ILook> looks = null)
         {
+            if (!Soon) MakeAll();
             defs ??= Array.Empty<CivilianDef>();
             var dressed = AllDressed(looks);
             if (defs == civDefs && Alike(dressed, civLooks)) return;
             Drop(bystanders);
+            later.Clear();
+            missing = true;
             (civDefs, civLooks) = (defs, dressed);
             for (var i = 0; i < defs.Count; i++)
             {
-                var h = Take((i < dressed.Count ? dressed[i] : null) ?? Dressed(defs[i].look as ILook) ?? CIV_LOOKS[i % CIV_LOOKS.Length]);
+                var l = (i < dressed.Count ? dressed[i] : null) ?? Dressed(defs[i].look as ILook) ?? CIV_LOOKS[i % CIV_LOOKS.Length];
+                var h = Take(l, true);
+                if (h == nobody) later.Add((i, l));
                 h.Bones.gun.visible = h.Bones.phone.visible = false;
                 bystanders.Add(h);
             }
@@ -700,6 +793,7 @@ namespace PaidLeave.Core
             if (id == "k9:handler") return handler;
             if (id.StartsWith("medic:", StringComparison.Ordinal)) return At(medics, id.Substring(6));
             if (id.StartsWith("fire:", StringComparison.Ordinal)) return At(fireDept.Crew, id.Substring(5));
+            if (id.StartsWith("officer:", StringComparison.Ordinal)) return At(mates, id.Substring(8));
             var wi = (int)Raycast.WalkerIndex(id);
             return wi >= 0 ? wi < walkers.Count ? walkers[wi] : null : Bystander(id);
         }
@@ -728,6 +822,13 @@ namespace PaidLeave.Core
                 var was = wasHit.TryGetValue(e.id, out var w) ? w : (double.PositiveInfinity, double.PositiveInfinity);
                 wasHit[e.id] = (Math.Min(was.Item1, e.t), e.dead == true ? Math.Min(was.Item2, e.t) : was.Item2);
             }
+            else if (e.type == "officerHit")
+            {
+                var id = Others.OfficerWho(e.oi ?? 0);
+                wasHit[id] = (e.t, e.hp <= 0 ? e.t : double.PositiveInfinity);
+            }
+            // On their feet again.
+            else if (e.type == "officerUp" && wasHit.TryGetValue(Others.OfficerWho(e.oi ?? 0), out var hurt)) wasHit[Others.OfficerWho(e.oi ?? 0)] = (hurt.Item1, double.PositiveInfinity);
             // Somebody new.
             else if (e.type == "hordeSpawn") wasHit.Remove(e.id);
             posing.Note(e);
@@ -735,9 +836,9 @@ namespace PaidLeave.Core
             if (e.type == "pulled" && Holds.haul != null) return;
             if (e.type == "punch" && e.by as string != "officer") return;
             var by = e.type == "officerUp" ? e.by is double d ? (int)d : 0 : (int)(e.oi ?? 0);
-            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t)
+            posing.Act(by, e.type == "punch" ? PaidLeave.People.OfficerAct.OfPunch(e.phase == "windup", e.hand, e.t, e.kind as string)
                 : e.type == "beat" ? PaidLeave.People.OfficerAct.OfBeat(e.hands, e.@do, e.t)
-                : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet"));
+                : PaidLeave.People.OfficerAct.Of(e.type, e.t, e.self == true, e.result == "pet", e.kind as string));
         }
 
         /// A fist on somebody's jaw: the head goes, the hat with it, and a star says where it landed.
@@ -754,7 +855,16 @@ namespace PaidLeave.Core
 
         public void Jolt(SimEvent e)
         {
-            if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
+            // A beanbag shoves harder than a round does, and it takes the hat along.
+            if (e.type == "beanbag")
+            {
+                var h = e.id == "driver" ? Suspect((int)(e.si ?? 0)) : e.id == null ? null : BodyHit(e.id);
+                if (h == null || e.dir == null) return;
+                var at = h.Bones.root.position;
+                h.Jolt(e.t, 1.8, e.dir.x, e.dir.z, SharedMath.Clamp((e.b.y - at.y - 0.5) / 0.36, 0, 1.6));
+                if (e.zone == "head") h.Dressed.KnockOff(e.t, e.dir.x, e.dir.z, "all");
+            }
+            else if (e.type == "shot" && e.hit is Hit hit && (hit.kind == "driver" || hit.kind == "civilian"))
             {
                 var h = BodyHit(hit);
                 if (h == null) return;
@@ -779,7 +889,7 @@ namespace PaidLeave.Core
                 if (h == null) return;
                 var oi = (int)(e.oi ?? 0);
                 var mate = oi < mates.Count ? mates[oi] : null;
-                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3, e.hand == "L" ? -0.1 : 0.1);
+                Struck(e.t, h, mate != null ? mate.Bones.root.position : camera.position, 1.3 * Combo.Weight(e.kind as string), e.hand == "L" ? -0.1 : 0.1);
             }
         }
 
@@ -917,6 +1027,9 @@ namespace PaidLeave.Core
         /// A call made after a real video: its moves are the video's.
         bool Real => speechScene.StartsWith("real-", StringComparison.Ordinal);
 
+        /// Who of a big crowd is posed anew in this picture (Core/Glances.cs).
+        readonly Glances glances;
+
         void PlaceBystander(IPerson h, int i, TypesFrame f)
         {
             var c = f.civilians != null && i < f.civilians.Count ? f.civilians[i] : null;
@@ -944,6 +1057,25 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(c.phone || c.body != null ? null : c.hold);
             h.Dressed.carry.Wear(c.wear);
             h.SetBareHead(c.wear != null && c.wear.Contains("bareHead"));
+            // A suit for two is a person twice as big; out of it they are themselves again.
+            var suited = Inflatable.KindOf(c.wear) != null;
+            h.Bones.root.scale.SetScalar(PaidLeave.People.Rig.Scale * (suited ? c.size ?? 1 : 1));
+            if (suited) Inflatable.Show(h.Dressed.carry, c.air ?? 1, c.haze ?? 0, c.sick ?? 0, c.wet ?? 0, h.Rough > ((c.size ?? 1) > 1 ? 1 : 0));
+            // Shrunk tight the cloth goes where they look, and their face is pressed flat on the window: a nose as long as ever would be through it.
+            var tight = suited && c.air is { } left ? SharedMath.Clamp((0.75 - left) / 0.25, 0, 1) : 0;
+            var neck = h.Bones.neck;
+            neck.scale.z = 1 - 0.34 * tight;
+            if (tight > 0)
+            {
+                double most = 0.12 + 0.6 * (1 - tight);
+                (neck.rotation.x, neck.rotation.y, neck.rotation.z) = (SharedMath.Clamp(neck.rotation.x, -most, most), SharedMath.Clamp(neck.rotation.y, -most, most), SharedMath.Clamp(neck.rotation.z, -most, most));
+            }
+            if (suited)
+            {
+                Inflatable.KeepIn(h.Dressed.carry, neck, PaidLeave.People.Rig.NeckY);
+                Inflatable.ArmsOut(h.Dressed.carry, h.Bones.arms, f.t);
+            }
+            else if (neck.position.z != 0) neck.position.Set(0, PaidLeave.People.Rig.NeckY, 0);
             Holds.Bystander(id, h, f, c.body == null);
         }
 
@@ -958,13 +1090,17 @@ namespace PaidLeave.Core
             var flies = f.fpv != null && FpvRules.FpvPilot(f.fpv, i);
             b.gun.visible = o.alive && o.seated != true && o.weapon != 0 && !flies;
             var x = new FramePosing.Extra { voice = open & 3, elsewhere = o.seated == true ? null : Limp(who, f, o.body) };
+            var wear = o.seated == true ? RiotGear.InCar(o.wear) : o.wear;
+            if (wear != null && posing.NotYet(i, f.t) is { } inHand) wear = wear.FindAll(p => p != inHand);
+            h.Dressed.carry.Wear(wear);
+            h.Dressed.tools.Sprayer(RiotGear.HasFogger(o.wear));
             if (o.seated == true)
             {
                 posing.Pose(h, i, o, f, levelData.doors, x);
                 h.Update(f.t);
                 h.SetFace(new FaceInput
                 {
-                    mood = o.alive ? null : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
+                    mood = o.alive ? CivFace(who, false) : "out", opening = open, expression = o.alive ? f.acting?[who]?.expression : null, t = f.t,
                     speaking = slot == null ? null : mouths.Speaking(slot),
                 });
                 return;
@@ -973,9 +1109,10 @@ namespace PaidLeave.Core
             h.Dressed.carry.Hold(up && o.bottle == true ? "extinguisher" : shown);
             h.Dressed.tools.Set(shown != null ? 0 : (int)o.weapon, o.recoil, f.t, recorded, o.lg);
             posing.Pose(h, i, o, f, levelData.doors, x);
-            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? null : o.lying == true ? "pain" : "out", slot);
+            faces.Show(h, who, f, 501 + i, b.root.position.x, b.root.position.z, posing.Yaw, null, up ? CivFace(who, false) : o.lying == true ? "pain" : "out", slot);
             // After the pose: the box goes where his hands are now.
             FpvPilot.DressPilot(h, up && flies ? f.fpv : null, f.t);
+            RiotGear.Steady(h.Dressed, posing.Yaw);
         }
 
         // ---- Every picture ----
@@ -1067,7 +1204,11 @@ namespace PaidLeave.Core
                 if (d != null) PlaceSuspect(others[i], d, f, i + 1);
             }
             LayLimbs(f);
-            for (var i = 0; i < bystanders.Count; i++) PlaceBystander(bystanders[i], i, f);
+            glances.Begin(f, camera, civDefs);
+            for (var i = 0; i < bystanders.Count; i++)
+                if (bystanders[i] == nobody) continue;
+                else if (glances.Skips(bystanders[i], i, f)) glances.Move(bystanders[i], f.civilians[i]);
+                else PlaceBystander(bystanders[i], i, f);
             PlaceDoors(f);
             PlaceCars(f);
             level.ApplyPieces(f.pieces, f.t);
@@ -1085,6 +1226,7 @@ namespace PaidLeave.Core
             bodies.Restart();
             PlaceWalkers(f);
             PlaceMotorists(f);
+            MedicsClear(f);
             // What the medics have put on people: once everybody is where they are going to be.
             medicKit.Apply(f.ems);
             LayGun(f);
@@ -1148,6 +1290,7 @@ namespace PaidLeave.Core
             litter.Apply(lies);
         }
 
+        readonly bool[] rests = new bool[MEDIC_LOOKS.Length];
         void PlaceMedics(TypesFrame f)
         {
             var crew = f.ems?.medics;
@@ -1175,9 +1318,29 @@ namespace PaidLeave.Core
                 var who = Others.MedicWho(i);
                 var face = m.down == true ? LyingFace(who) : SoreFace(who);
                 var slot = up == 0 ? "medic" : null;
-                CrewPosing.Medic(h, m, f, i, face, new FramePosing.Extra { voice = faces.Mouth(slot) & 3, look = eyes, elsewhere = Limp(who, f, m.body) });
-                faces.Show(h, who, f, 301 + i, m.pos.x, m.pos.z, m.yaw, eyes, face, slot);
+                var number = i;
+                void Pose()
+                {
+                    CrewPosing.Medic(h, m, f, number, face, new FramePosing.Extra { voice = faces.Mouth(slot) & 3, look = eyes, elsewhere = Limp(who, f, m.body) });
+                    faces.Show(h, who, f, 301 + number, m.pos.x, m.pos.z, m.yaw, eyes, face, slot);
+                }
+                rests[i] = glances.Rests(h, m.body == null && m.down != true, face ?? m.item, m.pos.x, Hills.Y(m.pos.x, m.pos.z) + (m.up ?? 0), m.pos.z, m.yaw, f, Pose);
+                if (!rests[i]) Pose();
             }
+        }
+
+        /// A medic's head keeps out of whoever he is bent over, once both are where they are drawn.
+        void MedicsClear(TypesFrame f)
+        {
+            if (f.ems?.medics == null || f.ems.medics.Count == 0 || medics.Count > 0 && Array.TrueForAll(rests, r => r)) return;
+            patients.Clear();
+            patients.Add(driver);
+            patients.AddRange(others);
+            patients.AddRange(bystanders);
+            patients.AddRange(walkers);
+            patients.AddRange(mates);
+            // (Whoever kept their pose has their head out of the way already.)
+            for (var i = 0; i < medics.Count; i++) if (!rests[i]) headRoom.Keep(medics[i].Bones, patients, medics, f.t);
         }
 
         RaccoonPack.Perch Perch(int oi)
@@ -1295,6 +1458,31 @@ namespace PaidLeave.Core
             return true;
         }
 
+        /// The people of the street while the unit is at a call, out of sight. All of them were made anew in the first picture after it, and the last one of
+        /// the call, black because the bodycam is off, stayed up that long (0.2 to 0.5 s outside Unity).
+        readonly Dictionary<string, IPerson> resting = new Dictionary<string, IPerson>();
+        const int RESTING_MAX = 160;
+        /// Who is not told by name or job is dressed by their place in the row.
+        static string WalkerKey(int i, object who) => who == null ? "street " + i : who is string name ? "who " + name : "job " + who;
+        void Rest(string key, IPerson h)
+        {
+            if (resting.Count >= RESTING_MAX || resting.ContainsKey(key))
+            {
+                h.Dispose();
+                return;
+            }
+            if (h.Look.big) h.SetBig(false);
+            var root = h.Bones.root;
+            (root.visible, root.held, root.away) = (false, false, false);
+            resting.Add(key, h);
+        }
+        IPerson Rested(string key)
+        {
+            if (!resting.Remove(key, out var h)) return null;
+            h.Bones.root.visible = true;
+            return h;
+        }
+
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
 
         void PlaceWalkers(TypesFrame f)
@@ -1306,7 +1494,7 @@ namespace PaidLeave.Core
             while (walkers.Count > keep)
             {
                 var last = walkers.Count - 1;
-                walkers[last].Dispose();
+                Rest(WalkerKey(last, walkerWas[last]), walkers[last]);
                 walkers.RemoveAt(last);
                 walks.RemoveAt(last);
                 walkerWas.RemoveAt(last);
@@ -1317,8 +1505,12 @@ namespace PaidLeave.Core
             {
                 // Passers-by are dressed by hand, the same for everyone who sees them.
                 var w = f.walkers[walkers.Count];
-                var h = people.Make(Dressed(!string.IsNullOrEmpty(w.who) ? Residents.RESIDENTS[w.who].look : w.job is { } job ? Looks.WorkLook(job) : Looks.StreetLook(walkers.Count)), scene);
-                if (w.who == "judge") h.Bones.spine.Add(CourtKit.JudgeCollar());
+                var h = Rested(WalkerKey(walkers.Count, WhoIs(w)));
+                if (h == null)
+                {
+                    h = people.Make(Dressed(!string.IsNullOrEmpty(w.who) ? Residents.RESIDENTS[w.who].look : w.job is { } job ? Looks.WorkLook(job) : Looks.StreetLook(walkers.Count)), scene);
+                    if (w.who == "judge") h.Bones.spine.Add(CourtKit.JudgeCollar());
+                }
                 EmptyHands(h);
                 walkers.Add(h);
                 walks.Add(new WalkerPosing());
@@ -1326,6 +1518,12 @@ namespace PaidLeave.Core
             }
             n = walkers.Count;
             for (var i = 0; i < n; i++)
+                if (!glances.Waits(walkers[i], f.walkers[i], i, f, camera, late ??= PlaceWalker)) PlaceWalker(i, f, glances.Gap(walkers[i], gap));
+        }
+        Action<int, TypesFrame, double> late;
+
+        void PlaceWalker(int i, TypesFrame f, double gap)
+        {
             {
                 var w = f.walkers[i];
                 var h = walkers[i];
@@ -1365,12 +1563,12 @@ namespace PaidLeave.Core
             foreach (var c in moving) if (!c.police && c.ambulance != true) driven.Add(c);
             while (motorists.Count > driven.Count)
             {
-                motorists[motorists.Count - 1].Dispose();
+                Rest("driver " + (motorists.Count - 1), motorists[motorists.Count - 1]);
                 motorists.RemoveAt(motorists.Count - 1);
             }
             while (motorists.Count < driven.Count && !Enough())
             {
-                var h = people.Make(MotoristLook(motorists.Count), scene);
+                var h = Rested("driver " + motorists.Count) ?? people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }
@@ -1411,6 +1609,8 @@ namespace PaidLeave.Core
         {
             level.BeforeDraw(from.GetWorldPosition(drawnFrom), running.Elapsed.TotalMilliseconds);
             underfoot.Draw(from);
+            foreach (var o in scene.children)
+                if (o.visible && o.userData.TryGetValue(Items.Carried.LAMPS, out var turn)) ((Action<Matrix4>)turn)(from.matrixWorld);
         }
 
         // ---- Small things ----

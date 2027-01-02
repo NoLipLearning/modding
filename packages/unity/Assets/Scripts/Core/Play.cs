@@ -54,7 +54,7 @@ namespace PaidLeave.Core
         double damage;
         /// Where recent hits on this officer came from (the red which-side arcs).
         readonly List<F.HitMark> hitMarks = new List<F.HitMark>();
-        double flash;
+        readonly PaidLeave.Views.Blowout flash = new PaidLeave.Views.Blowout();
         /// When somebody last cried out landing on a car.
         double lastOof = -9;
         // Road-rage horns: when each angry car is done (world seconds), so its honks play as one long lean.
@@ -99,7 +99,7 @@ namespace PaidLeave.Core
                 Wheel = wheel,
                 World = () => world == null ? null : PlayFacts.Hands(world),
                 Orders = Orders,
-                Quick = () => world == null ? null : PlayFacts.Quick(world, wheel.Quick.Lines),
+                Quick = () => world == null || NoLines ? null : PlayFacts.Quick(world, wheel.Quick.Lines),
                 Skip = SkipDispatch,
             }, Prefs);
             voice = d.voice?.Invoke(OnHeard);
@@ -196,6 +196,18 @@ namespace PaidLeave.Core
         public bool Frozen;
         /// Tests and films: changes what the keys say, for as long as it is set.
         public Action<PlayerInput> TestInput;
+        /// Films: a camera beside it all, where it stands and looks and how wide (degrees), in place of the officer's own. Nothing of the display is drawn.
+        public Func<TypesFrame, (Vec3 at, Vec3 look, double fov)> Outside;
+        /// Films: the officer who plays is in that picture as well.
+        public bool OutsideMe;
+        readonly SuitUp suitUp = new SuitUp();
+        bool dressing;
+        /// Right now they see themselves put on riot gear (SuitUp.cs).
+        public bool Dressing => dressing;
+        /// For a film: the lines to say are not on offer at the side.
+        public bool NoLines;
+        /// For a film: nothing of the radio in the picture.
+        public bool NoRadio;
         /// Tests and films: what each officer on a call does this step, instead of the keyboard: changes an input that asks for nothing.
         public Action<World, int, PlayerInput> CrewInput;
         /// Tests: a bot plays instead of the keyboard (the first-hour run); time then moves only by `Advance`.
@@ -245,6 +257,7 @@ namespace PaidLeave.Core
         public void Start(World w, Coop coop = null)
         {
             world = w;
+            (before, arriving) = (null, false);
             net = coop;
             shift = null;
             d.views.SetTeammates(coop != null ? coop.Names : NoNames, coop?.Me ?? -1,
@@ -264,11 +277,14 @@ namespace PaidLeave.Core
             reactLog.Clear();
             damage = 0;
             hitMarks.Clear();
-            flash = 0;
+            flash.Clear();
             trip = 0;
             wetAt = -99;
             stepPhase = 0;
             TestInput = null;
+            Outside = null;
+            suitUp.Reset();
+            OutsideMe = NoRadio = NoLines = false;
             CrewInput = null;
             ClearPicture();
             loop.Reset();
@@ -276,7 +292,8 @@ namespace PaidLeave.Core
             rig.Reset(w.frames.Count > 0 ? PlayCams.Seen(w.frames[0].officer, ownSeen) : PlayCams.Seen(FrameOfNow(w.officer), ownSeen));
             Input.Begin(w.officer.yaw);
             // The ride-along's own panel teaches the keys; the list would crowd it.
-            Input.ShowHelp = w.incident.tutorial == null;
+            // So does the riot gear's card, which says the one key that matters.
+            Input.ShowHelp = w.incident.tutorial == null && !Protest.On(w);
             helpAutoHide = true;
             hint = null;
             target = null;
@@ -330,6 +347,8 @@ namespace PaidLeave.Core
 
         int Me => net?.Me ?? 0;
 
+        /// The player's own mouse turns the view, and nobody does it for them.
+        bool steered;
         /// What the keys ask, in the words of the rules.
         PlayerInput Keys()
         {
@@ -343,6 +362,7 @@ namespace PaidLeave.Core
                 command = i.Command, ask = i.Ask,
             };
             TestInput?.Invoke(to);
+            steered = to.yaw == i.Yaw && to.pitch == i.Pitch;
             return to;
         }
         /// The same for the server, which has a smaller language: what only matters on your own isn't in it.
@@ -362,7 +382,7 @@ namespace PaidLeave.Core
             {
                 one.Clear();
                 one.Add(inp);
-                ShiftRules.StepShift(shift, one);
+                using (Timed.Of("the rules of a shift")) ShiftRules.StepShift(shift, one);
                 Follow();
             }
             else if (world != null && CrewInput != null)
@@ -395,6 +415,40 @@ namespace PaidLeave.Core
 
         // ---- From one world to the next ----
 
+        /// What was said before is not carried along: a medic's radio from the street stood over the start of a call, and the call's shots over the street
+        /// after it. Into a call only its own radio comes along.
+        void NewWords(World w)
+        {
+            if (shift.call != w)
+            {
+                captions.Clear();
+                d.sound?.Speech.Stop();
+                return;
+            }
+            // They are here already: what dispatch still had to say (another call, "can you take it?") is no use any more, and stood there for half a minute.
+            if (Protest.On(w))
+            {
+                captions.Clear();
+                radioSeen = shift.radio.Count;
+                d.sound?.Speech.SkipRadio();
+                return;
+            }
+            var since = shift.calls.LastOrDefault(c => c.state == "onScene")?.offeredAt ?? shift.t;
+            bool Its(string text) => shift.radio.Exists(l => l.t >= since && l.text == text && l.who != "notice");
+            var cut = captions.Exists(c => c.Who == "DISPATCH" && c.Until > (world?.t ?? 0)) && !captions.Exists(c => c.Who == "DISPATCH" && Its(c.Text));
+            captions.RemoveAll(c => !Its(c.Text));
+            d.sound?.Speech.ForgetRadio(Its);
+            if (cut) d.sound?.Speech.Cut(true);
+        }
+
+        /// The last frame of this world from before we came (back) to it.
+        TypesFrame before;
+        /// The rules are in another world that has no frame yet: what is on screen stays whole until there is one. Emptied at once, the car round the
+        /// officer and the people were gone for one picture.
+        bool arriving;
+        /// The picture is still of the place we come from.
+        public bool Arriving => arriving;
+
         /// Moves the view to the shift's current world when a call starts or ends.
         void Follow()
         {
@@ -405,6 +459,7 @@ namespace PaidLeave.Core
             if (world != null) seenIn.Set(world, seen);
             // Each world keeps its own clock: move captions still on screen onto the new one.
             var by = w.t - (world?.t ?? 0);
+            NewWords(w);
             foreach (var c in captions)
             {
                 c.Until += by;
@@ -413,6 +468,7 @@ namespace PaidLeave.Core
                 c.Spoken += by;
             }
             world = w;
+            before = w.frames.LastOrDefault();
             rageUntil.Clear();
             fistAt = null;
             shoveAt = -1;
@@ -422,8 +478,16 @@ namespace PaidLeave.Core
             d.said?.NewCall();
             // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
             seen = seenIn.Get(w) is int was ? was : w == shift.patrol ? w.events.Count : SameScene.EventsPast(new SimWorld(w), net != null);
-            d.views.SetLevel(w.level);
-            Dress(w);
+            arriving = true;
+        }
+        /// The place and the people of the world we are in now.
+        void Arrive(World w)
+        {
+            arriving = false;
+            using (Timed.Of("a call begins: the place")) d.views.SetLevel(w.level);
+            d.views.Soon = true;
+            try { using (Timed.Of("a call begins: its people")) Dress(w); }
+            finally { d.views.Soon = false; }
             // Anything built ahead that this call did not use goes.
             d.views.DropPrewarmed();
             warmQueue.Clear();
@@ -455,7 +519,8 @@ namespace PaidLeave.Core
         void PrewarmCall()
         {
             if (shift == null || shift.call != null) return;
-            var c = shift.calls.Find(x => x.state == "enRoute");
+            // From the first ring on: a call round the corner leaves little time once it is taken.
+            var c = shift.calls.Find(x => x.state == "enRoute") ?? shift.calls.Find(x => x.state == "offered");
             // Free diverted calls before their spares fill the next call's slots.
             if (c != warming)
             {
@@ -469,6 +534,8 @@ namespace PaidLeave.Core
                 var inc = shift.opts.incidents.Find(i => i.id == c.incidentId);
                 if (inc != null)
                 {
+                    // Whoever comes to look as well.
+                    if (shift.patrol?.opts is WorldOpts { crowds: true } o) inc = Gather.Expected(inc, o.crowd);
                     var looks = Looks.CallLooks(inc, c.seed);
                     for (var i = 0; i < (inc.civilians?.Count ?? 0); i++)
                         if ((looks.civilians.At(i) ?? inc.civilians[i].look as ILook) is { } l) warmQueue.Add(l);
@@ -479,7 +546,14 @@ namespace PaidLeave.Core
                     d.sculptAhead?.Invoke(Enumerable.Reverse(shapeQueue).ToList());
                     if (inc.trip != null) bigQueue.AddRange(shapeQueue);
                     var site = c.site ?? shift.level.sites?.Find(x => x.id == c.siteId);
-                    if (site != null) Nav.NavGrid(SharedLevel.SiteLevel(shift.level, SharedStageSite.DressSite(shift.level, site, inc)));
+                    if (site != null)
+                    {
+                        // Where people can walk there is worked out beside the game: it held a picture up for 0.17 s. Should the unit get there first, the rules
+                        // work it out themselves, to the same result.
+                        var there = SharedLevel.SiteLevel(shift.level, SharedStageSite.DressSite(shift.level, site, inc));
+                        Nav.Ahead(there);
+                        System.Threading.Tasks.Task.Run(() => Town.Ceilings.SolidsOf(there));
+                    }
                 }
             }
             if (shapeQueue.Count > 0)

@@ -115,8 +115,10 @@ namespace PaidLeave.Talk
                 gap = false;
                 s.Append(c);
             }
-            foreach (var c in text)
+            foreach (var said in text)
             {
+                // Some listeners write the curly one.
+                var c = said == '\u2019' ? '\'' : said;
                 if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '\'' || c == '-') Put(c);
                 else if (c >= 'A' && c <= 'Z') Put((char)(c | 32));
                 // The two letters from elsewhere that JavaScript makes a plain small one of: the Kelvin sign and the Turkish I with its dot.

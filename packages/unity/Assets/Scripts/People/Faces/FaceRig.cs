@@ -154,7 +154,13 @@ namespace PaidLeave.People
         // Who gets redrawn this picture: people close by every time, the rest take turns, less often the further off.
         static readonly Vector3 eye = new Vector3(), ahead = new Vector3(0, 0, -1);
         static int drawn;
-        const int PerPicture = 7;
+        /// How many of those further off, and how long one may wait before they are drawn whatever the number (s). Fewer and longer in a crowd.
+        public static int PerPicture = 7;
+        /// Larger pupils further away, or a frightened crowd is all white eyes. Only with crowds (Core/Glances.cs).
+        public static bool Afar;
+        public static double Patience = 0.25;
+        /// More faces close by than may be drawn in one picture: then only those right before the lens are new in every one. Only with a crowd about (`Afar`).
+        static bool crowded;
         /// For checks: how many faces have been drawn so far.
         public static int FacesDrawn { get; private set; }
         /// Once per picture, before anybody is posed: where the camera is and which way it looks.
@@ -163,6 +169,7 @@ namespace PaidLeave.People
             Motion?.Begin(seed, (int)Math.Floor(t * 30 + 1e-6));
             eye.Copy(from);
             ahead.Copy(towards);
+            crowded = Afar && drawn > PerPicture;
             drawn = 0;
             BodyLight.Set();
         }
@@ -179,7 +186,7 @@ namespace PaidLeave.People
         public static double DrawEvery(double distance, bool inFront)
         {
             if (!inFront && distance > 2) return 0.5;
-            return distance < 5 ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
+            return distance < (crowded ? 1.8 : 5) ? 0 : distance < 10 ? 1.0 / 30 : distance < 20 ? 1.0 / 12 : distance < 40 ? 0.25 : 1;
         }
 
         /// The widest hole one handgun round leaves, going in or coming out, in the head's own units.
@@ -257,6 +264,8 @@ namespace PaidLeave.People
         /// The picture's material is swapped for its bent copy as soon as it is worn.
         bool Dressed => pic != null && mesh.material?.map == pic.tex;
 
+        /// How far off they are (m).
+        double away;
         void Paint(double t, FaceFrame a)
         {
             pic ??= NewPicture();
@@ -275,7 +284,7 @@ namespace PaidLeave.People
             }
             var big = false;
             foreach (var h in front) big |= h.r > OneRound && Hypot(h.x, h.y - FaceBend.MouthY) < h.r + 0.05;
-            FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big);
+            using (PaidLeave.Core.Timed.Of("faces")) FaceDraw.DrawFace(pic.g, a, style, Rubber, runs, Max(0, Min(1, (t - mouthAt) / 2.5)), torn?.Invoke(), big, Afar ? Max(0, Min(1, (away - 1.2) / 3)) : 0);
             pic.tex.needsUpdate = true;
             drawn++;
             FacesDrawn++;
@@ -353,6 +362,7 @@ namespace PaidLeave.People
             slosh.Step(dt0, _way.x, _way.y, _way.z, 1 - 0.8 * Max(0, Min(1, (tall - 0.6) / 0.2)));
             dt0 = jump ? 0 : dt;
             _way.Copy(slosh.off).ApplyQuaternion(_q).MultiplyScalar(2.2 * Rubber);
+            actor.Coarse = Afar && away > 8;
             if (jump)
             {
                 actor.Forget();
@@ -397,11 +407,11 @@ namespace PaidLeave.People
             mood = Cue.mood;
             _far.Copy(root.position).y += 1.3;
             _far.Sub(eye);
-            var far = _far.Length();
+            var far = away = _far.Length();
             var every = DrawEvery(far, _far.Dot(ahead) > -0.5);
             var late = t - due;
             // Somebody who has waited long enough goes first, however many have been drawn already.
-            if (pic == null || due == 0 || (late >= 0 && (far < 5 || drawn < PerPicture || late > 0.25)))
+            if (pic == null || due == 0 || (late >= 0 && (far < (crowded ? 1.8 : 5) || drawn < PerPicture || late > Patience)))
             {
                 Paint(t, a);
                 due = t + every;

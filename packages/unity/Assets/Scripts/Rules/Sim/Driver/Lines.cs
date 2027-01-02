@@ -155,6 +155,15 @@ namespace PaidLeave.Sim
         /// </summary>
         public static string FreshLine(World world, string k)
         {
+            // "Okay. What do you need?" to a gun in the face, or straight after "Get on your knees!", is no answer.
+            if (k == "agit" && world.driver != null && world.incident.real == null)
+            {
+                if (world.officer.weapon == 1 && DriverActions.AimedAtDriver(world)) k = "gunOut";
+                else if (world.t - world.proc.lastOrderAt < 5
+                    && world.driver.state is "standing" or "holding"
+                    && Commands.BODY.Contains(world.proc.lastOrder))
+                    return Commands.WHY;
+            }
             // Someone in a call with its own conversation has his own way of talking: no stock lines for him.
             var own = world.driver != null
             && !Js.Truthy(world.incident.scenes?.Count)
@@ -162,6 +171,10 @@ namespace PaidLeave.Sim
                 : null;
             if (Js.Truthy(own)) return own;
             var all = LinesOf(world, k);
+            var stock = k == "agit" && all == LINES["agit"];
+            all = Hours.Fitting(world.time, all);
+            if (k == "gunOut" && world.driver != null && world.driver.state != "hands_up")
+                all = all.FindAll(l => !l.Starts("Hands are up"));
             var avoid = Math.Min(all.Count - 1, FRESH);
             var recent = new JsSet<string>();
             var ev = world.events;
@@ -176,11 +189,11 @@ namespace PaidLeave.Sim
             var picked = world.rng.Pick(fresh.Count != 0 ? fresh : all);
             // The roadside set is an angry person's. Someone calm or nervous gets a line of their own
             // (picked with their own dice, after the draw above, so the call plays out the same).
-            if (k == "agit" && all == LINES["agit"] && world.driver != null)
+            if (stock && world.driver != null)
             {
                 var mild = DriverTemper.MildLine(
                     world.driver,
-                    l => ev.Slice(-400).Exists(e => e.type == "speak" && e.text == l)
+                    l => !Hours.Fits(world.time, l) || ev.Slice(-400).Exists(e => e.type == "speak" && e.text == l)
                 );
                 if (Js.Truthy(mild)) return mild;
             }

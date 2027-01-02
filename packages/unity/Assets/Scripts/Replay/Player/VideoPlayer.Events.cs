@@ -25,12 +25,12 @@ namespace PaidLeave.Replay
             switch (e.type)
             {
                 case "shot": case "down": case "fall": case "settled": case "aid": case "drip":
-                case "critterHit": case "carThump": case "carGlass": case "k9Hit": scene.Wound(e, live); break;
+                case "critterHit": case "carThump": case "carGlass": case "k9Hit": case "beanbag": scene.Wound(e, live); break;
                 case "taser": if (!scene.HasWires) scene.Wound(e, live); break;
                 case "spray": if (!scene.HasMist) scene.Wound(e, live); break;
             }
             foreach (var p in FromRules.PelletShots(e)) scene.Wound(p, live);
-            if (e.type == "shot" || e.type == "brawlHit" || e.type == "punch") scene.Jolt(e);
+            if (e.type == "shot" || e.type == "brawlHit" || e.type == "punch" || e.type == "beanbag") scene.Jolt(e);
             scene.AnimalHit(e);
         }
 
@@ -167,14 +167,12 @@ namespace PaidLeave.Replay
                     {
                         scene.Flash(scene.ChestMuzzle(), 0, e);
                         Bang(null, e.Flag("gun"));
-                        flash = 1;
                     }
                     else
                     {
                         var tip = scene.SuspectGunTip(e.si ?? 0);
                         scene.Flash(tip, 1, e);
                         Bang(tip, e.Flag("gun"));
-                        flash = Math.Max(flash, 0.4);
                     }
                     return;
                 case "beanbag":
@@ -182,7 +180,8 @@ namespace PaidLeave.Replay
                     var at = OfficerAt(e);
                     scene.Flash(at ?? scene.ChestMuzzle(), 0, null);
                     sound.Shot(at);
-                    if (at == null) flash = 0.6;
+                    sound.Boom(at);
+                    if (e.id != null) sound.Thud(PersonAt(e.id, e.t));
                     return;
                 }
                 case "taser": sound.Taser(); return;
@@ -248,6 +247,13 @@ namespace PaidLeave.Replay
                 }
                 case "carCrash": sound.CarCrash(e.Place("at")?.At(0.8), e.OtherNumber("speed")); return;
                 case "spiked": sound.Tyre(e.pos.Value.At(0.3)); return;
+                case "suit":
+                {
+                    var big = e.OtherText("big") != null ? 2 : 1;
+                    sound.Suit(e.OtherText("phase"), e.Place("at")?.At(big), big, e.id);
+                    return;
+                }
+                case "riotGear": sound.Suit("gear", OfficerAt(e), 1, "gear"); return;
                 case "stripLaid": sound.Strip(e.Place("a").Value.At(0.1)); return;
                 default:
                     if (e.type.StartsWith("critter", StringComparison.Ordinal) || e.type == "k9Hit") sound.Animal(e);
@@ -258,7 +264,20 @@ namespace PaidLeave.Replay
         void ApplyUpTo(double t1, bool live)
         {
             if (rec == null) return;
-            while (ei < rec.events.Count && rec.events[ei].t <= t1) ApplyEvent(rec.events[ei++], live);
+            while (ei < rec.events.Count && rec.events[ei].t <= t1)
+            {
+                // A jump: the time between what happened goes by too, or a pool of blood would start again from nothing.
+                if (!live) Passes(rec.events[ei].t);
+                ApplyEvent(rec.events[ei++], live);
+            }
+            if (!live) Passes(t1);
+        }
+        /// How far a jump has got.
+        double passed;
+        void Passes(double to)
+        {
+            if (to > passed) scene.SkipGore(to - passed);
+            passed = Math.Max(passed, to);
         }
     }
 }

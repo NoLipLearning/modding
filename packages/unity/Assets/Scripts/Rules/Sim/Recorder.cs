@@ -148,6 +148,7 @@ namespace PaidLeave.Sim
                 seated = o.seated == true ? true : (bool?)null,
                 perch = o.seated == true && Js.Truthy(o.perch) ? o.perch : (double?)null,
                 lying = o.down != null ? true : (bool?)null,
+                wear = o.gear?.Count > 0 ? o.gear : null,
             }, o1 =>
             {
                 o1.Assign(Bodies.BodyFrame(world, $"officer:{Js.Str(world.officers.IndexOf(o))}"));
@@ -205,6 +206,7 @@ namespace PaidLeave.Sim
                     o1.personality = d.personality.id;
                 }
                 o1.Assign(d.hp > 0 ? StageFrame(d.stage, t) : StageFrame(d.stage, double.PositiveInfinity));
+                if (d.state == "standing" && w.handsNo != null) o1.folded = HandsUp.Folded(w, HandsUp.IdOf(w, d)) ?? o1.folded;
             });
         }
 
@@ -256,6 +258,7 @@ namespace PaidLeave.Sim
             "crash",
             "cuffed",
             "grab",
+            "scuffle",
             "emsBoom",
         });
 
@@ -517,9 +520,7 @@ namespace PaidLeave.Sim
                             var pose = ((((RisingRules.RisingName(
                                 world,
                                 $"walker:{Js.Str(i)}"
-                            ) ?? StreetStop.StopPose(w, world)) ?? Crowd.CrowdPose(
-                                w
-                            )) ?? Residents.PostPose(world.level, w)) ?? RoadworkRules.WorkPose(
+                            ) ?? StreetStop.StopPose(w, world)) ?? Crowd.CrowdPose(w, world)) ?? Residents.PostPose(world.level, w)) ?? RoadworkRules.WorkPose(
                                 w
                             )) ?? BrainLife.LifePose(w);
                             return Js.Make(new FrameWalkers {
@@ -552,6 +553,8 @@ namespace PaidLeave.Sim
                     {
                         o3.Assign(Bodies.BodyFrame(world, c.id));
                         o3.Assign(StageFrame(c.stage, world.t));
+                        if ((c.state == "idle" || c.state == "argue") && world.handsNo != null) o3.folded = HandsUp.Folded(world, c.id) ?? o3.folded;
+                        Protest.Frame(world, c, o3);
                     })
                 );
                 if (world.pieces != null) {
@@ -664,7 +667,7 @@ namespace PaidLeave.Sim
                 callKind = when1 ? Pacing.CallKind(world.incident) : null,
                 temper = world.driver.temper.start,
                 stop = StopInfo(world) != null ? StopInfo(world) : null,
-                clock = Js.Truthy(world.incident.clock) ? world.incident.clock : null,
+                clock = ShiftClock(world),
                 mods = Js.Truthy(world.opts.mods?.Count) ? new List<string>(world.opts.mods) : null,
                 officers = world.officers.Count > 1 ? world.officers.Map((o, i) => OfficerName(o, i)) : null,
                 extras = world.extras.Count != 0
@@ -684,6 +687,15 @@ namespace PaidLeave.Sim
                     )
                     : null,
             };
+        }
+
+        /// <summary>The bodycam clock the officer saw: in a shift by day or at dusk the shift's own, which only counts on; else the call's own, which the narrator reads out.</summary>
+        internal static string ShiftClock(World world)
+        {
+            if (!Js.Truthy(world.time) || world.time == "night") return Js.Truthy(world.incident.clock) ? world.incident.clock : null;
+            if (!((world.opts as WorldOpts)?.startClock is { } start)) return SharedTimeOfDay.ClockAt(world.time, world.incident.clock ?? "02:14:07");
+            var s = Math.Floor(Math.Round(start * 1000) / 1000) % 86400;
+            return FormattableString.Invariant($"{Math.Floor(s / 3600):00}:{Math.Floor(s / 60) % 60:00}:{s % 60:00}");
         }
 
         internal static RecordingStop StopInfo(World world)

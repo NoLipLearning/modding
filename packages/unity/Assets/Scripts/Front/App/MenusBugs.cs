@@ -100,18 +100,19 @@ namespace PaidLeave.Front
                 }
                 var name = FilmName(clip.Ext);
                 var copy = bugSaveCopy == null || bugSaveCopy.Checked;
-                if (copy) Download(clip, name);
+                var kept = copy && Download(clip, name);
                 static string Told(Json v) => v == null || v.Is == Json.Kind.Null ? "" : v.Say();
                 var about = Json.Object(("build", d.Reports.Build), ("call", Told(ctx["call"])), ("seed", Told(ctx["seed"])));
                 d.Reports.SendFilm(text, clip, name, about, null, null, BugFilmWaitMs, id =>
                 {
                     var sent = !string.IsNullOrEmpty(id);
                     // A build that sends films makes no file the player did not ask for.
-                    if (!d.Reports.Sends && !sent && !copy) Download(clip, name);
-                    var not = d.Reports.Sends ? ", not uploaded" : ", not uploaded (saved on the player's computer)";
+                    if (!d.Reports.Sends && !sent && !copy) kept = Download(clip, name);
+                    var not = d.Reports.Sends ? ", not uploaded" : kept ? ", not uploaded (saved on the player's computer)" : ", not uploaded, and could not be saved";
                     ctx["clip"] = $"{Js.Str(clip.Seconds)} s, {Mb(clip)} MB, {name}{(sent ? ", Sentry feedback " + id : not)}";
                     var note = sent ? " The video clip went with it."
                         : d.Reports.Sends && !copy ? " The video could not be sent."
+                        : !kept ? " The video could not be saved."
                         : $" The clip is in your Downloads as {name}.";
                     SendBug(text, ctx, note, then);
                 });
@@ -125,6 +126,12 @@ namespace PaidLeave.Front
             if (r["ok"].Yes())
             {
                 then(true, $"{(r["issue"].Yes() ? $"Sent as report #{r["issue"].Say()}." : "Sent.")}{clipNote} Thank you!");
+                return;
+            }
+            // Kept beside the saves, and sent again by itself (ReportDoor.cs).
+            if (r["kept"].Yes())
+            {
+                then(true, $"{r["reason"].Say()} Your report is saved on this computer and goes out by itself later.{clipNote}");
                 return;
             }
             // No server to take it: copy it, so it can be pasted to the developers instead.
@@ -184,10 +191,13 @@ namespace PaidLeave.Front
             ToMenu();
         }
 
+        /// Nobody plays, so nobody needs the bug button in the picture.
+        public bool Filmed;
+
         partial void TurnBugs(PlayState now, double ms)
         {
-            // The bug button stays in the corner everywhere, except over the bug report it opens.
-            var bugOpen = BugOpen;
+            // The bug button stays in the corner everywhere, except over the bug report it opens and in a film.
+            var bugOpen = BugOpen || Filmed;
             if (bugHint != null && bugHint.Hidden != bugOpen) bugHint.Hidden = bugOpen;
             // A clip taken but not sent goes with its report: the next report must not get the old video.
             if (!pauseUi.Visible) pendingClip = null;

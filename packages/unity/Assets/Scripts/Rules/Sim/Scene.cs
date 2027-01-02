@@ -539,7 +539,17 @@ namespace PaidLeave.Sim
         }
 
         internal static List<string> ListOf(object c) =>
-            c == null ? new List<string>() : Js.IsList(c) ? Js.ListOf<string>(c) : new List<string> { (string)c };
+            c == null ? NONE : c is List<string> l ? l : words.Get(c) ?? Words(c);
+
+        static readonly List<string> NONE = new List<string>();
+        /// <summary>The lists of a call's script as words: asked for many times a second, and nobody changes them.</summary>
+        static readonly WeakMap<object, List<string>> words = new WeakMap<object, List<string>>();
+        static List<string> Words(object c)
+        {
+            var list = Js.IsList(c) ? Js.ListOf<string>(c) : new List<string> { (string)c };
+            words.Set(c, list);
+            return list;
+        }
 
         /// <summary>Whether a script's `if` holds right now.</summary>
         public static bool SceneIf(World w, object c) =>
@@ -1821,7 +1831,7 @@ namespace PaidLeave.Sim
             {
                 d.beatDone = true;
                 DriverActions.SetState(world, "reaching");
-                world.events.Add(new SimEvent { t = world.t, type = "reach" });
+                world.events.Add(ReachIn.Event(world));
             }
             PartDone(world);
             return BETWEEN;
@@ -2128,6 +2138,13 @@ namespace PaidLeave.Sim
             var asks = ListOf(def.@if);
             // An ordinary conversation doesn't start over a drawn gun, or once somebody has been hurt.
             var plain = def.when == null && !asks.Exists(x => LATE.Contains(x));
+            // Nor does small talk in handcuffs with somebody who has just been shot ("What's your real name?").
+            if (world.incident.real == null
+                && (def.with ?? "driver") == "driver"
+                && world.driver.wounded
+                && asks.Contains("cuffed")
+                && !asks.Contains("shot"))
+                return false;
             if (plain && s.rough) return false;
             if (ArmedPlayer(world) && plain && def.ignores?.Contains("gun") != true)
             {

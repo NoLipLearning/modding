@@ -77,6 +77,8 @@ namespace PaidLeave.Core
         /// Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order).
         void SetCivilians(List<CivilianDef> defs, List<ILook> looks);
         /// Builds one body ahead of time for a call the unit is driving to (hidden until the call uses it). True when it built one.
+        bool Soon { set; }
+        bool MakeNext(TypesFrame f, OfficerFrame eye);
         bool PrewarmBody(IReadOnlyList<ILook> looks);
         /// Sculpts one part (a head, a trunk) these people will need, so no frame has a whole body to do. False when none is missing.
         bool PrewarmShapes(IReadOnlyList<ILook> looks);
@@ -168,14 +170,17 @@ namespace PaidLeave.Core
         void Set(int weapon, double aim, double recoil, double bobX, double bobY, bool flashlight, double reload, double dt, double tick);
         /// Where the view points, how fast you move, how close a wall is, and how near whatever the flashlight lands on. Before `Set`.
         void Moving(double yaw, double pitch, double speed, double wall, double beam, double fx);
+        /// What they have on, for riot gear seen from inside. Before `Set`.
+        void Wearing(List<string> worn);
         /// A fright (shot at, hit): the hands shake for a few seconds. 0 to 1.
         void Rattle(double amount);
         /// Skin and glove colours of the officer's hands.
         void SetHandLook(HandLook look);
         /// Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. After `Set`, like all below.
         void CamOff(double lower, double reach, double press);
-        /// The big hook, `u` seconds after its wind-up started (negative = none).
-        void Punch(double u, string hand);
+        void NoHands();
+        /// A punch, `u` seconds after its wind-up started (negative = none). `blow`: jab, cross or haymaker (Combo.cs), or null for the old hook.
+        void Punch(double u, string hand, string blow = null);
         /// Both hands shove forward, `u` seconds after the shove (negative = none).
         void Shove(double u);
         /// The arm gestures (door, radio, cuffs, point...); empty hides them.
@@ -232,6 +237,8 @@ namespace PaidLeave.Core
         /// A burst from `nozzle` that fills the rules' own cone: from `eye` along `dir`, `range` metres long and `cone` radians either side.
         /// `powder`: a handful of something in this colour instead; `thick`: how much of it.
         void Fired(Vector3 nozzle, Vector3 eye, Vector3 dir, double range, double cone, int? powder = null, double? thick = null);
+        /// A stream of something wet; `range` and `cone`: where it stings.
+        void Squirt(PaidLeave.Replay.Stream s, double range = 0, double cone = 0);
         void Update(double dt, Vector3 eye);
         void Clear();
     }

@@ -186,15 +186,18 @@ namespace PaidLeave.Sim
             // The site's own cars, lamps and rooms join the shared map for this call.
             var onSite = SharedLevel.SiteLevel(level, site);
             // A story mission can bring its own sky (a daytime call on the night map).
-            var lv = incident.env != null
+            var lv = SharedTimeOfDay.OwnSky(incident.env, incident.clock)
             && opts.patrol != true
             && opts.inShift != true
                 ? new Level(onSite) { env = incident.env }
                 : onSite;
             var at = new ParkedCarWorld { level = lv, site = site };
+            if (opts is WorldOpts { crowds: true, mobs: null } mine && opts.patrol != true)
+                mine.mobs = Gather.Plans(lv, incident, opts, RolePoint(at, incident.roles.officer?.start, "playerStart"), RolePoint(at, incident.roles.driver.seat, "driverSeat"));
+            incident = Hours.At(Mobs.Incident(incident, Mobs.Of(opts)), opts.time);
             // The walking grid for this call's level, built now while the call loads rather than the first
             // time someone walks somewhere (which stalled a frame mid-call).
-            Nav.NavGrid(lv);
+            Nav.Ahead(lv);
             var locks = incident.lockedDoors ?? new List<string>();
             var sticks = incident.stickyDoors ?? new List<string>();
             var onFoot = incident.roles.driver.onFoot == true;
@@ -378,6 +381,7 @@ namespace PaidLeave.Sim
             StageRules.StartStage(world);
             DriverPile.StartPile(world);
             FpvRules.PlaceFpv(world);
+            Mobs.Begin(world);
             if (opts.horde == true) Horde.StartHorde(world);
             return world;
         }
@@ -638,8 +642,9 @@ namespace PaidLeave.Sim
                                 : ActScene.ActInput(world, i, inputs.At(i) ?? IdleInput(o));
                             var input = ExtinguisherRules.HoldExtinguisher(
                                 world,
-                                HoseHoldRules.HoldHose(world, Grab.UpdateGrab(world, i, keyed))
+                                HoseHoldRules.HoldHose(world, Scuffle.Update(world, i, Grab.UpdateGrab(world, i, keyed)))
                             );
+                            input = Protest.Hands(world, input);
                             var seated = VehicleRules.UpdateSeated(world, input);
                             if (!seated) Player.UpdateOfficerMovement(world, input);
                             OfficerWounds.UpdateWounds(world, input);
@@ -653,6 +658,7 @@ namespace PaidLeave.Sim
                                     world,
                                     seated ? new PlayerInput(input) { fire = false, shove = false } : input
                                 );
+                            if (world.opts.patrol == true && StreetWork.Press(world, input.ask)) input = new PlayerInput(input) { ask = null };
                             // A talk key pressed while he is still mid-line is kept and said when he finishes.
                             var pressed = world.opts.patrol == true
                                 ? (ITalkKeysPressed)new Tag()
@@ -703,7 +709,7 @@ namespace PaidLeave.Sim
                                 );
                             if (keys.spokenAsk == true) world.floor.spokenAsk = null;
                             // Plan 13 step 11: in the horde arena the use key picks up things to swing.
-                            if (world.horde != null && Horde.HordePickUp(world, input.interact && !o.lastInteract))
+                            if (world.horde != null && (Protest.PutOn(world, input.interact && !o.lastInteract) || Horde.HordePickUp(world, input.interact && !o.lastInteract)))
                                 o.lastInteract = input.interact;
                             else
                                 Suspects.AsSuspect(
@@ -732,6 +738,11 @@ namespace PaidLeave.Sim
             MessRules.UpdateMess(world);
             PursuitTries.UpdateTries(world);
             Traffic.UpdateWalkers(world);
+            if ((world.opts as WorldOpts)?.crowds == true)
+            {
+                Gather.Follow(world);
+                Gather.Apart(world);
+            }
             Fires.UpdateFires(world);
             FireCrewRules.UpdateFireCrew(world);
             SmokeRules.UpdateSmoke(world);
@@ -751,6 +762,7 @@ namespace PaidLeave.Sim
                 BrainAttach.FeedBrains(world);
                 Bleed.UpdateBleed(world);
                 HandsOn.StepBlind(world);
+                Coughs.Step(world);
                 Bodies.StepBodies(world);
                 Tumble.StepTumble(world);
                 Recorder.RecordFrame(world);
@@ -780,6 +792,7 @@ namespace PaidLeave.Sim
                     StopRules.UpdateStop(world);
                     CiviliansAi.UpdateCivilians(world);
                     Horde.UpdateHorde(world);
+                    Mobs.Update(world);
                     Heat.UpdateHeat(world);
                 },
                 false
@@ -836,7 +849,7 @@ namespace PaidLeave.Sim
             StageRules.SettleFaces(world);
             if (world.incident.real == null) DialogueAttention.UpdateAttention(world);
             MissionRules.UpdateMission(world);
-            Nudge.UpdateNudge(world, inputs);
+            if (!Protest.On(world)) Nudge.UpdateNudge(world, inputs);
             ShotsFiredRules.UpdateShotsFired(world);
             ClosingRules.UpdateClosing(world);
             DialogueFloor.UpdateFloor(world);
@@ -845,6 +858,7 @@ namespace PaidLeave.Sim
             DialogueSilence.UpdateSilence(world);
             DialogueUnasked.UpdateUnasked(world);
             HandsOn.StepBlind(world);
+            Coughs.Step(world);
             Bleed.UpdateBleed(world);
             BrainAttach.FeedBrains(world);
             Bodies.StepBodies(world);
@@ -872,7 +886,8 @@ namespace PaidLeave.Sim
                 Js.Spread((world.fireCrew?.men ?? new List<FireMan>()).ConvertAll<IWho>(x4 => x4)),
                 Js.Spread(world.k9 != null ? new List<IWho> { world.k9.handler } : new List<IWho>()),
             })
-                Lift(p.pos);
+                // (Somebody flying about in a balloon is the one who doesn't stand.)
+                if (!((p as Civilian)?.suit?.act == "fly")) Lift(p.pos);
             // On the medics' stretcher: that much above the slope. In the ambulance: out of sight.
             var e = world.ems;
             foreach (var id in e != null

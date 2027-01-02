@@ -14,25 +14,31 @@ namespace PaidLeave.GameSound
         public sealed class Job
         {
             public bool Radio, Urgent;
+            /// Dispatch answers the officer: it waits only for what is being said as it comes in, not for the scene to fall quiet, and talk that
+            /// starts after it doesn't cut it off. (In a talk without a pause it waited until the backup it promised was there.)
+            public bool Answer;
             public string Who, Text;
             public Func<Spoken> Play;
             /// Cuts the sound short (only while it plays). `Done`: once, when it is over for whatever reason.
             public Action Stop, Done;
             /// How long the scene has to have been quiet before it starts (s); longer each time it is said again.
             public double Quiet;
-            /// For a line worth hearing whole: when people start talking over most of it, it is said again from the top at the next
-            /// quiet moment, and this is told.
+            /// For a line worth hearing: when people talk over it as it has only just begun, it is said again from the top at the next quiet
+            /// moment. This is told twice: null as it is cut off, and what plays when it starts again.
             public Action<Spoken> Again;
+            /// It is no longer true: asked before it starts, and then it isn't said at all.
+            public Func<bool> Gone;
             /// Told what started playing; null when the line was replaced, went stale or was cleared.
             public Action<Spoken> Then;
         }
-        /// A line cut off with less than this share of it heard is said again, at most so often, and never this long after it was due.
-        const double HeardEnough = 0.6, AgainWithin = 30;
+        /// A line cut off with less than this share of it heard is said again, at most so often, and never this long after it was due. (Its caption
+        /// is read long before that: at more than half, dispatch read out the same plate twice.)
+        const double HeardEnough = 0.25, AgainWithin = 30;
         const int AgainMax = 2;
         public const double VoiceGap = 0.25;
         const double StaleAfter = 6;
 
-        sealed class Item { public Job Job; public double At; public int Tries; }
+        sealed class Item { public Job Job; public double At, Due; public int Tries; }
         sealed class Current { public Item Item; public double From, Length; }
         readonly Func<double> now;
         readonly Action<double, Action> after;
@@ -49,6 +55,7 @@ namespace PaidLeave.GameSound
         public void Reserve(double seconds)
         {
             reservedUntil = now() + seconds;
+            if (cur?.Item.Job.Answer == true) return;
             if (cur != null) Finish(cur, true, true);
             else Pump();
         }
@@ -57,7 +64,7 @@ namespace PaidLeave.GameSound
 
         public void Add(Job job)
         {
-            var item = new Item { Job = job, At = now() };
+            var item = new Item { Job = job, At = now(), Due = reservedUntil };
             if (!job.Radio) Drop(q => !q.Job.Radio && q.Job.Who == job.Who);
             if (job.Urgent)
             {
@@ -76,6 +83,8 @@ namespace PaidLeave.GameSound
             if (cur != null && (!radioOnly || cur.Item.Job.Radio)) Finish(cur, true);
             if (!radioOnly) freeAt = reservedUntil = 0;
         }
+        /// What dispatch still has waiting is old news, all but what `keep` says: it never goes stale by itself and would be read out during the next call.
+        public void ForgetRadio(Predicate<string> keep) => Drop(q => q.Job.Radio && !keep(q.Job.Text));
         public bool Busy => cur != null || reservedUntil > now();
 
         void Pump()
@@ -84,15 +93,20 @@ namespace PaidLeave.GameSound
             var t = now();
             queue.RemoveAll(q =>
             {
+                if (q.Job.Gone?.Invoke() == true)
+                {
+                    if (q.Tries == 0) Tell(q, null);
+                    return true;
+                }
                 if (q.Tries > 0) return !(t - q.At <= AgainWithin);
                 if (q.Job.Radio || q.Job.Urgent || t - q.At <= StaleAfter) return false;
                 Tell(q, null);
                 return true;
             });
             if (queue.Count == 0) return;
-            var next = queue[0];
+            var next = queue[0].Job.Urgent ? queue[0] : queue.Find(q => q.Job.Answer) ?? queue[0];
             var quiet = reservedUntil > 0 && !next.Job.Urgent ? next.Job.Quiet * (1 + next.Tries) : 0;
-            var ready = Math.Max(reservedUntil + quiet, next.Job.Urgent ? 0 : freeAt);
+            var ready = Math.Max(next.Job.Answer ? Math.Min(next.Due, reservedUntil) : reservedUntil + quiet, next.Job.Urgent ? 0 : freeAt);
             if (t < ready)
             {
                 if (wake != 0 && wake <= ready) return;
@@ -105,7 +119,7 @@ namespace PaidLeave.GameSound
                 });
                 return;
             }
-            queue.RemoveAt(0);
+            queue.Remove(next);
             var mine = cur = new Current { Item = next, From = t };
             var spoken = next.Job.Play();
             if (next.Tries > 0) next.Job.Again?.Invoke(spoken);
@@ -125,6 +139,7 @@ namespace PaidLeave.GameSound
             if (talk && job.Again != null && c.Item.Tries < AgainMax && t - c.From < c.Length * HeardEnough && t - c.Item.At < AgainWithin)
             {
                 c.Item.Tries++;
+                job.Again(null);
                 queue.Insert(0, c.Item);
             }
             freeAt = t + (job.Radio ? 0.1 : VoiceGap);

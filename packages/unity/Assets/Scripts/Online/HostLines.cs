@@ -68,11 +68,18 @@ namespace PaidLeave.Online
         public void StopLan()
         {
             door?.Stop();
-            foreach (var line in guests.Keys) line.Drop();
+            // Told so, or the friends would look at a frozen call for the ten minutes their seat is kept.
+            foreach (var line in guests.Keys) line.Close(FromRulesOnline.TakenOver, "the host closed the room");
             guests.Clear();
             (door, rooms, at) = (null, null, null);
         }
-        public void Dispose() => StopLan();
+        /// The game closes: the goodbyes get a moment to go out.
+        public void Dispose()
+        {
+            var any = guests.Count > 0;
+            StopLan();
+            if (any) Thread.Sleep(100);
+        }
 
         /// This computer's address on the home network; the usual kinds first.
         static string Address()

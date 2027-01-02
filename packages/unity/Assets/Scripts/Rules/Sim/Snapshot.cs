@@ -90,9 +90,16 @@ namespace PaidLeave.Sim
                 officers = officers,
                 level = SharedLevel.SiteLevel(level, site),
                 site = site,
-                incident = rest.opts.horde == true ? (IIncident)Horde.HordeIncident(incident) : incident,
+                incident = Mobs.Incident(rest.opts.horde == true && !Protest.Asked(rest.opts) ? (IIncident)Horde.HordeIncident(incident, (rest.opts as WorldOpts)?.crowds == true) : incident, Mobs.Of(rest.opts)),
                 rng = rng,
                 rngFx = rngFx,
+                toppled = rest.toppled,
+                knocked = rest.knocked,
+                scuffle = rest.scuffle,
+                scuffled = rest.scuffled,
+                grabbed = rest.grabbed,
+                handsTold = rest.handsTold,
+                handsNo = rest.handsNo,
             };
         }
     }

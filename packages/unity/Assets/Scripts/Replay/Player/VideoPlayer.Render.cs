@@ -34,7 +34,9 @@ namespace PaidLeave.Replay
         /// The security shot for this moment, when the director cut to one and the camera sees it all.
         FixedShot SecurityAt(Frame f, Officer fo)
         {
-            if (call.securityTag == null || Bare || plan.secCuts == null) return null;
+            if (Bare) return null;
+            if (OutNow() is { } down) return down.Look(this);
+            if (call.securityTag == null || plan.secCuts == null) return null;
             var i = plan.secCuts.FindIndex(c => Within(c, t));
             if (i < 0) return null;
             var own = ReplayLens.Place != null;
@@ -47,6 +49,87 @@ namespace PaidLeave.Replay
                 fo = CamOf(first);
             }
             return secShots[key] = FixedCams.PlaceSecurityCam(scene.Street, new[] { fo.pos.At(1.2), fo.pos.At(1.7), f.driver.pos.At(1.2), f.driver.pos.At(1.7) });
+        }
+
+        /// A stretch in which the officer with the camera stays down. His lens shows the floor, or the back of whoever stands in front of
+        /// it, so after a moment the picture goes to a camera under the ceiling.
+        sealed class OutCold
+        {
+            const double Sinks = 2.6, Short = 7;
+            public double from, to;
+            public Officer at;
+            public Frame seen;
+            bool looked;
+            FixedShot shot;
+            /// Somebody tased or winded is up again before it is worth it.
+            public bool Holds(double t) => t >= from + Sinks && t <= to && to - from > Short;
+            public FixedShot Look(VideoPlayer p)
+            {
+                if (looked) return shot;
+                looked = true;
+                V3 him = at.pos.At(0.5), you = seen.driver.pos.At(1.2);
+                var near = Num.Hypot(him.x - you.x, him.z - you.z) < 9;
+                return shot = (near ? FixedCams.PlaceSecurityCam(p.scene.Street, new[] { him, you }) : null) ?? FixedCams.PlaceSecurityCam(p.scene.Street, new[] { him });
+            }
+        }
+        readonly Dictionary<int, List<OutCold>> outs = new Dictionary<int, List<OutCold>>();
+        /// The stretch the video is in, when it is time for the other camera. Whoever asked for the bodycam keeps it.
+        OutCold OutNow()
+        {
+            if (angle == "body") return null;
+            if (!outs.TryGetValue(camIdx, out var all))
+            {
+                outs[camIdx] = all = new List<OutCold>();
+                OutCold now = null;
+                foreach (var f in rec.frames)
+                {
+                    var o = CamOf(f);
+                    if (o.alive || o.seated == true) { now = null; continue; }
+                    if (now == null) all.Add(now = new OutCold { from = f.t });
+                    now.to = f.t;
+                    // (Where he has come to rest, a moment after the fall.)
+                    if (f.t <= now.from + 2.6 || now.at == null) (now.at, now.seen) = (o, f);
+                }
+                if (now != null) now.to = double.MaxValue;
+            }
+            return all.Find(x => x.Holds(t));
+        }
+        /// How long the picture has come from that other camera.
+        double ceiling;
+        const double Ceiling = 5;
+        /// Where the video goes on once that view has been seen, when he stays down to the end: just before the next still, shot or words of the
+        /// narrator, or at the end. Not for a viewer who chose this officer's camera while others were there.
+        double? Onwards(double dt)
+        {
+            if (Bare || t >= plan.duration - 0.5 || DashActive || DogActive || !(OutNow() is { } down)) { ceiling = 0; return null; }
+            if (down.Look(this) != null && (ceiling += dt) < Ceiling) return null;
+            if (down.to < double.MaxValue || sound.Now < narrating || rec.officers != null && !autoCam) return null;
+            var next = plan.duration - 0.01;
+            if (fi < plan.freezes.Count) next = Math.Min(next, plan.freezes[fi].t - 0.7);
+            if (vi < plan.voiceovers.Count) next = Math.Min(next, plan.voiceovers[vi].t - 0.7);
+            if (plan.shots?.Find(s => s.t > t) is { } bang) next = Math.Min(next, bang.t - 0.7);
+            return next > t + 0.3 ? next : (double?)null;
+        }
+
+        // Blood lands on the glass of one camera, and stays there when the picture changes to another.
+        readonly string[] dropOn = new string[BodycamPass.LensDrops];
+        readonly float[] dropAge = new float[BodycamPass.LensDrops], dropsHere = new float[BodycamPass.LensDrops * 4];
+        string glass = "";
+        float[] DropsOn(string now)
+        {
+            var all = picture.LensDrops;
+            if (all == null) return null;
+            for (var i = 0; i < dropOn.Length; i++)
+            {
+                var age = all[i * 4 + 3];
+                // (It fell before this picture, so on the camera of the one before.)
+                if (age >= 0 && (dropOn[i] == null || age < dropAge[i])) dropOn[i] = glass;
+                if (age < 0) dropOn[i] = null;
+                dropAge[i] = age;
+                for (var k = 0; k < 4; k++) dropsHere[i * 4 + k] = k == 3 && dropOn[i] != now ? -1 : all[i * 4 + k];
+            }
+            glass = now;
+            return dropsHere;
         }
 
         /// How far round the reconstruction's camera is: 0 to 1.
@@ -67,12 +150,16 @@ namespace PaidLeave.Replay
         /// The picture of this moment.
         public void Render(double dt)
         {
-            if (plan == null || rec == null || review == null) return;
             if (show != null && show.el < FromRules.ReelCardS)
             {
-                picture.ReelCard(CardOf(show.parts, show.k, true), show.el, FromRules.ReelCardS);
+                RenderCard(show);
                 return;
             }
+            if (plan == null || rec == null || review == null) return;
+            RenderFootage(dt);
+        }
+        void RenderFootage(double dt)
+        {
             FollowCut();
             var cam = Cam3D;
             var reconstruction = phase == "play" ? frozen?.orbit : null;
@@ -194,15 +281,14 @@ namespace PaidLeave.Replay
             picture.Show(cam, new PostParams
             {
                 damage = Damage, angVel = TurnSpeed(), rollShutter = 0,
-                flash = flight != null ? flight.flight == 1 ? 0.26 * Math.Exp(-flight.after * 28) : 0.35 * Math.Exp(-flight.flight * 35) : orbit ? 0 : flash,
+                flash = flight != null ? flight.flight == 1 ? 0.26 * Math.Exp(-flight.after * 28) : 0.35 * Math.Exp(-flight.flight * 35) : 0,
                 recon = orbit && flight == null,
                 fade = camOff?.black == true || dark && !secOn ? 1 : 0,
-                drops = picture.LensDrops, smoke = picture.SmokeSeen(f, cam),
+                drops = DropsOn(dog ? "dog" : dashOn ? "dash" : secOn ? "sec" : drone != null ? "drone" : "body" + camIdx), smoke = picture.SmokeSeen(f, cam),
                 muck = bodycam ? rules.MuckAt(rec.events, camIdx, t) : null,
                 wet = bodycam ? Math.Max(0, 1 - Math.Max(0, t - wetAt) / FromRules.WetS) : 0,
             }, dt);
             cutaway.Restore();
-            flash = Math.Max(0, flash - dt * 10);
             shotNow = dog ? "dog" : dashOn ? "dash" : secOn ? "sec" : "body";
             faceBlurred = picture.Overlay(new OverlayState
             {
@@ -219,7 +305,7 @@ namespace PaidLeave.Replay
                 spot = (part, si) => Spot(f, cam.pos, part, si ?? 0),
                 camOff = camOff is CamOffLook o ? new OverlayState.CamOffLook { glitch = o.glitch, black = o.black, rec = o.rec } : null,
                 dark = dark && !secOn, later = dark ? FromRules.LaterAt(rec.events, t) : null,
-                faceBlur = page.FaceBlur, caption = call.caption, clip = Bare,
+                faceBlur = page.FaceBlur, captionPx = page.CaptionPx, caption = call.caption, clip = Bare,
             });
             if (Bare) return;
             page.Update(new VideoButtons
@@ -261,8 +347,9 @@ namespace PaidLeave.Replay
             if (flight != null) cutaway.Clear(eye, new[] { flight.tip, flight.end });
             else if (ReplayLens.Place != null || orbitT < cutAt || orbitT - cutAt >= Cutaway.Every)
             {
+                var fresh = cutAt < 0 || orbitT < cutAt;
                 cutAt = orbitT;
-                cutaway.Clear(eye, focus);
+                cutaway.Circle(eye, focus, fresh);
             }
             else cutaway.Again();
         }

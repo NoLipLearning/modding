@@ -266,6 +266,17 @@ namespace PaidLeave.Front
         /// What the page itself hears of the mouse, for those who draw with it (the level editor). False: somebody said not to go on.
         static bool Mouse(string type, int button = 0, double by = 0) => over.Tell(type, new Happening { Button = button, DeltaY = by, ClientX = x, ClientY = y });
 
+        /// The least room a menu is laid out for (`ROOM` in uiScale.ts).
+        const double RoomW = 1060, RoomH = 660;
+        /// How many dots of the screen go into one step of the page, as a browser has it. On a Mac that is two on every sharp screen, whatever its
+        /// dots per inch (Eric, Jan 2: counted from the inch it was 2.75, so his menus were over a third too large and did not fit). Never so many
+        /// that a menu has less room than it needs.
+        public static double Dots(double w, double h, double dpi, bool mac)
+        {
+            if (!(dpi > 150)) return 1;
+            var dots = mac ? 2 : Math.Round(dpi / 96 * 4) / 4;
+            return Math.Max(1, Math.Min(dots, Math.Min(w / RoomW, h / RoomH)));
+        }
         /// How big the window is, in the units a browser counts in; `dots`: dots of the screen for each of them.
         public static void Size(double w, double h, double dots = 1)
         {
@@ -276,6 +287,9 @@ namespace PaidLeave.Front
             Doc.Changed = true;
             Clock.Settle();
         }
+        /// How far the mouse came, in the units a browser tells it in, from what Unity says. That has nothing to do with how sharp the screen is or
+        /// how large the window. On a Mac Unity gives a quarter of it, by design (its issue UUM-148888).
+        public static (double dx, double dy) Came(double x, double y, bool mac) => mac ? (x * 4, -y * 4) : (x, -y);
         /// The mouse is there now, and came this far. While the game holds the mouse (`Held`), only the way counts.
         public static void Move(double toX, double toY, double dx = 0, double dy = 0)
         {

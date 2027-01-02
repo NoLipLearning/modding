@@ -144,15 +144,18 @@ namespace PaidLeave.Sim
         };
 
         /// <summary>Fills {name} placeholders from `vars`; unknown names are left as they are.</summary>
-        public static string FillText(string text, Table<string> vars, bool piece = false)
+        public static string FillText(string text, Table<string> vars, bool piece = false) => FillText(text, k => vars[k], piece);
+
+        public static string FillText(string text, System.Func<string, string> vars, bool piece = false)
         {
+            if (text.IndexOf('{') < 0) return text;
             // A value that opens a sentence gets its capital letter ("Honestly? Nothing.").
             // One that ends its own sentence takes the line's full stop with it ("Small ones." not "Small ones..").
             return text.Replace1(
                 Js.Re(@"\{(\w+)\}([.,!?]?)", "g"),
                 (_, k, after, at) =>
                 {
-                    var known = vars[k];
+                    var known = vars(k);
                     if (known == null) return $"{{{k}}}{after}";
                     var v = Js.Re(@"[.!?]$", "").IsMatch(known)
                     && Js.Truthy(after)

@@ -98,6 +98,8 @@ namespace PaidLeave.Core
         public void SetExtras(List<ILook> looks) => views.SetExtras(looks);
         public void SetTeammates(IReadOnlyList<string> names, int me, IReadOnlyList<ILook> looks) => views.SetTeammates(names, me, looks);
         public void SetBig(bool on) => views.SetBig(on);
+        public bool Soon { set => views.Soon = value; }
+        public bool MakeNext(TypesFrame f, OfficerFrame eye) => views.MakeNext(f, eye);
         public bool PrewarmBody(IReadOnlyList<ILook> looks) => views.PrewarmBody(looks);
         public bool PrewarmShapes(IReadOnlyList<ILook> looks) => views.PrewarmShapes(looks);
         public bool PrewarmBig(IReadOnlyList<ILook> looks) => views.PrewarmBig(looks);
@@ -147,8 +149,8 @@ namespace PaidLeave.Core
         public void WarmShadows() => screen.WarmShadows();
         public void Render(Scene scene, PerspectiveCamera camera, R.PostParams post, double dt)
         {
-            views.BeforeDraw(camera);
-            screen.Render(scene, camera, post, dt);
+            using (Timed.Of("scene: before drawing")) views.BeforeDraw(camera);
+            using (Timed.Of("scene: to the graphics card")) screen.Render(scene, camera, post, dt);
         }
     }
 
@@ -180,10 +182,12 @@ namespace PaidLeave.Core
         public bool TaserArc => rig.TaserArc;
         public int PistolLanded => rig.PistolLanded;
 
+        public void Wearing(List<string> worn) => rig.Wearing(worn);
         public void Rattle(double amount) => rig.Rattle(amount);
         public void SetHandLook(HandLook look) => rig.SetHandLook(look);
         public void CamOff(double lower, double reach, double press) => rig.CamOff(lower, reach, press);
-        public void Punch(double u, string hand) => rig.Punch(u, hand);
+        public void NoHands() => rig.NoHands();
+        public void Punch(double u, string hand, string blow = null) => rig.Punch(u, hand, blow);
         public void Shove(double u) => rig.Shove(u);
         public void Gesture(List<HandPose> poses)
         {
@@ -211,6 +215,7 @@ namespace PaidLeave.Core
             new PaidLeave.People.Cuffing(world).Install();
             new PaidLeave.People.Pull(world).Install();
             if (haul) new PaidLeave.People.Hauling(world).Install();
+            if (haul) new PaidLeave.People.Clinch(world).Install();
         }
 
         static List<HandPose> Poses(IReadOnlyList<PaidLeave.People.HandPose> all)
@@ -278,6 +283,7 @@ namespace PaidLeave.Core
         public MistLink(R.ISprayMist mist) => this.mist = mist;
         public void Fired(Vector3 nozzle, Vector3 eye, Vector3 dir, double range, double cone, int? powder = null, double? thick = null) =>
             mist.Fired(PlayLinks.V(nozzle), PlayLinks.V(eye), PlayLinks.V(dir), range, cone, powder, thick);
+        public void Squirt(R.Stream s, double range = 0, double cone = 0) => mist.Squirt(s, range, cone);
         public void Update(double dt, Vector3 eye) => mist.Update(dt, PlayLinks.V(eye));
         public void Clear() => mist.Clear();
     }

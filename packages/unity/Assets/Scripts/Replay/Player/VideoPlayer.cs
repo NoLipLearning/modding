@@ -54,7 +54,7 @@ namespace PaidLeave.Replay
         (double by, double at)? jumped;
         double orbitT;
         readonly List<Caption> captions = new List<Caption>();
-        double lastHit = -99, flash;
+        double lastHit = -99;
         bool active;
         /// Rendering a clip: steady normal speed, no buttons.
         bool clipMode;
@@ -218,13 +218,13 @@ namespace PaidLeave.Replay
             phaseT = 0;
             frozen = null;
             lastHit = wetAt = -99;
-            flash = 0;
             scene.ResetGore();
             tools.Reset();
             captions.Clear();
             ei = 0;
             impactSteps = 0;
             delayImpact = DelayedShot(hold, t);
+            passed = ceiling = 0;
             ApplyUpTo(t, false);
             delayImpact = null;
             fi = plan.freezes.FindIndex(f => f.t > t + 1e-6);
@@ -240,6 +240,7 @@ namespace PaidLeave.Replay
         void JumpCut(double to)
         {
             jumped = (to - t, to);
+            passed = t;
             ApplyUpTo(to, false);
             t = to;
             while (vi < plan.voiceovers.Count && plan.voiceovers[vi].t <= t) vi++;
@@ -298,6 +299,8 @@ namespace PaidLeave.Replay
             call = rules.Open(r);
             tools.SetLevel(call);
             secShots.Clear();
+            outs.Clear();
+            ceiling = 0;
             fallen = null;
             var car = r.officers != null ? null : call.props.Find(p => p.id == "patrol");
             dash = car != null ? (car.pos, car.rotY ?? 0) : ((V3, double)?)null;
@@ -404,8 +407,8 @@ namespace PaidLeave.Replay
         /// Goes on by `dt` real seconds.
         public void Tick(double dt)
         {
-            if (plan == null || rec == null) return;
             if (show != null) { TickShow(show, dt); return; }
+            if (plan == null || rec == null) return;
             if (!paused) Advance(dt);
             var on = active && !paused && phase == "play" && frozen == null && !FromRules.DarkAt(rec.events, t);
             var speed = FromRules.SpeedAt(plan, t);
@@ -436,6 +439,7 @@ namespace PaidLeave.Replay
             }
             var skip = FromRules.SkipAt(plan, t);
             if (skip != null) { JumpCut(skip[1]); return; }
+            if (Onwards(dt) is { } next) { JumpCut(next); return; }
             var t1 = Math.Min(plan.duration, t + dt * FromRules.SpeedAt(plan, t));
             var nf = fi < plan.freezes.Count ? plan.freezes[fi] : null;
             if (nf != null && t1 >= nf.t) t1 = nf.t;

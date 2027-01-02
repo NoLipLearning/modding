@@ -219,10 +219,11 @@ namespace PaidLeave.GameSound
             }
             return clip;
         }
-        static float[] MakeCurve(double drive)
+        /// `loud`: how much louder than itself a quiet sound comes out (as much as `drive` if not said).
+        static float[] MakeCurve(double drive, double? loud = null)
         {
             var curve = new float[2048];
-            for (var i = 0; i < curve.Length; i++) curve[i] = (float)Math.Tanh(i / 2048.0 * 2 * drive - drive);
+            for (var i = 0; i < curve.Length; i++) curve[i] = (float)(Math.Tanh(i / 2048.0 * 2 * drive - drive) * (loud ?? drive) / drive);
             return curve;
         }
 
@@ -273,7 +274,8 @@ namespace PaidLeave.GameSound
         static Gain MicChain(Desk d, Node from)
         {
             var shaper = d.Shaper();
-            shaper.Curve = MakeCurve(2.2);
+            // As loud as it always was (2.2), but bent half as hard: at 2.2 a voice at full strength came out rough, like a robot.
+            shaper.Curve = MakeCurve(1.2, 2.2);
             var comp = d.Squeeze();
             comp.Threshold.Value = -18;
             comp.Ratio.Value = 8;

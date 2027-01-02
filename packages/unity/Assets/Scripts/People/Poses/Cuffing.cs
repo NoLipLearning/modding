@@ -44,6 +44,8 @@ namespace PaidLeave.People
             public double t, w, prog;
             /// The officer's right hand has the arm on that side of him, whichever of the man's own it is.
             public bool crossed, over;
+            /// The cuffs are coming off: the same hands and the same way, and the bracelets open one after the other.
+            public bool off;
             /// Are his arms ours to move?
             public bool free;
             public readonly float[] o = new float[Grip.Out];
@@ -86,6 +88,9 @@ namespace PaidLeave.People
             return o.alive && o.cuffProg > 0 ? Math.Max(0.001, o.cuffProg - (w.t - t) * g.rate) : 0;
         }
 
+        /// How far the cuffs are off: a tap of the key (StreetStop.TAP) is not that yet.
+        static double Off(double prog) => Math.Max(0, (prog - StreetStop.TAP) / (1 - StreetStop.TAP));
+
         static Driver Suspect(World w, int id) => id == 0 ? w.driver : id <= w.extras.Count ? w.extras[id - 1] : null;
         static Vec3 Spot(World w, int id) => id < Holds.WALKER_ID ? Suspect(w, id)?.pos : id - Holds.WALKER_ID < w.walkers.Count ? w.walkers[id - Holds.WALKER_ID].pos : null;
         static bool InCuffs(World w, int id) => id < Holds.WALKER_ID ? Suspect(w, id)?.state == "cuffed" : StreetStop.InCuffs(w.walkers[id - Holds.WALKER_ID]);
@@ -117,7 +122,7 @@ namespace PaidLeave.People
         {
             if (id >= Holds.WALKER_ID) return w.walkers[id - Holds.WALKER_ID].stop?.mood == "stand" ? 0.45 : 0.2;
             var d = Suspect(w, id);
-            if (d.state == "struggling") return 1;
+            if (d.state == "struggling" || w.scuffle?.si == id) return 1;
             var sour = Math.Max(0, Math.Min(0.6, (60 - d.compliance) / 80)) + (d.temper.kind == "hostile" ? 0.25 : 0);
             // He is about to rip himself loose, and it shows a moment before.
             var tears = id == 0 && DriverTwists.HasTwist(w, "pullAway") ? Math.Max(0, prog - 0.2) * 2.6 : 0;
@@ -192,14 +197,21 @@ namespace PaidLeave.People
             }
             all.TryGetValue(id, out var g);
             var oi = g != null && !g.over && g.oi < w.officers.Count && w.officers[g.oi].cuffProg != 0 ? g.oi : Holder(w, id);
-            if (g == null && (oi < 0 || cuffed)) return false;
-            if (g != null && (g.t > f.t || f.t - g.t > 0.4 || g.over && oi >= 0 && !cuffed))
+            // In cuffs already and a key in the lock. A tap of the key is for something else, so not at once.
+            bool Key() => cuffed && id >= Holds.WALKER_ID && oi >= 0 && Off(Progress(w, oi, f.t)) > 0;
+            if (g == null && (oi < 0 || cuffed && !Key())) return false;
+            Held again = null;
+            if (g != null && (g.t > f.t || f.t - g.t > 0.4 || g.over && oi >= 0 && (!cuffed || Key())))
             {
+                // Hold of him again before the officer had come up: on from where his lens is.
+                if (g.t <= f.t && f.t - g.t <= 0.4 && g.oi == oi) again = g;
                 all.Remove(id);
                 g = null;
-                if (oi < 0 || cuffed) return false;
+                if (oi < 0 || cuffed && !Key()) return false;
             }
-            var prog = g?.over == true || cuffed ? 0 : oi >= 0 ? Progress(w, oi, f.t) : 0;
+            var off = g?.off ?? cuffed;
+            var prog = g?.over == true || cuffed && !off ? 0 : oi >= 0 ? Progress(w, oi, f.t) : 0;
+            if (off) prog = Off(prog);
             var by = OfficerIn(f, g?.oi ?? oi);
             if (by == null || Spot(w, id) == null) return false;
             var h = who.Bones;
@@ -210,8 +222,13 @@ namespace PaidLeave.People
             _qi.Copy(_q).Invert();
             // A loose body flat on its chest: the arms can be had. On its back they are left where they are, and only the hands go there.
             free = free || _a.Set(0, 0, 1).ApplyQuaternion(_q).y < (g?.free == true ? -0.2 : -0.5);
-            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free };
-            var dt = f.t - g.t;
+            if (g == null) all[id] = g = new Held { id = id, oi = oi, t = f.t, hands = new[] { new OnArm(f.t), new OnArm(f.t) }, free = free, off = off, w = again?.w ?? 0 };
+            if (again != null)
+            {
+                g.look.Copy(again.look);
+                g.lens.Copy(again.lens);
+            }
+            var dt = f.t - (again ?? g).t;
             (g.t, g.free) = (f.t, free);
             if (prog > 0)
             {
@@ -224,16 +241,28 @@ namespace PaidLeave.People
                 var upright = _a.Set(0, 1, 0).ApplyQuaternion(_q).y > 0.6;
                 _look.Copy(g.look);
                 _lens.Copy(g.lens);
+                var back = BACK;
                 // On the ground: from the side of him, not over his head.
                 if (!upright)
                 {
                     var side = _b.Set(1, 0, 0).ApplyQuaternion(_q).SetY(0).Normalize();
                     var on = g.way.MultiplyScalar(0.35).Dot(side) < 0 ? -1 : 1;
                     g.way.AddScaledVector(side, on).Normalize();
-                    g.look.Copy(_o).Add(_a.MultiplyScalar(0.2)).SetY(_o.y + 0.1);
+                    // A medic bent over him too: at the other end of his back from the medic, or their heads meet. Further still
+                    // on this same side, with a counter or a wall across from them.
+                    var medic = w.ems?.medics.Find(m => !m.gone && m.seat == null && V8.Hypot(m.pos.x - _o.x, m.pos.z - _o.z) < 1.3);
+                    var along = 0.2;
+                    if (medic != null)
+                    {
+                        _v.Set(medic.pos.x - _o.x, 0, medic.pos.z - _o.z);
+                        // And his head further back: a brim and a bun need room too.
+                        back = BACK + 0.15;
+                        along = _v.Dot(_a) > -0.4 ? -0.5 : _v.Dot(side) * on < 0.2 ? 0.2 : 0.4;
+                    }
+                    g.look.Copy(_o).Add(_a.MultiplyScalar(along)).SetY(_o.y + 0.1);
                 }
                 else g.look.Copy(_o).AddScaledVector(g.way, 0.2).SetY(_o.y + 0.22);
-                g.lens.Copy(g.look).AddScaledVector(g.way, BACK);
+                g.lens.Copy(g.look).AddScaledVector(g.way, back);
                 g.lens.y = Math.Max(by.pos.y + LOW, Math.Min(by.pos.y + HIGH, g.look.y + LENS_UP));
                 // From standing over him to down beside him in one move, not from one picture to the next.
                 if (g.w > 0)
@@ -265,7 +294,7 @@ namespace PaidLeave.People
             _in[1] = free ? 1 : 0;
             // The picture runs a little behind the rules: for one or two of them they are on and it does not know yet. That is not torn loose.
             var done = cuffed || g.over && InCuffs(w, id);
-            _in[2] = done ? 1 : 0;
+            _in[2] = off && !done ? 2 : done ? 1 : 0;
             (_in[3], _in[4], _in[5]) = ((float)UPPER, (float)FORE, (float)((UPPER + FORE) * 1.2));
             // Crossed, Grip sees him in a mirror: the arm it calls the left one is his right.
             var flip = g.crossed ? -1 : 1;
@@ -289,7 +318,7 @@ namespace PaidLeave.People
                 Put(24 + i * 3);
             }
             (_in[30], _in[31]) = ((float)((h.neck.position.y + Rig.HeadY) * Rig.Scale), 0.25f);
-            host.Hold(id, f.t, (float)prog, free && id < Holds.WALKER_ID && Suspect(w, id).handsBehind, _in, g.o);
+            host.Hold(id, f.t, (float)prog, off || free && id < Holds.WALKER_ID && Suspect(w, id).handsBehind, _in, g.o);
             var o = g.o;
             if (o[27] == 0)
             {
@@ -318,7 +347,13 @@ namespace PaidLeave.People
                 // Once closed, on the forearm exactly as it is drawn.
                 if (prog > 0) hand.p.Lerp(_v.Copy(_b).Lerp(_a, UP), hand.close);
             }
-            if (!cuffed && who is IPerson person)
+            if (off && !g.over && who is IPerson freed)
+            {
+                // The left one opens first, then the right one; the chain hangs from the one that is still shut.
+                if (o[24] != 0) freed.Dressed.SetCuffs(false);
+                else if (o[23] != 0) freed.Dressed.SetCuffs(true, (g.crossed ? 'L' : 'R', false));
+            }
+            else if (!off && !cuffed && who is IPerson person)
             {
                 bool l = o[23] != 0, r = o[24] != 0;
                 if (done) person.Dressed.SetCuffs(true);
@@ -408,7 +443,7 @@ namespace PaidLeave.People
             return to;
         }
         /// Round something as thick as a sleeve: half way between reaching and holding a bar.
-        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.55);
+        static readonly double[] ROUND = Mix(HandPoses.POSES["reach"], HandPoses.POSES["hook"], 0.3);
 
         /// That hand before his lens, `i` 0 his left one. `t`: now; `drop`: still so far below (m); `open`: its fingers before they shut.
         internal static HandPose HandOn(OnArm h, int i, Object3D cam, double t, double drop, string open = "reach", string holds = null)
@@ -440,7 +475,7 @@ namespace PaidLeave.People
                 _y.CrossVectors(_z, _x);
             }
             _to.SetFromRotationMatrix(_m.MakeBasis(_x, _y, _z));
-            _v.Copy(h.p).AddScaledVector(_y, -0.06).AddScaledVector(_z, -0.068 * (0.4 + 0.6 * h.close));
+            _v.Copy(h.p).AddScaledVector(_y, -0.07).AddScaledVector(_z, -0.075 * (0.4 + 0.6 * h.close));
             cam.WorldToLocal(_v).MultiplyScalar(1 / Sleeve.ARMS_SCALE);
             _v.y -= drop;
             _to.Premultiply(_qi);
@@ -458,6 +493,13 @@ namespace PaidLeave.People
             cam.UpdateMatrixWorld();
             // Up from below as he bends down to it, not through whatever is in front of the lens.
             var drop = 1.2 * (1 - Ease(Math.Min(1, Math.Max(0, g.prog - 0.05) / 0.17)));
+            if (g.off)
+                // A little key between finger and thumb, and the cuffs in his hand once both are open.
+                return new[]
+                {
+                    HandOn(g.hands[0], 0, cam, g.t, drop),
+                    HandOn(g.hands[1], 1, cam, g.t, drop, g.hands[1].close < 0.5 ? "pinch" : "reach", g.o[24] != 0 ? "cuffs" : null),
+                };
             var cuffs = g.o[24] == 0;
             return new[]
             {

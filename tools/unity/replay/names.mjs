@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const scripts = fileURLToPath(new globalThis.URL('../../../packages/unity/Assets/Scripts/', import.meta.url));
 const here =
-  /^(ReplayCamera\.cs|Store\/Store\.cs|Core\/Doors\.cs|(Front|Replay|Online|Talk|Audio|Planner)\/(?!.*(Unity|Host)\.cs$).*)$/;
+  /^(ReplayCamera\.cs|Views\/SuitPuffs\.cs|Store\/Store\.cs|Core\/Doors\.cs|(Front|Replay|Online|Talk|Audio|Planner)\/(?!.*(Unity|Host)\.cs$).*)$/;
 const names = new Map();
 const known = new Set();
 for (const f of readdirSync(scripts, { recursive: true }).map((x) => x.replaceAll('\\', '/'))) {
@@ -25,10 +25,17 @@ for (const f of readdirSync(scripts, { recursive: true }).map((x) => x.replaceAl
     else names.set(full, [space, name]);
   }
 }
+// What the replay asks the town for, answered as by a call on its own.
+const asked = {
+  'PaidLeave.Town.TimeOfDay': 'public static string RenderTime() => null;',
+  'PaidLeave.Town.Hung': /public const string .*;/.exec(readFileSync(scripts + 'Town/Hung.cs', 'utf8'))[0],
+};
 const out = [...names]
   .filter(([full]) => !known.has(full))
-  .map(([, [space, name]]) =>
-    space ? `namespace ${space} { public class ${name} { } }` : `public class ${name} { }`,
+  .map(([full, [space, name]]) =>
+    space
+      ? `namespace ${space} { public class ${name} { ${asked[full] ?? ''} } }`
+      : `public class ${name} { }`,
   );
 mkdirSync(new globalThis.URL('lib/obj/', import.meta.url), { recursive: true });
 writeFileSync(new globalThis.URL('lib/obj/Names.cs', import.meta.url), out.join('\n') + '\n');

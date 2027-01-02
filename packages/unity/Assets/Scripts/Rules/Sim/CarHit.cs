@@ -91,64 +91,47 @@ namespace PaidLeave.Sim
 
         internal static bool OnFeet(Driver d) =>
             d.ragdoll == null
-            && !new List<string> { "in_car", "exiting", "prone", "down" }.Contains(d.state);
+            && d.state is not ("in_car" or "exiting" or "prone" or "down");
 
         /// <summary>Everybody standing out in the open, by the id a round finds them by (`suspect:0` and `officer:0` too).</summary>
         public static List<OnFoot> OnFoot(World world)
         {
-            var @out = new List<OnFoot>();
-            object Add(string kind, double i, string id, Vec3 pos) =>
-                pos.y - SharedTerrain.HeightAt(world.level, pos.x, pos.z) < 0.9 ? @out.Push(
-                    new OnFoot { kind = kind, i = i, id = id, pos = pos }
-                ) : (double?)null;
+            var @out = new List<OnFoot>(world.extras.Count + world.civilians.Count + world.walkers.Count + 12);
+            void Add(string kind, double i, string id, Vec3 pos)
+            {
+                if (pos.y - SharedTerrain.HeightAt(world.level, pos.x, pos.z) < 0.9) @out.Add(new OnFoot { kind = kind, i = i, id = id, pos = pos });
+            }
             if (world.opts.patrol != true)
             {
-                new List<Driver> { world.driver, Js.Spread(world.extras) }.ForAll(
-                    (d, i) =>
-                    {
-                        if (OnFeet(d)) Add("suspect", i, $"suspect:{Js.Str(i)}", d.pos);
-                    }
-                );
+                if (OnFeet(world.driver)) Add("suspect", 0, "suspect:0", world.driver.pos);
+                for (var i = 0; i < world.extras.Count; i++)
+                    if (OnFeet(world.extras[i])) Add("suspect", i + 1, $"suspect:{Js.Str(i + 1)}", world.extras[i].pos);
             }
-            world.civilians.ForAll(
-                (c, i) =>
-                {
-                    if (c.state != "gone"
-                    && c.state != "down") Add("civ", i, c.id, c.pos);
-                }
-            );
-            world.walkers.ForAll(
-                (w, i) =>
-                {
-                    if (w.down != true
-                    && !StreetStop.OffStreet(w)) Add("walker", i, Raycast.WalkerId(i), w.pos);
-                }
-            );
-            world.ems?.medics.ForAll(
-                (m, i) =>
-                {
-                    if (!m.gone
-                    && m.down != true
-                    && m.seat == null) Add("medic", i, $"medic:{Js.Str(i)}", m.pos);
-                }
-            );
-            world.fireCrew?.men.ForAll(
-                (m, i) =>
-                {
-                    if (!m.gone
-                    && !new List<string> { "down", "fallen", "tased" }.Contains(
-                        m.act
-                    )) Add("fire", i, $"fire:{Js.Str(i)}", m.pos);
-                }
-            );
-            world.officers.ForAll(
-                (o, i) =>
-                {
-                    if (o.alive
-                    && o.seated != true
-                    && o.away != true) Add("officer", i, $"officer:{Js.Str(i)}", o.pos);
-                }
-            );
+            for (var i = 0; i < world.civilians.Count; i++)
+            {
+                var c = world.civilians[i];
+                if (c.state != "gone" && c.state != "down") Add("civ", i, c.id, c.pos);
+            }
+            for (var i = 0; i < world.walkers.Count; i++)
+            {
+                var w = world.walkers[i];
+                if (w.down != true && !StreetStop.OffStreet(w)) Add("walker", i, Raycast.WalkerId(i), w.pos);
+            }
+            for (var i = 0; i < (world.ems?.medics.Count ?? 0); i++)
+            {
+                var m = world.ems.medics[i];
+                if (!m.gone && m.down != true && m.seat == null) Add("medic", i, $"medic:{Js.Str(i)}", m.pos);
+            }
+            for (var i = 0; i < (world.fireCrew?.men.Count ?? 0); i++)
+            {
+                var m = world.fireCrew.men[i];
+                if (!m.gone && m.act != "down" && m.act != "fallen" && m.act != "tased") Add("fire", i, $"fire:{Js.Str(i)}", m.pos);
+            }
+            for (var i = 0; i < world.officers.Count; i++)
+            {
+                var o = world.officers[i];
+                if (o.alive && o.seated != true && o.away != true) Add("officer", i, $"officer:{Js.Str(i)}", o.pos);
+            }
             if (world.k9 != null
                 && world.k9.handler.down != true
                 && world.k9.phase != "gone"
@@ -417,29 +400,39 @@ namespace PaidLeave.Sim
             double side,
             double hard,
             double off,
-            bool thrown = false
+            bool thrown = false,
+            bool passed = false
         )
         {
             var rng = world.rngFx;
             var corner = off > 0.7;
-            var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < CAR_HIT.launch;
-            var go = hard * (clear ? rng.Range(1.5, 1.75) : corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
+            var clear = thrown || !corner && hard > CAR_HIT.launchFrom && rng.Next() < Mayhem.Launch;
+            var go = clear ? Mayhem.Clear(rng, hard) : hard * (corner ? rng.Range(0.4, 0.6) : rng.Range(0.25, 0.5));
             var up = clear ? 2.4 + hard * rng.Range(0.2, 0.32) : rng.Range(1.9, 2.7) + hard * 0.06;
+            if (clear && Mayhem.On) up = 1.8 + (up - 2.4) * 0.75;
+            if (clear && !thrown) up += Mayhem.High(rng);
+            // Knocked over by somebody who flies: never faster than that one came.
+            if (passed) (go, up) = (hard * rng.Range(0.85, 1.05), 1.7 + hard * rng.Range(0.1, 0.2));
             // Off a corner they go out to the side they were standing on.
             var @out = corner ? side * hard * rng.Range(0.1, 0.28) : rng.Range(-0.8, 0.8);
             // The usual speed limit on a limp body would take the turn out of them: a car is faster than that.
-            rd.style = new RagdollStyle(rd.style) { maxSpeed = 26 };
-            var v = new List<double> { dir.x * go + dir.z * @out, Math.Min(5.4, up), dir.z * go - dir.x * @out };
+            rd.style = Mayhem.Thrown(rd.style);
+            var v = new List<double> { dir.x * go + dir.z * @out, Math.Min(Mayhem.Up, up), dir.z * go - dir.x * @out };
             for (int o = 0; o < rd.pos.Length; o++) rd.prev[o] = rd.pos[o] - v[(int)((double)o % 3)] * H;
             var over = Math.Min(11, 3 + hard * 0.5) * rng.Range(0.8, 1.2);
+            // Into the air without a turn they come down standing up.
+            if (Mayhem.On && thrown && !passed) over = Math.Max(over, 8.5);
             // Feet first from under them, the head back toward the car; thrown clear, either way over.
             double way = clear && rng.Next() < 0.5 ? 1 : -1;
+            var twist = side * (corner ? rng.Range(3, 8) : rng.Range(-2, 4));
+            // Not everybody the same half turn, head first into the door and onto his head.
+            if (Mayhem.On && thrown && !passed) Mayhem.Turn(rng, ref over, ref twist);
             RagdollForces.Cartwheel(
                 rd,
                 dir.x * way,
                 dir.z * way,
                 over,
-                side * (corner ? rng.Range(3, 8) : rng.Range(-2, 4))
+                twist
             );
             foreach (var hand in new List<double> {
                 RagdollBody.P.handL,
@@ -491,7 +484,7 @@ namespace PaidLeave.Sim
             var rd = p.kind == "suspect"
                 ? (Js.Truthy(p.i) ? world.extras[(int)(p.i - 1)] : world.driver).ragdoll
                 : world.bodies?[p.id]?.rd;
-            if (rd != null) Sweep(world, rd, dir, side, speed, 0.3, by == "blast");
+            if (rd != null) Sweep(world, rd, dir, side, speed, 0.3, by == "blast" || by == "body", by == "body");
             Note(world, new SceneCastIncCivilians { id = by }, p, "hit", speed, dir, false);
         }
 
@@ -610,6 +603,7 @@ namespace PaidLeave.Sim
         public static void UpdateCarHits(World world)
         {
             foreach (var car in world.cars.Each()) if (car.rail != null) StrikePeople(world, car);
+            Mayhem.Cars(world);
             StepReels(world);
             foreach (var (id, l) in (world.limps ?? new Table<WorldLimps>()).Entries())
                 if (world.t >= l.until) world.limps.Remove(id);

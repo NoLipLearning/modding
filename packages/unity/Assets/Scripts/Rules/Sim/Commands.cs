@@ -14,6 +14,17 @@ namespace PaidLeave.Sim
 
     public static class Commands
     {
+        /// <summary>Orders about where somebody's body goes, and what they say to one they do not follow yet.</summary>
+        internal static readonly List<string> BODY = new List<string> { "hands", "knees", "ground", "stop" };
+
+        internal const string WHY = "Why? What for?";
+
+        /// <summary>
+        /// He lies there because the scene has him lie there, and the scene goes on whatever he is ordered: he does not get up for it.
+        /// </summary>
+        internal static bool StaysDown(World w) =>
+            w.driver.state == "standing" && w.driver.stage?.body == "lie" && SceneRules.SceneNow(w)?.ignores?.Contains("order") == true;
+
         /// <summary>Every order, question and radio call: wheel label, what the officer says, and its group.</summary>
         public static readonly Table<CommandInfo> COMMANDS = new Table<CommandInfo> {
             ["out"] = new CommandInfo {
@@ -229,8 +240,14 @@ namespace PaidLeave.Sim
         public static bool CanSearch(World w)
         {
             var d = w.driver;
+            // Not through the shut doors of the ambulance.
+            if (Ems.OnGurney(w, Js.Truthy(w.si) ? $"extra{Js.Str(w.si)}" : "driver")) return false;
             return w.officer.alive && w.proc.searchedAt < 0 && Near(w, 1.9) && (DriverMood.SUBMITTING.Contains(d.state) || d.state == "tased" && d.t > 1 || d.state == "down" && d.hp > 0);
         }
+
+        /// <summary>A line with its blanks filled in. Who was stopped for nothing in particular gets a ticket all the same.</summary>
+        public static string Filled(string said, Table<string> vars) =>
+            SharedDialogue.FillText(vars["reason"] == null ? said.Replace(" for {reason}", "") : said, vars);
 
         /// <summary>Officer shouts a command; compliance moves by distance, aim, intent, mood and repetition.</summary>
         public static void IssueCommand(World world, string id, bool firm = false)
@@ -240,6 +257,8 @@ namespace PaidLeave.Sim
             var d = world.driver;
             // An officer on the ground can still call for backup.
             if (world.t < m.cmdReadyAt || !o.alive && !(o.down != null && id == "backup")) return;
+            // Only on a stop is there a license to run, and a name to read out.
+            if ((id == "runLicense" || id == "laptop") && !StopRules.IsStop(world)) return;
             var info = COMMANDS[id];
             // A shouted order cuts in on anyone, and a pat-down or a radio call is done now with its line
             // said when there is room. Conversation waits for the officer's own mouth to be free.
@@ -255,7 +274,7 @@ namespace PaidLeave.Sim
                     ? BackupText(world)
                     : Suspects.AboutSuspectText(world, info.text));
             // Said again while they still haven't listened, it comes out as a shout.
-            var filled = SharedDialogue.FillText(said, MainSuspectVars(world));
+            var filled = Filled(said, MainSuspectVars(world));
             var text = loud ? filled.ToUpperInvariant() : filled;
             DialogueFloor.Say(
                 world,
@@ -353,6 +372,20 @@ namespace PaidLeave.Sim
                     break;
                 case "hands":
                     d.compliance += 22 * factor;
+                    if (d.compliance >= 40) HandsUp.Told(world, HandsUp.Suspect(world));
+                    else if (st == "standing" || st == "holding")
+                    {
+                        HandsUp.Refuse(world, HandsUp.Suspect(world));
+                        if (HandsUp.On && !StaysDown(world)) DriverActions.DriverSay(world, DriverLines.FreshLine(world, "refuse"), true);
+                    }
+                    if (StaysDown(world))
+                    {
+                        if (d.compliance < 40) break;
+                        DriverActions.DropPhone(world);
+                        StageRules.RunAct(world, new PersonAct { who = "driver", @do = "throwHands", secs = 4 });
+                        DriverActions.DriverSay(world, "Okay! Okay! My hands are up!", true);
+                        break;
+                    }
                     if (d.compliance >= 40 && (st == "standing" || st == "holding"))
                     {
                         DriverActions.DropPhone(world);
@@ -362,6 +395,11 @@ namespace PaidLeave.Sim
                     break;
                 case "stop":
                     d.compliance += 8 * factor;
+                    if (StaysDown(world))
+                    {
+                        if (d.compliance >= 45) DriverActions.DriverSay(world, "Alright, I ain't moving!", true);
+                        break;
+                    }
                     if (st == "flee" && d.compliance >= 50 && world.rng.Next() < 0.3 * DriverMood.MoodFactor(world))
                     {
                         DriverActions.SetState(world, "hands_up");
@@ -376,7 +414,7 @@ namespace PaidLeave.Sim
                 case "turn":
                 case "walkback":
                     d.compliance += 8 * factor;
-                    if (st != "hands_up" && st != "standing") break;
+                    if (st != "hands_up" && st != "standing" || StaysDown(world)) break;
                     if (d.compliance >= (id == "turn" ? 35 : 40))
                     {
                         // Walking back is done with his back to you, so it turns him around too.
@@ -429,6 +467,9 @@ namespace PaidLeave.Sim
                             true
                         );
                     }
+                    // Not yet: the first time they say so, rather than stand there as if nobody had spoken.
+                    else if (rep == 1 && st == "standing" && world.incident.real == null)
+                        DriverActions.DriverSay(world, WHY, true);
                     break;
                 case "behind":
                     if (st == "struggling") StopResisting(world, aimed, dist, rep.Value);

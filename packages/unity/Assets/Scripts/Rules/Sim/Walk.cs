@@ -29,11 +29,19 @@ namespace PaidLeave.Sim
         {
             var next = path.At(0);
             if (next == null) return new WalkStepResult { yaw = 0, arrived = true };
-            var dx = next.x - pos.x;
-            var dz = next.z - pos.z;
+            // Round the edge of an open car door first, if it is in the way.
+            var round = world.incident.real == null ? PersonalSpace.RoundDoorEdge(world, pos, next) : null;
+            var to = round ?? next;
+            var dx = to.x - pos.x;
+            var dz = to.z - pos.z;
             var d = V8.Hypot(dx, dz);
             var stepLen = speed * Types.DT;
-            if (d <= stepLen)
+            if (d <= stepLen && round != null)
+            {
+                pos.x = to.x;
+                pos.z = to.z;
+            }
+            else if (d <= stepLen)
             {
                 pos.x = next.x;
                 pos.z = next.z;
@@ -58,7 +66,7 @@ namespace PaidLeave.Sim
                 (def, i) =>
                 {
                     var st = world.doors[(int)i];
-                    if (st.open || st.locked || def.kind == "gate") return;
+                    if (st.open || st.locked || Doors.DoorFar(def, pos, 0.7) || def.kind == "gate") return;
                     if (Doors.DoorDistance(world, i, pos) < 0.7)
                     {
                         st.open = true;

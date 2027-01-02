@@ -72,6 +72,13 @@ namespace PaidLeave
             side = (float)(a <= 270 ? 90 - a : 450 - a);
             height = (float)(90 - Math.Acos(Math.Min(Math.Max(up, -1), 1)) * 180 / Math.PI);
         }
+        /// Only how loud it is at one sample. The way to it is asked for once a turn with both ears, so on a walk that is all the samples need.
+        float Nearness(int i)
+        {
+            var e = Mixer.Ears.Knobs;
+            double x = At(Knobs[0], i) - At(e[0], i), y = At(Knobs[1], i) - At(e[1], i), z = At(Knobs[2], i) - At(e[2], i);
+            return (float)Loud(Math.Sqrt(x * x + y * y + z * z));
+        }
         static void Unit(ref double x, ref double y, ref double z)
         {
             var d = Math.Sqrt(x * x + y * y + z * z);
@@ -96,7 +103,11 @@ namespace PaidLeave
             if (heads != null)
             {
                 (ear ??= new Ear()).Hear(heads, InL, InWide == 2 ? InR : InL, side, height, L, R);
-                for (var i = 0; i < N; i++) { if (moving) Look(i); L[i] *= gain; R[i] *= gain; }
+                // (Turning the head on the spot changes nothing here.)
+                var nearer = Knobs[0].Moving || Knobs[1].Moving || Knobs[2].Moving || Mixer.Ears.Knobs[0].Moving || Mixer.Ears.Knobs[1].Moving || Mixer.Ears.Knobs[2].Moving;
+                for (var i = 0; i < N; i++) { if (nearer) gain = Nearness(i); L[i] *= gain; R[i] *= gain; }
+                // `gain` is another moment's than `seen` now.
+                if (nearer) known = false;
                 return;
             }
             float l = 0, r = 0, was = float.NaN;

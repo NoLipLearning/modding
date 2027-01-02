@@ -184,6 +184,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
     public void Wound(Ev e, bool live) => Say("wound", e, live, e.si, (string?)(e.Other("hit") as JObject)?["kind"]);
     public void ResetGore() => Say("gore.reset");
     public void UpdateGore(double dt) => Say("gore", dt);
+    public void SkipGore(double dt) { }
     public void Jolt(Ev e) => Say("jolt", e);
     public void AnimalHit(Ev e) => Say("animalHit", e);
     public void OfficerAct(Ev e) => Say("officerAct", e);
@@ -233,6 +234,7 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
     public void TasedScream(V3? at, double seconds) => Say("tasedScream", at, seconds);
     public void Tyre(V3 at) => Say("tyre", at);
     public void Strip(V3 at) => Say("strip", at);
+    public void Suit(string phase, V3? at, double size, string who) => Say("suit", at, phase);
     public void Whiz() => Say("whiz");
     public bool Scream(string slot, V3? at) { Say("scream", slot, at); return slot.Sum(c => c) % 2 == 1; }
     public void LastBreath(V3 at, string id) => Say("lastBreath", at, id);
@@ -307,12 +309,14 @@ sealed class VideoStand : IVideoRules, IVideoScene, IVideoSound, IVideoPage, IVi
         readonly VideoStand w;
         public Cut(VideoStand w) => this.w = w;
         public void Clear(V3 cam, IReadOnlyList<V3> targets) => w.Say("clear", cam, new JArray(targets.Select(x => new JArray(x.x, x.y, x.z))));
+        public void Circle(V3 cam, IReadOnlyList<V3> targets, bool fresh) => Clear(cam, targets);
         public void Again() => w.Say("again");
         public void Restore() => w.Say("restore");
     }
 
     // ---- The page ----
 
+    public double CaptionPx => 22;
     public bool FaceBlur => (bool)how["blur"]!;
     public void Exit() => Say("exit");
     public void Share(double start, double end) => Say("share", start, end);

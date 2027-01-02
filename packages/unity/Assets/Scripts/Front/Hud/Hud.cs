@@ -217,8 +217,13 @@ namespace PaidLeave.Front
             if (w.Trunk == null) return null;
             var held = w.Gun?.Id;
             var next = LongGuns.FirstOrDefault(id => Locker.LongGunUnlocked(id) && w.Trunk.Contains(id) && (held == null || Array.IndexOf(LongGuns, id) > Array.IndexOf(LongGuns, held)));
-            if (next != null) return $"{(held != null ? "Swap for" : "Take")} the {GunName(next)}";
-            if (held != null) return $"Put the {GunName(held)} back";
+            // What each of them does: the first one out of the trunk looks like a shotgun and only knocks people down.
+            if (next != null) return $"{(held != null ? "Swap for" : "Take")} the {GunName(next)} ({(next == "beanbag" ? "knocks down, no wounds" : next == "shotgun" ? "blows holes, best up close" : "goes right through")})";
+            if (held != null)
+            {
+                var later = Locker.Gears.Where(u => LongGuns.Contains(u.Id) && u.Ready && !Locker.LongGunUnlocked(u.Id)).OrderBy(u => u.Rank).FirstOrDefault();
+                return $"Put the {GunName(held)} back{(later != null ? $" ({later.Id} from {Locker.RankLabel(later.Rank)})" : "")}";
+            }
             // Nothing to take: say why instead of staying silent.
             var first = Locker.Gears.Where(u => u.Id != "pepper" && u.Ready && !Locker.LongGunUnlocked(u.Id)).OrderBy(u => u.Rank).FirstOrDefault();
             return first != null ? $"Long guns locked until {Locker.RankLabel(first.Rank)}" : null;
@@ -258,6 +263,7 @@ namespace PaidLeave.Front
         static readonly Regex RuleKeys = new Regex(@"\b([FGV])\b(?= {2}|\s+to\s)");
         /// The rules' prompts name the default keys (F, G, V); show the player's own instead.
         public static string WithKeys(string hint, IReadOnlyDictionary<string, string> k) =>
+            hint.IndexOf("F", System.StringComparison.Ordinal) < 0 && hint.IndexOf("G", System.StringComparison.Ordinal) < 0 && hint.IndexOf("V", System.StringComparison.Ordinal) < 0 ? hint :
             RuleKeys.Replace(hint, m => Keys.Label(k[m.Value == "F" ? "use" : m.Value == "G" ? "peek" : "kick"]));
 
         static readonly Regex Three = new Regex(@" \(1, 2 or 3\)\z"), Columns = new Regex(@"^ {2}(.+?) {2}(.+)\z");
@@ -299,10 +305,10 @@ namespace PaidLeave.Front
             var big = Scale.TextScale();
             Part("stamp", 0, pen => Draw.DrawBodycamOverlay(pen, w.T, w.Clock, w.Name?.ToUpperInvariant(), s.CamOff?.Rec ?? true));
             if (s.Outline != null && w.Alive && !s.Paused) Art(pen => Outline.DrawOutline(pen, s.Outline, w.T));
-            if (s.Waypoint is { } way && w.Alive && !s.Paused) Part("waypoint", 9, pen => Waypoint.DrawWaypoint(pen, way.Wp, way.Spot, way.Side, way.Dist));
+            if (s.Waypoint is { } way && w.Alive && !s.Paused && !Waypoint.InTheWay(way.Spot, w.Aim?.Weapon ?? 0)) Part("waypoint", 9, pen => Waypoint.DrawWaypoint(pen, way.Wp, way.Spot, way.Side, way.Dist));
             // The captions have a size setting of their own, which grew with the text size: it shrinks with it too.
             var capTop = H - 40;
-            Part("captions", 1, pen => capTop = Draw.DrawCaptions(pen, s.Captions, w.T, px: Js.Round(s.CaptionPx * (Scale.TextScale() / big)), radioTop: true, skipKey: "Space"));
+            Part("captions", 1, pen => capTop = Draw.DrawCaptions(pen, s.Captions, w.T, px: Js.Round(s.CaptionPx * (Scale.TextScale() / big)), radioTop: true, skipKey: "Space", right: w.Shift?.Seated == true ? ShiftHud.MdtLeft : W));
             double BarY() => Math.Min(H - 150, capTop - 34);
             // Lines and cues show only while someone is in front of you (never on patrol between calls). In a real call the buttons are
             // away while people are talking. A choice in a scene always shows, wherever the player looks: the talk waits for it.
@@ -323,7 +329,8 @@ namespace PaidLeave.Front
                 Extra("cues", 7, pen => Draw.Txt(pen, string.Join("  ·  ", w.Cues), W / 2, BarY() - 28, 15, "#ffd34d", "center", Draw.Display, "600"));
             // Not under the controls list, which used to print over it. A scene's choice stays to its right.
             var saidNo = new[] { w.MissionRefused, w.Refused }.Any(r => r != null && w.T - r.T < 3);
-            if (s.Wheel && near && w.Alive && !wheelOpen && !s.Paused && (!s.ShowHelp || w.Choosing))
+            // (Between calls the list is about somebody stopped on the street, and empty without one.)
+            if (s.Wheel && (near || w.Patrol) && w.Alive && !wheelOpen && !s.Paused && (!s.ShowHelp || w.Choosing))
                 Part("quick", 5, pen => DrawQuick(pen, BarY() - 50, L("talk"), saidNo, s.Faces, s.ShowHelp || s.ShowNotes));
             if (pr != "" && !wheelOpen) Part("prompt", 3, pen => Prompt.DrawPrompt(pen, Prompt.ParsePrompt(pr), W / 2, BarY() - 6, 19));
             if (s.Hint && !wheelOpen && !s.Paused) Extra("hint", 7, pen => DrawHint(pen, BarY() - 6 - (pr != "" ? Scale.Fs(46) : 0)));
@@ -382,7 +389,7 @@ namespace PaidLeave.Front
                     pen.FillRect(0, 0, W, H);
                     if (w.DeathT > 1.5) Draw.Txt(pen, "OFFICER DOWN", W / 2, H / 2, 46, "#ff6a60", "center", Draw.Display, "700");
                 });
-            Fit.LayOut(ctx, parts, w.T);
+            Fit.LayOut(ctx, parts, w.T, (s.Captions.LastOrDefault(c => c.Until > w.T && c.Who != "DISPATCH") ?? s.Captions.LastOrDefault(c => c.Until > w.T))?.Text);
         }
 
         /// A ring round the middle that fills up.

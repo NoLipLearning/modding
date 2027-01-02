@@ -10,7 +10,7 @@ namespace PaidLeave.Core
     public sealed partial class Play
     {
         /// Our own last punch (wind-up time and hand) and shove, for the chest camera.
-        (double t, string hand)? fistAt;
+        (double t, string hand, string blow)? fistAt;
         double shoveAt = -1;
         /// The fight for the gun (Dec 18): when he last yanked it and which way.
         double yankAt = -1, yankSide = 1;
@@ -62,7 +62,9 @@ namespace PaidLeave.Core
             var hauling = own.alive && own.seated != true ? d.holds?.Haul(oi, cam) : null;
             if (w.officer.cuffProg > 0)
             {
-                next = d.holds?.Hands(oi, cam) ?? PlayGestures.CuffLook(w.officer.cuffProg, w.t);
+                // Cuffs that are about to come off somebody are still on them, not in his own hands.
+                var off = w.walkers.Exists(x => x.stop?.phase == "cuffed" && x.stop.by == oi && SharedMath.Dist2d(x.pos, w.officer.pos) < 2.4);
+                next = d.holds?.Hands(oi, cam) ?? (off ? NoHands : PlayGestures.CuffLook(w.officer.cuffProg, w.t));
                 doing = "cuff";
             }
             else if (hauling != null)
@@ -94,6 +96,8 @@ namespace PaidLeave.Core
                 if (idle != null && Peaceful(w)) gest = (idle, w.t);
                 else if (idle != null) handsBusyAt = w.t;
             }
+            // With both hands on somebody there is none for the radio, and it does not come up afterwards, over the man who got away.
+            if (doing is "cuff" or "haul") gest = null;
             if (doing != handsDoing)
             {
                 handsFrom = handsOn.Count > 0 ? (handsOn, w.t) : ((List<HandPose>, double)?)null;
@@ -129,9 +133,21 @@ namespace PaidLeave.Core
             bat.rotation.z = Math.PI / 2;
             d.views.Scene.Add(bulge, bat);
             propKinds["bottle"] = (new CylinderGeometry(0.035, 0.045, 0.3, 8), Paint(0x2f7a3a, 0.3, 0.1));
-            propKinds["chair"] = (new BoxGeometry(0.42, 0.85, 0.42), Paint(0x7a4e2a, 0.8));
+            propKinds["chair"] = (Chair(), Paint(0x7a4e2a, 0.8));
             propKinds["cue"] = (new CylinderGeometry(0.012, 0.02, 1.4, 6), Paint(0xc8a060, 0.5));
             d.views.Camera.Add(heldProp);
+        }
+        /// A bar chair, round its own middle: a seat on four legs, and a back. (It was a plain box: in the street it looked like a bin.)
+        static BufferGeometry Chair()
+        {
+            static BufferGeometry Box(double w, double h, double d, double x, double y, double z) => new BoxGeometry(w, h, d).Translate(x, y - 0.425, z);
+            var all = new List<BufferGeometry> { Box(0.42, 0.05, 0.42, 0, 0.45, 0), Box(0.42, 0.08, 0.04, 0, 0.81, -0.19), Box(0.34, 0.05, 0.03, 0, 0.65, -0.19) };
+            foreach (var x in new[] { -0.185, 0.185 })
+            {
+                all.Add(Box(0.045, 0.43, 0.045, x, 0.215, 0.185));
+                all.Add(Box(0.045, 0.82, 0.045, x, 0.41, -0.185));
+            }
+            return BufferGeometry.Merge(all);
         }
         Mesh Made(string kind) => new Mesh(propKinds[kind].shape, propKinds[kind].paint);
 

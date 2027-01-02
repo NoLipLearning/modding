@@ -29,7 +29,7 @@ namespace PaidLeave.Items
 
         /// Things in a hand, standing on their base at the origin.
         /// (Its papers lie in the hand another way than the desk's.)
-        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(new Table<Func<Group>>
+        public static readonly Table<Func<Group>> HOLDS = new Table<Func<Group>>().Merge(Paperwork.PAPERWORK).Merge(Placards.PLACARDS).Merge(new Table<Func<Group>>
         {
             /// A turned table leg, held by the thin end; the top is where it broke off.
             ["tableLeg"] = () =>
@@ -333,15 +333,28 @@ namespace PaidLeave.Items
         public static readonly Vector3 S0 = new Vector3();
         public static readonly Quaternion Q0 = new Quaternion();
         /// The name of a lamp's glare, which is turned to whoever looks.
-        public const string GLARE = "wear:glare";
+        public const string GLARE = "wear:glare", BEAM = "wear:beam";
+        /// On whoever can wear one: an `Action` that is handed the camera's place.
+        public const string LAMPS = "lamps";
         /// Turns the glare of a headlamp to the camera, once a picture and after the bodies stand. Its place is in the world, not on its parent.
+        /// The beam gets short, and goes, as he looks up or down steeply, and near the ground: of
+        /// somebody lying on his back it stood in the sky as a big grey wedge.
         public static void Glare(Object3D glare, Matrix4 camera)
         {
-            Vector3 at = glare.GetWorldPosition(new Vector3()), way = new Vector3(), scale = new Vector3();
+            Vector3 at = glare.position.Clone().ApplyMatrix4(glare.parent.matrixWorld), way = new Vector3(), scale = new Vector3();
             var turn = new Quaternion();
             glare.parent.matrixWorld.Decompose(new Vector3(), turn, scale);
             way.Set(0, 0, 1).ApplyQuaternion(turn);
+            double level = Math.Min((0.8 - Math.Abs(way.y)) / 0.25, (at.y - Town.Terrain.GroundY(at.x, at.z) - 0.55) / 0.2);
             double on = Math.Max(0, way.Dot(new Vector3().SetFromMatrixPosition(camera).Sub(at).Normalize()));
+            // Looked into, it was a pale shape with a sharp edge over half the picture: the glare is all there is to see then.
+            level = Math.Min(Math.Min(1, level), (0.97 - on) / 0.12);
+            foreach (var o in glare.parent.children)
+            {
+                if (o.name != BEAM) continue;
+                o.visible = level > 0.02;
+                if (o.visible) o.scale.SetScalar(level);
+            }
             glare.matrixWorld.Compose(at, new Quaternion().SetFromRotationMatrix(camera), scale.SetScalar(0.12 + 1.5 * Math.Pow(on, 6)));
         }
 
@@ -496,10 +509,12 @@ namespace PaidLeave.Items
                     var beam = new Mesh(new CylinderGeometry(0.02, 1.1, 5, 18, 1, true).Translate(0, -2.5, 0).RotateX(-H), LampBeam);
                     beam.position.Set(0, y, d + 0.02);
                     beam.rotation.x = 0.12;
+                    beam.name = BEAM;
                     var glare = new Mesh(new PlaneGeometry(1, 1), LampGlare);
                     glare.position.Set(0, y, d + 0.05);
                     // Faces the camera, and grows the more squarely the lamp points at it: `Glare`, once a picture.
                     glare.name = GLARE;
+                    glare.matrixWorldAutoUpdate = false;
                     foreach (var m in new[] { beam, glare })
                     {
                         m.castShadow = m.receiveShadow = false;
@@ -510,7 +525,7 @@ namespace PaidLeave.Items
                 },
             },
         }
-            .Merge(Brawl.BRAWL_WEARS).Merge(ThirdTime.THIRD_TIME_WEARS).Merge(Bank.DUFFEL_WEARS).Merge(Donut.DONUT_WEARS).Merge(Diaper.DIAPER_WEARS);
+            .Merge(Brawl.BRAWL_WEARS).Merge(ThirdTime.THIRD_TIME_WEARS).Merge(Bank.DUFFEL_WEARS).Merge(Donut.DONUT_WEARS).Merge(Diaper.DIAPER_WEARS).Merge(Inflatable.SUIT_WEARS).Merge(RiotGear.RIOT_WEARS);
 
         /// Every name `wear` may use.
         /// Worn on a foot: part of the sculpted leg (anatomy.ts), so it fits, bends and bleeds like a shoe.

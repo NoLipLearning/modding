@@ -37,6 +37,7 @@ static class LanCheck
     {
         readonly Alarms clock = new Alarms();
         readonly SceneRoom scene;
+        readonly Lines lines = new Lines();
         public readonly PaidLeave.Online.Room Room;
         public readonly Coop Coop;
         ICoopRoom IAppRoom.Room => Room;
@@ -46,12 +47,13 @@ static class LanCheck
             clock.Fault = wrong;
             var hooks = new CoopHooks();
             var seats = new SavedSeats(new Drawer(), new Drawer(), () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-            var lines = new Lines();
             Coop = new Coop(hooks, new SimRules(app.Files.Book), u => new PaidLeave.Online.Line(lines, clock, u, "x"), clock, seats, () => Server.Url(PageAddress.App));
             Room = new PaidLeave.Online.Room(hooks, () => app.Menus, app.Desk, seats, clock, () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) { Voice = Voice = voice };
             Room.Open(Coop);
             scene = new SceneRoom(Room, () => ((IRoomPlay)app.Desk).Showing != null);
         }
+        /// The line breaks.
+        public void Cut() => lines.Close(lines.Last, 1000, "");
         public void Connect(PaidLeave.CarPaint.SprungCars cars, PaidLeave.People.Ragdolls falls) => scene.Connect(cars, falls);
         public PaidLeave.People.CoopRoom Falls() => scene.Falls();
         public void Key(string code, bool down, bool repeat) { }
@@ -69,6 +71,8 @@ static class LanCheck
         public readonly List<string> Errors = new List<string>();
         readonly double way;
         double sent = -1;
+        /// His computer's own rooms, when he hosts.
+        public Action Also;
         public Player(GameFiles files, string url, double way)
         {
             this.way = way;
@@ -80,6 +84,7 @@ static class LanCheck
         public void Break() => lines.Close(lines.Last, 1000, "");
         public void Turn(double now)
         {
+            Also?.Invoke();
             Clock.Ring(now);
             if (Coop.Status != CoopStatus.Playing) return;
             Coop.Pump();
@@ -137,6 +142,13 @@ static class LanCheck
         want(Until(() => all.All(p => p.Coop.Status != CoopStatus.Playing), 5), "the host ends it");
         a.Coop.Start(Json.Object(("incidentId", "traffic-stop"), ("seed", 5), ("shift", Json.Object(("length", 900)))));
         want(Until(() => all.All(p => p.Coop.Status == CoopStatus.Playing && p.Coop.Shift != null), 15), $"a shift together {Errors()}");
+        Until(() => false, 8);
+        want(Resyncs() == 0 && Errors() == "", $"{a.Coop.World?.T:0.0} s of it, both the same: {Resyncs()} times not {Errors()}");
+
+        a.Coop.Stop();
+        Until(() => all.All(p => p.Coop.Status != CoopStatus.Playing), 5);
+        a.Coop.Start(Json.Object(("incidentId", "traffic-stop"), ("seed", 5), ("driverMode", "comply"), ("horde", true), ("protest", true)));
+        want(Until(() => all.All(p => p.Coop.Status == CoopStatus.Playing), 15), $"a march in suits together {Errors()}");
         Until(() => false, 8);
         want(Resyncs() == 0 && Errors() == "", $"{a.Coop.World?.T:0.0} s of it, both the same: {Resyncs()} times not {Errors()}");
 

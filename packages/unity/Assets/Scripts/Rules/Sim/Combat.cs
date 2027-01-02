@@ -166,6 +166,8 @@ namespace PaidLeave.Sim
                 if (V8.Hypot(d.pos.x - g.x, d.pos.z - g.z) < 2.5)
                     return new ThreatNowResult { threat = true, reason = "suspect grabbing for the dropped gun" };
             }
+            if (d.state == "reaching" && ReachIn.DoorWay(world) == null)
+                return new ThreatNowResult { threat = false, reason = "a hand going to the waistband, no weapon visible" };
             return new ThreatNowResult { threat = false, reason = STATE_REASON[world.driver.state] ?? "no threat" };
         }
 
@@ -191,7 +193,7 @@ namespace PaidLeave.Sim
                     p = h.p,
                     n = h.n,
                 };
-            return new Hit { kind = "world", p = h.p, n = h.n, tag = ((RayHit2)h).tag };
+            return Raycast.WorldHit((RayHit2)h);
         }
 
         internal static Vec3 ChestPos(World world)
@@ -503,19 +505,32 @@ namespace PaidLeave.Sim
         }
 
         /// <summary>
-        /// Friendly fire (plan O9, it stays on): officer `oi` takes a round from partner `by`. Same damage
-        /// and wounds as a suspect's round; the event names who fired it, for the review and the awards.
+        /// Friendly fire (plan O9, it stays on): officer `oi` takes a round from partner `by`, where it really
+        /// landed and as hard as it hits anybody. An arm is a stagger; anything else puts them on the ground, and if
+        /// that was not the end of them they are up again in a moment, hurt. The event names who fired it, for the
+        /// review and the awards.
         /// </summary>
-        public static void PartnerHit(World world, double oi, double by)
+        public static void PartnerHit(World world, double oi, double by, string zone, double dmg, Blow blow)
         {
             var o = world.officers.At(oi);
-            if (o == null || o.away == true || !o.alive) return;
-            var d0 = world.equipment.suspectPistol.damage[0];
-            var d1 = world.equipment.suspectPistol.damage[1];
-            o.hp -= world.rng.Range(d0, d1);
-            var zone = OfficerWounds.HitZone(world, oi, "gun");
-            OfficerWounds.WoundOfficer(o, zone);
+            if (o == null || o.away == true) return;
+            var id = $"officer:{Js.Str(oi)}";
             var from = world.officers[(int)by].pos;
+            void Drop(bool dead)
+            {
+                if (o.seated != true)
+                    Bodies.DropPerson(world, id, "shot", new Drop { zone = zone, blow = blow, dead = dead });
+            }
+            // Out already, or waiting for help: the body still takes it.
+            if (!o.alive && !OfficerDown.UpSoon(o))
+            {
+                Drop(true);
+                return;
+            }
+            // In the horde everybody fires past everybody: there a stray round costs what it always did.
+            var horde = world.horde != null;
+            o.hp -= horde ? Math.Min(dmg, world.equipment.suspectPistol.damage[1]) : dmg;
+            OfficerWounds.WoundOfficer(o, zone == "head" ? "torso" : zone);
             world.events.Add(
                 new SimEvent {
                     t = world.t,
@@ -527,8 +542,24 @@ namespace PaidLeave.Sim
                     oi = oi > 0 ? oi : (double?)null,
                 }
             );
-            if (o.hp <= 0 && o.alive) OfficerDown.OfficerFalls(world, o, from);
-            else HandsOn.Rocked(world, oi, from);
+            if (o.hp <= 0)
+            {
+                Drop(true);
+                o.down = null;
+                OfficerDown.OfficerFalls(world, o, from);
+            }
+            else if (!o.alive)
+            {
+                // Hit again while flat on the ground: it takes a moment longer.
+                Drop(false);
+                o.down.until = Math.Max(o.down.until, world.t + Bodies.WINDED_S);
+            }
+            else if (zone == "arm" || horde) HandsOn.Rocked(world, oi, from);
+            else
+            {
+                Drop(false);
+                OfficerDown.OfficerFalls(world, o, from, Bodies.WINDED_S);
+            }
         }
 
         /// <summary>Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets.</summary>
@@ -541,7 +572,13 @@ namespace PaidLeave.Sim
         public static void TasePartner(World world, double oi, double by)
         {
             var o = world.officers.At(oi);
-            if (o == null || o.away == true || !o.alive || o.down != null) return;
+            if (o == null || o.away == true) return;
+            // On the ground already: the body still jumps.
+            if (!o.alive)
+            {
+                if (o.seated != true) Bodies.DropPerson(world, $"officer:{Js.Str(oi)}", "tase");
+                return;
+            }
             var from = world.officers.At(by)?.pos ?? o.pos;
             world.events.Add(
                 new SimEvent {
@@ -571,7 +608,22 @@ namespace PaidLeave.Sim
         public static void BeanbagPartner(World world, double oi, double by, Vec3 dir)
         {
             var o = world.officers.At(oi);
-            if (o == null || o.away == true || !o.alive || o.down != null) return;
+            if (o == null || o.away == true) return;
+            void Drop()
+            {
+                if (o.seated != true)
+                    Bodies.DropPerson(
+                        world,
+                        $"officer:{Js.Str(oi)}",
+                        "beanbag",
+                        new Drop { zone = "torso", blow = new Blow { part = 1, dir = dir, weapon = "beanbag" } }
+                    );
+            }
+            if (!o.alive)
+            {
+                Drop();
+                return;
+            }
             var from = world.officers.At(by)?.pos ?? o.pos;
             world.events.Add(
                 new SimEvent {
@@ -584,13 +636,7 @@ namespace PaidLeave.Sim
                     oi = oi > 0 ? oi : (double?)null,
                 }
             );
-            if (o.seated != true)
-                Bodies.DropPerson(
-                    world,
-                    $"officer:{Js.Str(oi)}",
-                    "beanbag",
-                    new Drop { zone = "torso", blow = new Blow { part = 1, dir = dir, weapon = "beanbag" } }
-                );
+            Drop();
             OfficerDown.OfficerFalls(world, o, null, Bodies.WINDED_S);
         }
 
@@ -715,8 +761,16 @@ namespace PaidLeave.Sim
                         "pistol",
                         new Blow { part = (double)hit.part, dir = dir }
                     );
-                if (hit?.kind == "world" && ((RayHit2)hit).tag.Starts("officer:"))
-                    PartnerHit(world, Js.Num(((RayHit2)hit).tag.Slice(8)), shooter);
+                var cop = Raycast.CopHit(hit);
+                if (cop >= 0)
+                    PartnerHit(
+                        world,
+                        cop,
+                        shooter,
+                        ((RayHit2)hit).zone,
+                        gun.damage[((RayHit2)hit).zone].Value,
+                        new Blow { part = ((RayHit2)hit).limb.Value, dir = dir }
+                    );
                 if (hit != null) CritterShot(world, hit, "gun", dir);
             }
             else if (o.weapon == 2)
@@ -802,7 +856,7 @@ namespace PaidLeave.Sim
         /// <summary>States in which he is already giving up: spraying him is over-aggressive.</summary>
         internal static readonly List<string> GIVING_UP = new List<string> { "hands_up", "kneeling", "prone" };
 
-        /// <summary>Pepper spray: a short cone. The first suspect or bystander in it takes the burst.</summary>
+        /// <summary>Pepper spray: a short cone, and everybody in it gets it, nearest first (Jan 2; it used to be only the nearest).</summary>
         internal static void Spray(World world, Vec3 eye, Vec3 fwd)
         {
             var o = world.officer;
@@ -813,6 +867,7 @@ namespace PaidLeave.Sim
                 world.events.Add(new SimEvent { t = world.t, type = "dryFire" });
                 return;
             }
+            if (Protest.Spray(world, eye, fwd)) return;
             o.pepper -= 1;
             o.nextShot = world.t + pz.fireInterval;
             var stung = CrittersRules.CrittersInFront(world, o, pz.range, pz.cone * 1.6);
@@ -837,11 +892,10 @@ namespace PaidLeave.Sim
                 );
                 return hit != null ? -1 : d;
             }
-            Best2 best = null;
+            var wet = new List<Best2>();
             void Consider(double d, double si, string civ = null)
             {
-                if (d >= 0 && (best == null || d < best.d))
-                    best = new Best2 { d = d, si = si, civ = Js.Truthy(civ) ? civ : null };
+                if (d >= 0) wet.Add(new Best2 { d = d, si = si, civ = Js.Truthy(civ) ? civ : null });
             }
             for (int si = 0; si <= world.extras.Count; si++)
             {
@@ -850,7 +904,7 @@ namespace PaidLeave.Sim
                 if (s.state == "in_car")
                 {
                     // Behind whole glass he never feels it; through a window that is open or broken he does.
-                    var part1 = SkeletonRules.HitVolumes(Raycast.SuspectSkeleton(s)).Find(v => v.zone == "head");
+                    var part1 = SkeletonRules.HitVolumeIn(Raycast.SuspectSkeleton(s), "head");
                     var a = part1.a;
                     var b = part1.b;
                     Consider(
@@ -876,7 +930,8 @@ namespace PaidLeave.Sim
                     -1,
                     K9Hurt.K9_TAG
                 );
-            var hit1 = best;
+            Best2 hit1 = null;
+            foreach (var w in wet) if (hit1 == null || w.d < hit1.d) hit1 = w;
             var b1 = hit1 != null
                 ? new Vec3 { x = eye.x + fwd.x * hit1.d, y = eye.y + fwd.y * hit1.d, z = eye.z + fwd.z * hit1.d }
                 : new Vec3 { x = eye.x + fwd.x * pz.range, y = eye.y + fwd.y * pz.range, z = eye.z + fwd.z * pz.range };
@@ -889,15 +944,29 @@ namespace PaidLeave.Sim
                     a = eye,
                     b = b1,
                     si = Js.Truthy(si1) ? si1 : (double?)null,
+                    id = hit1 != null && hit1.civ == null ? "driver" : null,
                 }
             );
             if (hit1 == null) return;
+            Sprayed(world, hit1);
+            foreach (var w in wet)
+            {
+                // A partner standing by is only in it when it is really meant for them.
+                if (w != hit1 && w.civ?.Starts("officer:") != true) Sprayed(world, w);
+            }
+        }
+
+        /// <summary>One of those a burst reaches.</summary>
+        static void Sprayed(World world, Best2 hit1)
+        {
+            var o = world.officer;
             // The dog wants nothing to do with it: off he goes.
             if (hit1.civ == K9Hurt.K9_TAG)
             {
                 K9BoltRules.StartBolt(world, o.pos);
                 return;
             }
+            Coughs.Start(world, hit1.civ ?? (hit1.si > 0 ? $"extra{Js.Str(hit1.si)}" : "driver"));
             if (hit1.civ?.Starts("officer:") == true)
             {
                 HandsOn.SprayPerson(world, hit1.civ, "officer", o.pos);
@@ -925,9 +994,28 @@ namespace PaidLeave.Sim
                         DriverActions.DriverSay(world, lines[(int)(Js.Round(world.t * 30) % lines.Count)], true);
                         return;
                     }
-                    if (!SPRAYABLE.Contains(d.state)) return;
+                    if (!SPRAYABLE.Contains(d.state))
+                    {
+                        // On his knees he topples over; whoever lies there, is cuffed or is being held can only complain.
+                        if (d.hp <= 0 || Js.Truthy(d.slump)) return;
+                        if (d.state is "kneeling" or "rising" && d.ragdoll == null) DriverFight.Topple(world);
+                        DriverActions.DriverSay(
+                            world,
+                            world.rng.Pick(DriverYelps.PainOf(world, "sprayed", DriverYelps.SPRAY_LINES)),
+                            true
+                        );
+                        return;
+                    }
                     DriverActions.DropGun(world);
                     d.phoneOut = false;
+                    // Blind already and given some more: that takes the legs from under him.
+                    if (d.fight?.blind != null && d.ragdoll == null)
+                    {
+                        d.fight.sprays += 1;
+                        DriverFight.Topple(world);
+                        DriverActions.DriverSay(world, world.rng.Pick(DriverYelps.PainOf(world, "sprayed", DriverYelps.SPRAY_LINES)), true);
+                        return;
+                    }
                     // Dec 19: it blinds him (he flails, stumbles, fights through or quits) unless he was already giving up.
                     if (DriverFight.SprayBlinds(world))
                     {

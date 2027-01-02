@@ -143,11 +143,28 @@ namespace PaidLeave.Sim
                 return;
             }
             world.backup = new BackupCall { calledAt = world.t, dueAt = world.t + BACKUP_ETA, spawned = false };
-            if (!quiet)
-                MissionRules.Radio(
-                    world,
-                    $"Copy, Unit 12. {BACKUP_NAME} is en route to you, about twenty seconds out."
-                );
+            if (quiet) return;
+            DialogueFloor.ForgetPlanned(world);
+            MissionRules.Radio(world, TimeLeft(world, $"Copy, Unit 12. {BACKUP_NAME} is en route to you, about twenty seconds out."));
+        }
+
+        static readonly Regex HOW_FAR = Js.Re(@"^Copy, Unit 12\. (Unit 14|Medic 7) is (still en route|en route to you), about \w+ seconds out\.$", "");
+
+        /// <summary>
+        /// Dispatch's "about twenty seconds out" with the time that is really left: the line may have waited, and Unit 14 stood there a second
+        /// later. Asked as the rules start it, and by the sound as it is heard. Any other line stays as it is.
+        /// </summary>
+        public static string TimeLeft(World w, string text)
+        {
+            var m = text == null ? null : HOW_FAR.Match(text);
+            if (m?.Success != true) return text;
+            var who = m.Groups[1].Value;
+            var due = who == BACKUP_NAME ? w.backup?.dueAt : w.ems?.dueAt;
+            if (due == null) return text;
+            // (As good as there: "about 5 seconds out", and it was there in one.)
+            if (who == BACKUP_NAME && due.Value - w.t < 2.5) return "Unit 12, Unit 14 is on scene with you.";
+            var left = Math.Max(5, Js.Round((due.Value - w.t) / 5) * 5);
+            return who == BACKUP_NAME && left >= 20 ? text : $"Copy, Unit 12. {who} is still en route, about {Js.Str(left)} seconds out.";
         }
 
         /// <summary>The scene's anchor: the player's own patrol car if there is one, else where the call started.</summary>
@@ -592,6 +609,8 @@ namespace PaidLeave.Sim
             }
             while (brain.path.Count > 1 && SharedMath.Dist2d(o.pos, brain.path[0]) < 0.5) brain.path.Shift();
             var next = brain.path[0];
+            // Round the edge of an open car door, not through it.
+            next = PersonalSpace.RoundDoorEdge(world, o.pos, next) ?? next;
             // A shut door in his way: he opens it. A locked one stays shut.
             if (Doors.ShutDoorCrossing(world, o.pos, next) != null) WalkRules.OpenDoors(world, o.pos);
             var dx = next.x - o.pos.x;
@@ -722,7 +741,9 @@ namespace PaidLeave.Sim
             input1.yaw = YawTo(o.pos, d.pos);
             input1.pitch = V8.Atan2(chest.y - eye.y, Math.Max(0.5, dist));
 
-            var done = d.state == "cuffed" || d.state == "down";
+            // Once they are about to lift him onto the stretcher the medics have him: nobody climbs onto it with cuffs.
+            var theirs = Ems.OnGurney(world, "driver") || world.ems is { phase: "load", patient: "driver" } && o.cuffProg <= 0;
+            var done = d.state == "cuffed" || d.state == "down" || theirs;
             var watch = DriverHeadedOff.DoorToWatch(world, LeadOfficer(world).pos);
             var hold = StickyDoors.DoorToHold(world) ?? (watch != null ? new DoorToHoldResult { at = watch } : null);
             var threat = d.gunOut || d.knifeOut && d.state == "armed";
@@ -756,11 +777,13 @@ namespace PaidLeave.Sim
                 }
                 MoveTo(world, o, brain, input1, CoverSpot(world, brain), 1);
             }
-            else if (cuffable && !meCuffing && d.t > 1.2)
+            else if (cuffable && !theirs && !meCuffing && d.t > 1.2)
             {
                 // You cover, he cuffs.
                 input1.weapon = 0;
-                if (dist < 1.5 && Interactions.CanCuff(world))
+                var beside = dist < 3 ? EmsBeside.BesideMedics(world, o, d) : null;
+                if (beside != null && o.cuffProg <= 0) MoveTo(world, o, brain, input1, beside, 0.1);
+                else if (dist < 1.5 && Interactions.CanCuff(world))
                 {
                     input1.interact = true;
                     input1.move = new XZ { x = 0, z = 0 };
@@ -782,7 +805,10 @@ namespace PaidLeave.Sim
             else if (done)
             {
                 input1.weapon = 0;
-                MoveTo(world, o, brain, input1, d.pos, 2.6);
+                // The medics have him: out of their way, or they carry him right through the officer.
+                var back = dist < 4.5 ? EmsBeside.OutOfTheWay(world, o, d.pos) : null;
+                if (back != null) MoveTo(world, o, brain, input1, back, 0.15);
+                else MoveTo(world, o, brain, input1, d.pos, 2.6);
             }
             else if (hold != null)
             {

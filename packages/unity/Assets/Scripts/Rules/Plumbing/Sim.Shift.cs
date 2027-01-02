@@ -152,6 +152,8 @@ namespace PaidLeave.Sim
             spike = o.spike;
             pursuitRun = o.pursuitRun;
             freeRoam = o.freeRoam;
+            crowds = o.crowds;
+            crowd = o.crowd;
         }
         public object Copy() => new ShiftOpts(this);
         double IWorldOpts.seed { get => seed; set => seed = value; }

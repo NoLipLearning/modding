@@ -57,11 +57,8 @@ namespace PaidLeave.Town
             var look = new BufferAttribute(new float[(int)(PUFFS * 3)], 3);
             geo.SetAttribute("position", at);
             geo.SetAttribute("look", look);
-            var mat = new ShaderMaterial { name = "dyeSmoke", transparent = true, depthWrite = false };
-            // How many dots high the picture is: whoever draws it keeps this right.
-            mat.uniforms["tall"] = 720.0;
-            mat.uniforms["dark"] = dark;
-            mat.uniforms["light"] = light;
+            // Painter 2 is a puff: a lumpy edge, no two alike, lit from above, and clear when it is right on the lens (Paint.shader, Stage.Dots).
+            var mat = new ArtMaterial(2) { name = "dyeSmoke", transparent = true, depthWrite = false, fog = false, toneMapped = false, dark = dark, light = light };
             var points = new Points(geo, mat);
             points.name = "dyeSmoke";
             points.frustumCulled = false;

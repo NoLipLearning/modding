@@ -27,72 +27,137 @@ namespace PaidLeave.Sim
         internal static Vec3 Stands(World world, Vehicle car) =>
             new Vec3(car.pos) { y = car.pos.y + SharedTerrain.CarOnGround(world.level, car.pos, car.yaw).y };
 
-        /// <summary>A sofa as it is drawn (`interiorView.ts`): a seat, two arms and a back (m).</summary>
-        internal const double SEAT_H = 0.46;
+        /// <summary>
+        /// Something to sit on as it is drawn (`InteriorViews.cs`, `WorldDetails.cs`), in metres: how high the seat is and from where
+        /// to where it goes (from the middle, the back is below 0), the arms (wide, high), and the back (its middle, how thick).
+        /// Nothing said: as deep as the block.
+        /// </summary>
+        internal sealed class SeatShape { public double seat, arm, armTop = 0.64, back; public double? backAt, from, to; }
 
-        internal static readonly Table<double?> ARM = new Table<double?> {
-            ["sofa"] = 0.2,
-            ["armchair"] = 0.16,
-            ["h"] = 0.64,
+        internal static readonly Dictionary<string, SeatShape> SHAPES = new Dictionary<string, SeatShape> {
+            ["furniture:sofa"] = new SeatShape { seat = 0.46, arm = 0.2, back = 0.3 },
+            ["furniture:armchair"] = new SeatShape { seat = 0.46, arm = 0.16, back = 0.3 },
+            ["furniture:chair"] = new SeatShape { seat = 0.495, back = 0.06 },
+            ["furniture:toilet"] = new SeatShape { seat = 0.445, back = 0.22 },
+            ["bench"] = new SeatShape { seat = 0.47, back = 0.06, backAt = -0.26, from = -0.28, to = 0.23 },
         };
-
-        internal const double BACK = 0.3;
 
         internal static readonly WeakMap<object, List<Box>> seats = new WeakMap<object, List<Box>>();
 
         /// <summary>
-        /// Sofas and armchairs are one solid block to everybody else. A limp body lies on the seat, and whoever sat there
-        /// is on it already: he was inside the block, and was thrown out of it into the table (Eric, Dec 24).
+        /// What one sits on is one solid block to everybody else. A limp body lies on the seat, and whoever sat there
+        /// is on it already: he was inside the block, and was thrown out of it into the table (Eric, Dec 24). Chairs, toilets and
+        /// benches since Jan 1: people thrown onto a row of chairs lay a metre up, on nothing.
         /// </summary>
-        internal static List<Box> SoftSeat(World world, Box b)
+        public static List<Box> SoftSeat(Level level, LevelGeometry geometry, Box b)
         {
-            var kind = b.tag == "furniture:sofa" ? "sofa" : b.tag == "furniture:armchair" ? "armchair" : null;
-            if (!Js.Truthy(kind)) return new List<Box> { b };
+            // Without `Mayhem.On` only what the old game had: sofas and armchairs.
+            if (b.tag == null || !SHAPES.TryGetValue(b.tag, out var s) || !Mayhem.On && s.arm == 0) return new List<Box> { b };
             var hit = seats.Get(b);
             if (hit != null) return hit;
             // The block and the drawn piece are made from the very same middle.
-            var turns = StopCar.GeometryNow(world).pieces.Find(p => p.center == b.center)?.turns ?? 0;
+            var turns = b.tag == "bench"
+                ? SharedInterior.QuarterTurns(level.props.Find(p => p.kind == "decor" && p.pos.x == b.center.x && p.pos.z == b.center.z)?.rotY ?? 0)
+                : geometry.pieces.Find(p => p.center == b.center)?.turns ?? 0;
             var c = b.center;
             var h = b.half;
             var floor = c.y - h.y;
-            var part1 = Js.Truthy(turns % 2) ? new List<object> { h.z, h.x } : new List<object> { h.x, h.z };
-            var w = part1[0];
-            var d = part1[1];
+            var odd = turns % 2 != 0;
+            var (w, d) = odd ? (h.z, h.x) : (h.x, h.z);
             Box Part(double x, double z, double hx, double top, double hz)
             {
-                var part2 = new List<List<double>> {
-                    new List<double> { x, z },
-                    new List<double> { z, -x },
-                    new List<double> { -x, -z },
-                    new List<double> { -z, x },
-                }.At(turns % 4);
-                var dx = part2[0];
-                var dz = part2[1];
+                var (dx, dz) = (turns % 4) switch { 0 => (x, z), 1 => (z, -x), 2 => (-x, -z), _ => (-z, x) };
                 return new Box {
                     center = new Vec3 { x = c.x + dx, y = floor + top / 2, z = c.z + dz },
-                    half = Js.Truthy(turns % 2)
-                        ? new Vec3 { x = hz, y = top / 2, z = hx }
-                        : new Vec3 { x = hx, y = top / 2, z = hz },
+                    half = odd ? new Vec3 { x = hz, y = top / 2, z = hx } : new Vec3 { x = hx, y = top / 2, z = hz },
                     tag = b.tag,
                 };
             }
-            var arm = ARM[kind].Value / 2;
+            double z0 = s.from ?? -d, z1 = s.to ?? d;
             var @out = new List<Box> {
-                Part(0, 0, (double)w, SEAT_H, (double)d),
-                Part(0, BACK / 2 - (double)d, (double)w, h.y * 2, BACK / 2),
-                Part((double)w - arm, 0, arm, ARM["h"].Value, (double)d),
-                Part(arm - (double)w, 0, arm, ARM["h"].Value, (double)d),
+                Part(0, (z0 + z1) / 2, w, s.seat, (z1 - z0) / 2),
+                Part(0, s.backAt ?? s.back / 2 - d, w, h.y * 2, s.back / 2),
             };
+            if (s.arm > 0)
+            {
+                @out.Add(Part(w - s.arm / 2, 0, s.arm / 2, s.armTop, d));
+                @out.Add(Part(s.arm / 2 - w, 0, s.arm / 2, s.armTop, d));
+            }
             seats.Set(b, @out);
             return @out;
         }
 
+        static readonly WeakMap<LevelGeometry, List<Box>> panes = new WeakMap<LevelGeometry, List<Box>>();
+
+        /// <summary>
+        /// The window panes, as thick as the sill they stand on. Shots and eyes go through them, so they are not among the
+        /// level's boxes, and people tipped over the sill and hung there with their heads through the glass (Jan 1).
+        /// </summary>
+        public static List<Box> Panes(Level level)
+        {
+            var g = SharedInterior.LevelGeometry(level);
+            var hit = panes.Get(g);
+            if (hit != null) return hit;
+            const double thick = SharedInterior.WALL_THICK / 2;
+            var @out = g.glass.ConvertAll(p => new Box {
+                center = p.center,
+                half = new Vec3 { x = Math.Max(thick, p.half.x), y = p.half.y, z = Math.Max(thick, p.half.z) },
+                tag = "window",
+            });
+            panes.Set(g, @out);
+            return @out;
+        }
+
+        /// <summary>
+        /// The doors that are shut, as thick as the wall they are in. Nothing but feet and shots ever asked about doors, and somebody
+        /// thrown against a shut one lay half way through it (Jan 2). One that is open or swinging gives way, as it always did.
+        /// </summary>
+        public static List<Box> ShutDoors(World world, double x = 0, double z = 0, double reach = double.PositiveInfinity)
+        {
+            var @out = new List<Box>();
+            var defs = world.level.doors;
+            if (defs == null) return @out;
+            const double thick = SharedInterior.WALL_THICK / 2;
+            for (var i = 0; i < defs.Count; i++)
+            {
+                var d = defs[i];
+                if (d.kind == "gate" || Math.Abs(d.hinge.x - x) > reach + d.width || Math.Abs(d.hinge.z - z) > reach + d.width) continue;
+                var now = world.doors.At(i);
+                if (now == null || now.open || now.off != null || Math.Abs(now.angle) > 0.02) continue;
+                double wx = V8.Cos(d.rotY) * d.width / 2, wz = -V8.Sin(d.rotY) * d.width / 2;
+                // (The solver knows only boxes that stand straight, and so do nearly all walls.)
+                if (Math.Min(Math.Abs(wx), Math.Abs(wz)) > 0.02) continue;
+                @out.Add(new Box {
+                    center = new Vec3 { x = d.hinge.x + wx, y = d.hinge.y + Raycast.DOOR_HEIGHT / 2, z = d.hinge.z + wz },
+                    half = new Vec3 { x = Math.Max(thick, Math.Abs(wx)), y = Raycast.DOOR_HEIGHT / 2, z = Math.Max(thick, Math.Abs(wz)) },
+                    tag = "door",
+                });
+            }
+            return @out;
+        }
+
         /// <summary>The boxes near enough to touch, sofas in their own shape.</summary>
-        internal static List<Box> BoxesBy(World world, Ragdoll rd) =>
-            StopCar.GeometryNow(world).colliders.FindAll(
-                b => Math.Abs(b.center.x - rd.pos[(int)(RagdollBody.P.pelvis * 3)]) < b.half.x + REACH
-                && Math.Abs(b.center.z - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]) < b.half.z + REACH
-            ).FlatMap(b => SoftSeat(world, b));
+        internal static List<Box> BoxesBy(World world, Ragdoll rd)
+        {
+            var now = StopCar.GeometryNow(world);
+            var all = now.colliders;
+            var hips = (int)RagdollBody.P.pelvis * 3;
+            double x = rd.pos[hips], z = rd.pos[hips + 2];
+            var near = new List<Box>();
+            for (var i = 0; i < all.Count; i++)
+            {
+                var b = all[i];
+                if (!(Math.Abs(b.center.x - x) < b.half.x + REACH && Math.Abs(b.center.z - z) < b.half.z + REACH)) continue;
+                if (b.tag != null && SHAPES.ContainsKey(b.tag)) near.AddRange(SoftSeat(world.level, now, b));
+                else near.Add(b);
+            }
+            // (Without `Mayhem.Apart` as in the old game, to compare with.)
+            if (Mayhem.Apart)
+                foreach (var b in Panes(world.level))
+                    if (Math.Abs(b.center.x - x) < b.half.x + REACH && Math.Abs(b.center.z - z) < b.half.z + REACH) near.Add(b);
+            if (Mayhem.Apart) near.AddRange(ShutDoors(world, x, z, REACH));
+            return near;
+        }
 
         /// <summary>As far as `stepRagdoll` looks, and a bit (m).</summary>
         internal const double REACH = 2.5;
@@ -108,7 +173,11 @@ namespace PaidLeave.Sim
                 && close.Exists(c => V8.Hypot(c.pos.x - b.center.x, c.pos.z - b.center.z) < 0.6);
             return new LimpAmongResult {
                 colliders = colliders.Exists(Same) ? colliders.FindAll(b => !Same(b)) : colliders,
-                cars = close.ConvertAll(c => RagdollCarSolid.CarSolid(new CarSolidCar(c) { pos = Stands(world, c) })),
+                cars = close.ConvertAll(c => {
+                    var solid = RagdollCarSolid.CarSolid(new CarSolidCar(c) { pos = Stands(world, c) });
+                    if (c.shunt is { } s && s.still == null) solid.across = s.x * V8.Cos(c.yaw) - s.z * V8.Sin(c.yaw);
+                    return solid;
+                }),
             };
         }
 
@@ -133,7 +202,7 @@ namespace PaidLeave.Sim
             }
             Look(world.driver.ragdoll);
             foreach (var x in world.extras.Each()) Look(x.ragdoll);
-            foreach (var id in Js.Keys(world.bodies)) Look(world.bodies[id].rd);
+            if (world.bodies != null) foreach (var (_, b) in world.bodies.Entries()) Look(b.rd);
             return @out;
         }
 
@@ -201,7 +270,7 @@ namespace PaidLeave.Sim
             {
                 var fast = Math.Abs(car.speed);
                 if (!Near(rd, car.pos.x, car.pos.z, (car.half?.z ?? 2.4) + 1.2)) continue;
-                if (rd.sleeping && fast > 0.2)
+                if (rd.sleeping && (fast > 0.2 || Mayhem.Apart && RagdollCarSolid.In(RagdollCarSolid.CarSolid(new CarSolidCar(car) { pos = Stands(world, car) }), rd.pos)))
                 {
                     rd.sleeping = false;
                     rd.calmTime = 0;

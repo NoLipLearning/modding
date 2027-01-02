@@ -16,6 +16,8 @@ namespace PaidLeave.People
         public readonly BufferAttribute position, normal, skinIndex, skinWeight;
         public readonly Index index;
         public readonly Sphere sphere;
+        /// The same with far fewer corners, once it was needed (Rough.cs).
+        internal readonly Rough[] afar = new Rough[Rough.Cells.Length];
         public Built(Part p)
         {
             part = p;
@@ -89,7 +91,7 @@ namespace PaidLeave.People
         public static Built Get(Segment seg, Variant v, bool low)
         {
             var key = seg.Key(v, low);
-            if (!cache.TryGetValue(key, out var b)) cache[key] = b = new Built(Maker.Get(seg, v, low, true));
+            if (!cache.TryGetValue(key, out var b)) Rough.Ahead(cache[key] = b = new Built(Maker.Get(seg, v, low, true)));
             return b;
         }
         /// The part's clothes pixel by pixel, made once for everyone dressed the same.
@@ -128,7 +130,7 @@ namespace PaidLeave.People
         /// Takes in a part made elsewhere, unless it has been needed and made here since.
         public static void Adopt(ShapeAnswer a)
         {
-            if (!cache.ContainsKey(a.key)) cache[a.key] = a.built;
+            if (!cache.ContainsKey(a.key)) Rough.Ahead(cache[a.key] = a.built);
             if (!tiles.ContainsKey(a.tileKey)) tiles[a.tileKey] = a.tile;
         }
         /// Whether every part of this look is there.

@@ -125,20 +125,66 @@ namespace PaidLeave.Items
             return g;
         }
 
-        /// Normals, the same on both sides of the seam up the back.
+        /// Normals, the same on both sides of the seam up the back. What `ComputeVertexNormals` gives, worked out in one go round the rings: for a
+        /// net like this one the six triangles round a corner come down to the two halves of a hexagon. (A crew in long coats asks for it all the time.)
         public static void Even(BufferGeometry g)
         {
-            g.ComputeVertexNormals();
-            var n = g.GetAttribute("normal");
-            int w = ROUND + 1;
-            for (var i = 0; i < n.count; i += w)
+            var p = g.GetAttribute("position").array;
+            var normal = g.attributes.normal;
+            if (normal == null || normal.array.Length != p.Length) g.SetAttribute("normal", normal = new BufferAttribute(new float[p.Length], 3));
+            var to = normal.array;
+            const int w = (ROUND + 1) * 3, seam = ROUND * 3;
+            Net(p, to, 0, ROUND, ROUND + 1, p.Length / w, true);
+            for (var r = 0; r + w <= p.Length; r += w)
             {
-                a.FromBufferAttribute(n, i)
-                    .Add(b.FromBufferAttribute(n, i + ROUND))
-                    .Normalize();
-                n.SetXYZ(i, a.x, a.y, a.z);
-                n.SetXYZ(i + ROUND, a.x, a.y, a.z);
+                to[r + seam] = to[r];
+                to[r + seam + 1] = to[r + 1];
+                to[r + seam + 2] = to[r + 2];
             }
+            normal.needsUpdate = true;
+        }
+        /// The normals of a net: `rows` of `many` corners, one row every `step` corners from `start` on. `closed`: it goes all the way round.
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
+        internal static void Net(float[] p, float[] to, int start, int many, int step, int rows, bool closed)
+        {
+            int w = step * 3;
+            for (var row = 0; row < rows; row++)
+            {
+                int r = start * 3 + row * w, end = r + many * 3;
+                bool up = row > 0, down = row + 1 < rows;
+                for (var v = r; v < end; v += 3)
+                {
+                    bool left = closed || v > r, right = closed || v + 3 < end;
+                    int lw = v > r ? v - 3 : end - 3, rt = v + 3 < end ? v + 3 : r;
+                    double x = p[v], y = p[v + 1], z = p[v + 2], nx = 0, ny = 0, nz = 0;
+                    // (Along an open edge the corner itself stands in for the ones that are not there.)
+                    double rx = 0, ry = 0, rz = 0, lx = 0, ly = 0, lz = 0, ux = 0, uy = 0, uz = 0, ax = 0, ay = 0, az = 0, dx = 0, dy = 0, dz = 0, bx = 0, by = 0, bz = 0;
+                    if (right) { rx = p[rt] - x; ry = p[rt + 1] - y; rz = p[rt + 2] - z; }
+                    if (left) { lx = p[lw] - x; ly = p[lw + 1] - y; lz = p[lw + 2] - z; }
+                    if (up)
+                    {
+                        ux = p[v - w] - x; uy = p[v - w + 1] - y; uz = p[v - w + 2] - z;
+                        if (right) { ax = p[rt - w] - x; ay = p[rt - w + 1] - y; az = p[rt - w + 2] - z; }
+                    }
+                    if (down)
+                    {
+                        dx = p[v + w] - x; dy = p[v + w + 1] - y; dz = p[v + w + 2] - z;
+                        if (left) { bx = p[lw + w] - x; by = p[lw + w + 1] - y; bz = p[lw + w + 2] - z; }
+                    }
+                    Cross(ax - dx, ay - dy, az - dz, ux - rx, uy - ry, uz - rz, ref nx, ref ny, ref nz);
+                    Cross(lx - dx, ly - dy, lz - dz, bx - ux, by - uy, bz - uz, ref nx, ref ny, ref nz);
+                    double far = Math.Sqrt(nx * nx + ny * ny + nz * nz), k = far > 0 ? 1 / far : 0;
+                    to[v] = (float)(nx * k);
+                    to[v + 1] = (float)(ny * k);
+                    to[v + 2] = (float)(nz * k);
+                }
+            }
+        }
+        static void Cross(double ax, double ay, double az, double bx, double by, double bz, ref double x, ref double y, ref double z)
+        {
+            x += ay * bz - az * by;
+            y += az * bx - ax * bz;
+            z += ax * by - ay * bx;
         }
 
         /// The leg as it is drawn: how thick with its trousers on, from the bone.
@@ -147,137 +193,232 @@ namespace PaidLeave.Items
         public const double CLEAR = 0.012;
         static readonly Vector3 a = new Vector3();
         static readonly Vector3 b = new Vector3();
-        static readonly Vector3 p0 = new Vector3();
-        static readonly Vector3 p1 = new Vector3();
-        static readonly Vector3 p2 = new Vector3();
 
-        public sealed class Bone
+        /// A bone under the cloth, from one end and along to the other, and how thick the leg is there.
+        struct Bone
         {
-            public Vector3 from;
-            public Vector3 to;
-            public (double, double) r;
+            double fx, fy, fz, ax, ay, az, long2, r0, r1;
+            public Bone(Vector3 from, Vector3 to, (double, double) r)
+            {
+                (fx, fy, fz, ax, ay, az) = (from.x, from.y, from.z, to.x - from.x, to.y - from.y, to.z - from.z);
+                long2 = ax * ax + ay * ay + az * az;
+                (r0, r1) = r;
+            }
+
+            /// Out of a leg's way: straight out from the bone, until it lies on the trousers.
+            public void Clear(ref double x, ref double y, ref double z, double hug, double off)
+            {
+                double u = ((x - fx) * ax + (y - fy) * ay + (z - fz) * az) / long2;
+                u = u > 0 ? u < 1 ? u : 1 : 0;
+                double bx = x - (fx + ax * u), by = y - (fy + ay * u), bz = z - (fz + az * u);
+                double far = Math.Sqrt(bx * bx + by * by + bz * bz);
+                double thick = r0 + (r1 - r0) * u + CLEAR + off;
+                if (far >= thick && hug == 0 || far <= 1e-4) return;
+                double want = far < thick ? thick : far + (Math.Min(far, thick + 0.01) - far) * hug, k = (want - far) / far;
+                x += bx * k;
+                y += by * k;
+                z += bz * k;
+            }
         }
 
-        /// Out of a leg's way: straight out from the bone, until it lies on the trousers.
-        public static void ClearOf(Vector3 p, Bone bone, double hug, double off)
+        /// A turn, in nine numbers: for so many corners that is quicker than the four of a quaternion.
+        struct Spin
         {
-            var (from, to, r) = (bone.from, bone.to, bone.r);
-            a.SubVectors(to, from);
-            double u = Math.Min(1, Math.Max(0, b.SubVectors(p, from).Dot(a) / a.LengthSq()));
-            b.Copy(from).AddScaledVector(a, u).Sub(p).Negate();
-            double far = b.Length();
-            double thick = r.Item1 + (r.Item2 - r.Item1) * u + CLEAR + off;
-            double want = far < thick ? thick : far + (Math.Min(far, thick + 0.01) - far) * hug;
-            if (far > 1e-4)
-                p.AddScaledVector(b, (want - far) / far);
+            double a, b, c, d, e, f, g, h, i;
+            public Spin(Quaternion q)
+            {
+                double x = q.x, y = q.y, z = q.z, w = q.w;
+                (a, b, c) = (1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w));
+                (d, e, f) = (2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w));
+                (g, h, i) = (2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y));
+            }
+            public void Turn(ref double x, ref double y, ref double z)
+            {
+                double vx = x, vy = y, vz = z;
+                x = a * vx + b * vy + c * vz;
+                y = d * vx + e * vy + f * vz;
+                z = g * vx + h * vy + i * vz;
+            }
         }
 
+        /// One leg as the cloth sees it.
+        struct Limb
+        {
+            public double hx, hy, hz, kx, ky, kz;
+            public Spin turn, bend;
+            /// How far the cloth in front slides down the thigh, and how far the thigh is lifted.
+            public double slide, lift;
+            public Bone thigh, shin;
+        }
+        static readonly Limb[] limbs = new Limb[2];
+
+        /// What of a skirt never changes while it is worn at one size: for every corner where it hangs, and how much of it goes
+        /// with the left leg, with the thigh, with the shin, and down the thigh.
+        sealed class Cloth
+        {
+            public const int Each = 7;
+            public float[] from;
+            public double sx, sy, sz;
+            public double[] at;
+            public readonly double[] lay = new double[20];
+            public bool laid;
+        }
+        static Cloth ClothOf(Mesh skirt, float[] rest)
+        {
+            var c = skirt.userData.TryGetValue("lay", out var had) ? (Cloth)had : null;
+            if (c == null) skirt.userData["lay"] = c = new Cloth();
+            var s = skirt.scale;
+            if (c.from == rest && c.sx == s.x && c.sy == s.y && c.sz == s.z) return c;
+            (c.from, c.sx, c.sy, c.sz, c.laid) = (rest, s.x, s.y, s.z, false);
+            var at = c.at = new double[rest.Length / 3 * Cloth.Each];
+            for (int i = 0, k = 0; i + 2 < rest.Length; i += 3, k += Cloth.Each)
+            {
+                double x = rest[i] * s.x, y = rest[i + 1] * s.y, z = rest[i + 2] * s.z;
+                at[k] = x;
+                at[k + 1] = y;
+                at[k + 2] = z;
+                at[k + 3] = Smooth(x, -0.12, 0.12);
+                at[k + 4] = Smooth(People.Rig.HipY + 0.07 - y, 0, 0.16);
+                at[k + 5] = Smooth(People.Rig.HipY - People.Rig.Thigh + 0.05 - y, 0, 0.1);
+                at[k + 6] = Math.Max(0, z) * at[k + 4] * Smooth(y, -0.45, -0.1);
+            }
+            return c;
+        }
+
+        static readonly double[] ring = new double[ROUND * 3];
         /// Evens the folds out round each ring: where one leg's share ends and the other's begins the hem came to ragged
         /// points on somebody sitting. Only as much as the cloth has moved: hanging straight it keeps its own folds.
-        public static void Even(BufferAttribute pos, BufferAttribute rest, double times)
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
+        static void Even(float[] pos, float[] rest, int times)
         {
-            int w = ROUND + 1;
+            const int w = (ROUND + 1) * 3, seam = ROUND * 3;
+            var was = ring;
             for (var pass = 0; pass < times; pass++)
-                for (var r = 0; r < pos.count; r += w)
+                for (var r = 0; r + w <= pos.Length; r += w)
                 {
-                    for (var k = 0; k < ROUND; k++)
-                        ring[k].FromBufferAttribute(pos, r + k);
-                    for (var k = 0; k < ROUND; k++)
+                    for (var k = 0; k < seam; k++) was[k] = pos[r + k];
+                    for (int k = 0, before = seam - 3, after = 3; k < seam; before = k, k += 3, after = k + 3 < seam ? k + 3 : 0)
                     {
-                        var here = ring[k];
-                        a.AddVectors(ring[(k + 1) % ROUND], ring[(k + ROUND - 1) % ROUND]).MultiplyScalar(0.5);
-                        double moved = b.FromBufferAttribute(rest, r + k).DistanceTo(here);
-                        a.LerpVectors(here, a, 0.35 * Smooth(moved, 0.05, 0.2));
-                        pos.SetXYZ(r + k, a.x, a.y, a.z);
-                        if (!(k != 0))
-                            pos.SetXYZ(r + ROUND, a.x, a.y, a.z);
+                        double x = was[k], y = was[k + 1], z = was[k + 2];
+                        double dx = rest[r + k] - x, dy = rest[r + k + 1] - y, dz = rest[r + k + 2] - z, moved = dx * dx + dy * dy + dz * dz;
+                        // (Under 5 cm it stays as it is.)
+                        if (moved > 0.0025)
+                        {
+                            var much = 0.35 * Smooth(Math.Sqrt(moved), 0.05, 0.2);
+                            pos[r + k] = (float)(x + ((was[after] + was[before]) * 0.5 - x) * much);
+                            pos[r + k + 1] = (float)(y + ((was[after + 1] + was[before + 1]) * 0.5 - y) * much);
+                            pos[r + k + 2] = (float)(z + ((was[after + 2] + was[before + 2]) * 0.5 - z) * much);
+                        }
+                        if (k != 0) continue;
+                        pos[r + seam] = pos[r];
+                        pos[r + seam + 1] = pos[r + 1];
+                        pos[r + seam + 2] = pos[r + 2];
                     }
                 }
         }
 
-        static readonly List<Vector3> ring = Js.From(ROUND, _ => new Vector3());
+        /// How a leg stands, and whether that is as it was (to within `near`).
+        static bool As(double[] lay, ref int k, double v, double near) => Math.Abs(v - lay[k++]) < near;
+        static bool As(double[] lay, ref int k, Quaternion q, double near) => As(lay, ref k, q.x, near) & As(lay, ref k, q.y, near) & As(lay, ref k, q.z, near) & As(lay, ref k, q.w, near);
+        static void Keep(double[] lay, ref int k, Quaternion q) { lay[k++] = q.x; lay[k++] = q.y; lay[k++] = q.z; lay[k++] = q.w; }
 
+        /// `near`: a smaller move than this leaves the cloth as it lies.
         /// Lays the skirt over the legs. Each spot goes with the thigh beside it, and below the knee with the shin; the
         /// cloth between them is stretched from one leg to the other, as over a lap. Nothing of it ends up inside a leg.
-        public static void DrapeSkirt(Mesh skirt, People.Leg[] legs)
+        /// `near`: a smaller move than this leaves the cloth as it lies.
+        /// (Done for everybody in a long coat in every picture, so it is all plain numbers in here.)
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
+        public static void DrapeSkirt(Mesh skirt, People.Leg[] legs, double near = 0.004)
         {
-            var was = skirt.userData.TryGetValue("lay", out var old) ? (List<double>)old : null;
-            var now = legs.FlatMap(l => new List<double> { l.hip.quaternion.x, l.hip.quaternion.y, l.hip.quaternion.z, l.hip.quaternion.w, l.knee.quaternion.x, l.knee.quaternion.y, l.knee.quaternion.z, l.knee.quaternion.w, l.hip.position.y });
-            now.AddRange(new[] { skirt.scale.x, skirt.scale.y });
-            if (was != null && now.Map((v, i) => Math.Abs(v - was[i]) < 0.004).Every(same => same))
-                return;
-            skirt.userData["lay"] = now;
             var g = skirt.geometry;
-            var pos = g.GetAttribute("position"); var rest = g.GetAttribute("rest");
-            var scale = skirt.scale;
+            var posed = g.GetAttribute("position");
+            float[] pos = posed.array, rest = g.GetAttribute("rest").array;
+            var cloth = ClothOf(skirt, rest);
+            var lay = cloth.lay;
+            var same = cloth.laid;
+            var n = 0;
+            for (var l = 0; l < 2 && same; l++) same = As(lay, ref n, legs[l].hip.quaternion, near) & As(lay, ref n, legs[l].knee.quaternion, near) & As(lay, ref n, legs[l].hip.position.y, near);
+            if (same) return;
+            n = 0;
+            for (var l = 0; l < 2; l++)
+            {
+                Object3D hip = legs[l].hip, knee = legs[l].knee;
+                Keep(lay, ref n, hip.quaternion);
+                Keep(lay, ref n, knee.quaternion);
+                lay[n++] = hip.position.y;
+                ref var m = ref limbs[l];
+                (m.hx, m.hy, m.hz) = (hip.position.x, hip.position.y, hip.position.z);
+                (m.kx, m.ky, m.kz) = (knee.position.x, knee.position.y, knee.position.z);
+                (m.turn, m.bend) = (new Spin(hip.quaternion), new Spin(knee.quaternion));
+                a.Copy(knee.position).ApplyQuaternion(hip.quaternion).Add(hip.position);
+                b.Set(0, -People.Rig.ShinLong, 0).ApplyQuaternion(knee.quaternion).ApplyQuaternion(hip.quaternion).Add(a);
+                m.thigh = new Bone(hip.position, a, THIGH);
+                m.shin = new Bone(a, b, SHIN);
+                // How far the thigh is lifted: the cloth behind it is then under it, flat against it.
+                m.lift = Smooth(b.Set(0, -1, 0).ApplyQuaternion(hip.quaternion).z, 0.3, 0.9);
+                // Lifted, it has its crease at the belly: the cloth in front slides down the thigh to lie on it.
+                m.slide = 0.6 * Smooth(-hip.rotation.x, 0.5, 1.8);
+            }
+            cloth.laid = true;
             var (snug, off, times) = ((double)g.userData["snug"], (double)g.userData["off"], (int)g.userData["times"]);
-            var bones = legs.Map(l =>
+            double sx = cloth.sx, sy = cloth.sy, sz = cloth.sz;
+            var at = cloth.at;
+            for (int i = 0, c = 0; i + 2 < pos.Length; i += 3, c += Cloth.Each)
             {
-                var (hip, knee) = (l.hip, l.knee);
-                var mid = new Vector3().Copy(knee.position).ApplyQuaternion(hip.quaternion).Add(hip.position);
-                var end = new Vector3(0, -People.Rig.ShinLong, 0)
-                    .ApplyQuaternion(knee.quaternion)
-                    .ApplyQuaternion(hip.quaternion)
-                    .Add(mid);
-                /// How far the thigh is lifted: the cloth behind it is then under it, flat against it.
-                double lift = Smooth(b.Set(0, -1, 0).ApplyQuaternion(hip.quaternion).z, 0.3, 0.9);
-                /// Lifted, it has its crease at the belly: the cloth in front slides down the thigh to lie on it.
-                double slide = 0.6 * Smooth(-hip.rotation.x, 0.5, 1.8);
-                return (slide: slide, thigh: new Bone { from = hip.position, to = mid, r = THIGH }, shin: new Bone { from = mid, to = end, r = SHIN }, lift: lift);
-            });
-            for (var i = 0; i < pos.count; i++)
-            {
-                p0.FromBufferAttribute(rest, i).Multiply(scale);
-                var (x, y, z) = (p0.x, p0.y, p0.z);
-                double left = Smooth(x, -0.12, 0.12);
-                double onThigh = Smooth(People.Rig.HipY + 0.07 - y, 0, 0.16);
-                double onShin = Smooth(People.Rig.HipY - People.Rig.Thigh + 0.05 - y, 0, 0.1);
-                p2.Set(0, 0, 0);
-                for (var k = 0; k < legs.Length; k++)
+                double x = at[c], y = at[c + 1], z = at[c + 2], left = at[c + 3], onThigh = at[c + 4], onShin = at[c + 5];
+                double px = 0, py = 0, pz = 0;
+                for (var k = 0; k < 2; k++)
                 {
-                    var (hip, knee) = (legs[k].hip, legs[k].knee);
                     double share = k != 0 ? 1 - left : left;
-                    if (!(share != 0))
-                        continue;
-                    a.Copy(p0).Sub(hip.position);
+                    if (share == 0) continue;
+                    ref var m = ref limbs[k];
+                    if (onThigh == 0) { px += x * share; py += y * share; pz += z * share; continue; }
+                    double ax = x - m.hx, ay = y - m.hy, az = z - m.hz;
                     if (onShin != 0)
                     {
-                        p1.Copy(a).Sub(knee.position).ApplyQuaternion(knee.quaternion).Add(knee.position);
-                        a.Lerp(p1, onShin);
+                        double qx = ax - m.kx, qy = ay - m.ky, qz = az - m.kz;
+                        m.bend.Turn(ref qx, ref qy, ref qz);
+                        ax += (qx + m.kx - ax) * onShin;
+                        ay += (qy + m.ky - ay) * onShin;
+                        az += (qz + m.kz - az) * onShin;
                     }
-                    a.y -= bones[k].slide * Math.Max(0, z) * onThigh * Smooth(y, -0.45, -0.1);
-                    a.ApplyQuaternion(hip.quaternion).Add(hip.position);
-                    p2.AddScaledVector(p1.Copy(p0).Lerp(a, onThigh), share);
+                    ay -= m.slide * at[c + 6];
+                    m.turn.Turn(ref ax, ref ay, ref az);
+                    px += (x + (ax + m.hx - x) * onThigh) * share;
+                    py += (y + (ay + m.hy - y) * onThigh) * share;
+                    pz += (z + (az + m.hz - z) * onThigh) * share;
                 }
-                for (var k = 0; k < bones.Count; k++)
+                for (var k = 0; k < 2; k++)
                 {
-                    var (_, thigh, shin, lift) = bones[k];
+                    ref var m = ref limbs[k];
                     double own = Math.Max(0, (k != 0 ? 1 - left : left) * 2 - 1);
-                    if (y < 0.03)
-                        ClearOf(p2, thigh, lift * onThigh * own * (z < 0 ? 1 : snug), off);
-                    if (onShin != 0)
-                        ClearOf(p2, shin, 0, off);
+                    if (y < 0.03) m.thigh.Clear(ref px, ref py, ref pz, m.lift * onThigh * own * (z < 0 ? 1 : snug), off);
+                    if (onShin != 0) m.shin.Clear(ref px, ref py, ref pz, 0, off);
                 }
-                pos.SetXYZ(i, p2.x / scale.x, p2.y / scale.y, p2.z / scale.z);
+                pos[i] = (float)(px / sx);
+                pos[i + 1] = (float)(py / sy);
+                pos[i + 2] = (float)(pz / sz);
             }
             Even(pos, rest, times);
             // Evened out that much, some of it is back in a leg: out again.
             if (times > 2)
-                for (var i = 0; i < pos.count; i++)
+                for (var i = 0; i + 2 < pos.Length; i += 3)
                 {
-                    p2.FromBufferAttribute(pos, i).Multiply(scale);
-                    if (p2.y > 0.03)
-                        continue;
-                    foreach (var (_, thigh, shin, _) in bones)
+                    double x = pos[i] * sx, y = pos[i + 1] * sy, z = pos[i + 2] * sz;
+                    if (y > 0.03) continue;
+                    for (var k = 0; k < 2; k++)
                     {
-                        ClearOf(p2, thigh, 0, off);
-                        ClearOf(p2, shin, 0, off);
+                        limbs[k].thigh.Clear(ref x, ref y, ref z, 0, off);
+                        limbs[k].shin.Clear(ref x, ref y, ref z, 0, off);
                     }
-                    pos.SetXYZ(i, p2.x / scale.x, p2.y / scale.y, p2.z / scale.z);
+                    pos[i] = (float)(x / sx);
+                    pos[i + 1] = (float)(y / sy);
+                    pos[i + 2] = (float)(z / sz);
                 }
-            pos.needsUpdate = true;
+            posed.needsUpdate = true;
             Even(g);
-            g.ComputeBoundingSphere();
+            g.boundingSphere = null; // (worked out again by whoever asks: nobody does in most pictures)
         }
+
     }
 }

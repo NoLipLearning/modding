@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace PaidLeave.Front
 {
-    /// A graphics preset (packages/client/src/quality.ts). `RenderScale`: how big the scene is drawn, as a part of 1280x720.
+    /// A graphics preset (packages/client/src/quality.ts). `RenderScale`: how big the scene is drawn, in the browser as a part of 1280x720, in Unity as a part of the window (`Part`).
     public sealed class QualityPreset
     {
         public double RenderScale, ShadowMap;
@@ -14,6 +14,15 @@ namespace PaidLeave.Front
         public QualityPreset(double renderScale, bool shadows, double shadowMap, bool bloom, string sculpt) =>
             (RenderScale, Shadows, ShadowMap, Bloom, Sculpt) = (renderScale, shadows, shadowMap, bloom, sculpt);
         public QualityPreset Copy() => (QualityPreset)MemberwiseClone();
+        /// Unity's window is as sharp as the screen and its edges are smoothed, so more than the whole of it would only cost time.
+        public double Part => Math.Min(1, RenderScale);
+        /// What Auto draws with on this step: never less sharp than High, as it always was in Unity. Only what can stutter goes.
+        public static QualityPreset Auto(string step)
+        {
+            var (q, high) = (Of(step), Of("high"));
+            (q.RenderScale, q.ShadowMap) = (Math.Max(q.RenderScale, high.RenderScale), Math.Max(q.ShadowMap, high.ShadowMap));
+            return q;
+        }
         /// A short key for what is in it, to tell whether it changed.
         public string Key => $"{Js.Str(RenderScale)}|{Js.Str(Shadows ? ShadowMap : 0)}|{Js.Str(Bloom)}|{Sculpt}";
         public Json ToJson() => Json.Object(("renderScale", RenderScale), ("shadows", Shadows), ("shadowMap", ShadowMap), ("bloom", Bloom), ("sculpt", Sculpt));

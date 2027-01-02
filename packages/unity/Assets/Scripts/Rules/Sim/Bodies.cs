@@ -183,6 +183,13 @@ namespace PaidLeave.Sim
             return b != null ? RagdollSkeleton.RagdollSkeleton_(b.rd) : null;
         }
 
+        /// <summary>Where the hips of that body are (`BodyOf(...).hips.p`).</summary>
+        internal static Vec3 PelvisOf(Ragdoll rd)
+        {
+            var i = (int)(RagdollBody.P.pelvis * 3);
+            return new Vec3 { x = rd.pos[i], y = rd.pos[i + 1], z = rd.pos[i + 2] };
+        }
+
         /// <summary>
         /// Somebody goes limp from how they are standing (or running), or the body on the ground is hit again.
         /// Call it before the pose they are in is taken away. `up` lets them get to their feet again later.
@@ -287,7 +294,7 @@ namespace PaidLeave.Sim
             var up = winded && weapon != "pistol" && !arg.dead;
             DropPerson(world, id, FALLS[weapon], new Drop { zone = zone, blow = arg.blow, dead = arg.dead, up = up });
             // Finished off where they lay counts too: the review used to say a dead bystander had recovered.
-            var killed = arg.dead && world.horde == null && !world.events.Exists(
+            var killed = arg.dead && !Protest.StaysDown(world) && !world.events.Exists(
                 e => e.type == "civilianHit"
                 && e.id == id
                 && e.dead == true
@@ -323,11 +330,54 @@ namespace PaidLeave.Sim
                 rd.pos[(int)(RagdollBody.P.head * 3 + 2)] - rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)]
             );
 
+        /// <summary>How far ahead (radians) of where it is an arm is asked to go on its way round him.</summary>
+        internal const double ROUND = 1.2;
+
+        /// <summary>
+        /// Somebody who rolls off his back leaves his arms behind, and the straight way to the ground before him is through his own shoulder:
+        /// there the arm stayed, folded over his back, until he was up. So it goes out to the side and round.
+        /// </summary>
+        internal static void ArmsRound(Ragdoll rd, IList<double> target)
+        {
+            static Vec3 At(IList<double> p, double i) => new Vec3 { x = p[(int)i * 3], y = p[(int)i * 3 + 1], z = p[(int)i * 3 + 2] };
+            static Vec3 Less(Vec3 a, Vec3 b) => new Vec3 { x = a.x - b.x, y = a.y - b.y, z = a.z - b.z };
+            static double Dot(Vec3 a, Vec3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
+            static Vec3 Unit(Vec3 a) { var l = Js.Or(V8.Hypot(a.x, a.y, a.z), 1); return new Vec3 { x = a.x / l, y = a.y / l, z = a.z / l }; }
+            var along = Unit(Less(At(rd.pos, RagdollBody.P.neck), At(rd.pos, RagdollBody.P.pelvis)));
+            var wide = Less(At(rd.pos, RagdollBody.P.shoulderL), At(rd.pos, RagdollBody.P.shoulderR));
+            var k = Dot(wide, along);
+            wide = Unit(new Vec3 { x = wide.x - along.x * k, y = wide.y - along.y * k, z = wide.z - along.z * k });
+            // Where his chest points.
+            var ahead = new Vec3 { x = wide.y * along.z - wide.z * along.y, y = wide.z * along.x - wide.x * along.z, z = wide.x * along.y - wide.y * along.x };
+            for (var s = 0; s < 2; s++)
+            {
+                var (sh, el, ha) = s == 0 ? (RagdollBody.P.shoulderL, RagdollBody.P.elbowL, RagdollBody.P.handL) : (RagdollBody.P.shoulderR, RagdollBody.P.elbowR, RagdollBody.P.handR);
+                var from = At(rd.pos, sh);
+                var hand = Less(At(rd.pos, ha), from);
+                double side = Dot(hand, wide) * (s == 0 ? 1 : -1), front = Dot(hand, ahead);
+                // Before him, or across his chest.
+                if (front > 0 && side < 0) continue;
+                var a = V8.Atan2(side, front);
+                if (a < 0) a += Math.PI * 2;
+                if (a < ROUND) continue;
+                a -= ROUND;
+                double x = V8.Sin(a) * (s == 0 ? 1 : -1), z = V8.Cos(a);
+                foreach (var (i, far) in new[] { (el, 0.2), (ha, 0.37) })
+                {
+                    target[(int)i * 3] = from.x + (wide.x * x + ahead.x * z) * far;
+                    target[(int)i * 3 + 1] = from.y + (wide.y * x + ahead.y * z) * far;
+                    target[(int)i * 3 + 2] = from.z + (wide.z * x + ahead.z * z) * far;
+                }
+            }
+        }
+
         /// <summary>Pushing up onto hands and knees, in heaves, like the suspect does. True once they are there.</summary>
         internal static bool Rise(World world, Ragdoll rd, double s)
         {
             var x = rd.pos[(int)(RagdollBody.P.pelvis * 3)];
             var z = rd.pos[(int)(RagdollBody.P.pelvis * 3 + 2)];
+            if (Mayhem.Apart) Mayhem.Aside(world, rd, ref x, ref z);
+            if (Smash.On) Smash.Clear(world, ref x, ref z);
             var target = RagdollBody.ParticlesFromSkeleton(
                 SkeletonRules.ForwardKinematics(
                     SkeletonRules.POSES["crawl"],
@@ -335,9 +385,12 @@ namespace PaidLeave.Sim
                     HeadWay(rd)
                 )
             );
+            if (Mayhem.Apart) ArmsRound(rd, target);
             rd.limp.Fill(0);
             rd.drive = new RagdollDrive { target = target, strength = Math.Min(1, 0.4 + s / RISE_S) };
             rd.sleeping = false;
+            // Whoever lies on him rolls off, instead of him getting up through them.
+            if (Mayhem.Apart) foreach (var o in LimpCars.LimpBeside(world, rd)) o.sleeping = false;
             if (world.rngFx.Next() < 0.1) RagdollForces.Twitch(rd, world.rngFx, rd.style.twitch * 0.3);
             double off = 0;
             for (int i = 0; i < target.Length; i++) off = Math.Max(off, Math.Abs(rd.pos[i] - target[i]));
@@ -466,6 +519,7 @@ namespace PaidLeave.Sim
                 var rd = b.rd;
                 // Nobody gets to their feet on a car: they have to come off it first.
                 if (b.upAt != null && LimpCars.OnCar(rd)) b.upAt = Math.Max(b.upAt.Value, world.t + LimpCars.OFF_CAR_S);
+                if (Mayhem.Apart && b.upAt != null && Mayhem.Waits(world, id, b)) b.upAt = world.t + 0.5;
                 if (b.upAt != null && world.t >= b.upAt.Value && Rise(world, rd, world.t - b.upAt.Value))
                 {
                     StandUp(world, id, rd);
@@ -517,11 +571,12 @@ namespace PaidLeave.Sim
             var rd = world.bodies?[id]?.rd;
             if (rd == null) return new BodyFrameResult();
             var body = resting.Get(rd);
+            var had = body != null;
             if (body == null || !rd.sleeping)
             {
                 body = Js.From<double, double>(rd.pos, v => Js.Round(v * 10000) / 10000);
                 if (rd.sleeping) resting.Set(rd, body);
-                else resting.Delete(rd);
+                else if (had) resting.Delete(rd);
             }
             return new BodyFrameResult { body = body };
         }

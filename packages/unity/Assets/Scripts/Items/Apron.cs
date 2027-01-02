@@ -18,6 +18,8 @@ namespace PaidLeave.Items
     {
         /// The skirt of an apron: how long it is, and how far under the hips its middle hangs.
         public static readonly (double @long, double y) FLAP = (0.42, -0.16);
+        /// Its front is a net of this many corners, and its back the same one the other way round.
+        public const int ACROSS = 35, DOWN = 43;
         /// How far the cloth keeps from the knee joint and from the bone of the shin: a trouser leg and a bit.
         public const double KNEE_OUT = 0.2;
         public static readonly (double @out, double down) SHIN = (0.18, 0.2);
@@ -34,15 +36,17 @@ namespace PaidLeave.Items
             return g;
         }
 
+        static readonly double[] now = new double[8];
         /// Lays the apron over the legs: down from the waist, over a knee or a shin that is out in front of it, and
         /// straight down from there (they used to come through the cloth). Each half follows its own leg.
-        public static void DrapeFlap(Mesh flap, People.Leg[] legs)
+        public static void DrapeFlap(Mesh flap, People.Leg[] legs, double near = 0.002)
         {
             double top = FLAP.y + FLAP.@long / 2;
             // For each leg the corners the cloth goes over: how far out, how far down.
-            var lay = legs.FlatMap(leg =>
+            var lay = now;
+            for (var l = 0; l < 2; l++)
             {
-                var (hip, knee) = (leg.hip, leg.knee);
+                var (hip, knee) = (legs[l].hip, legs[l].knee);
                 joint.Copy(knee.position).ApplyQuaternion(hip.quaternion).Add(hip.position);
                 // A bent knee points between where the thigh faces and where the shin does.
                 spot.Copy(FORWARD).ApplyQuaternion(knee.quaternion).Add(FORWARD).ApplyQuaternion(hip.quaternion);
@@ -52,28 +56,36 @@ namespace PaidLeave.Items
                 turn.MultiplyQuaternions(hip.quaternion, knee.quaternion);
                 spot.Set(0, -SHIN.down, SHIN.@out).ApplyQuaternion(turn).Add(joint);
                 double low = spot.z - flap.position.z;
-                return low > @out ? new[] { @out, down, low, top - spot.y } : new[] { @out, down, @out, down };
-            });
-            var was = flap.userData.TryGetValue("lay", out var old) ? (List<double>)old : null;
-            if (lay.Map((v, i) => Math.Abs(v - (was?[i] ?? 0)) < 0.002).Every(same => same))
-                return;
-            flap.userData["lay"] = lay;
+                (lay[l * 4], lay[l * 4 + 1]) = (@out, down);
+                (lay[l * 4 + 2], lay[l * 4 + 3]) = low > @out ? (low, top - spot.y) : (@out, down);
+            }
+            var was = flap.userData.TryGetValue("lay", out var old) ? (double[])old : null;
+            var same = true;
+            for (var i = 0; i < 8; i++) same &= Math.Abs(lay[i] - (was?[i] ?? 0)) < near;
+            if (same) return;
+            if (was == null) flap.userData["lay"] = was = new double[8];
+            lay.CopyTo(was, 0);
             var g = flap.geometry;
-            var p = g.GetAttribute("position"); var rest = g.GetAttribute("rest");
-            for (var i = 0; i < p.count; i++)
+            var p = g.GetAttribute("position");
+            float[] at = p.array, rest = g.GetAttribute("rest").array;
+            // The thin edges come first, then the front, then the back.
+            const int face = ACROSS * DOWN;
+            int front = p.count - 2 * face, back = front + face;
+            for (var i = 0; i < back; i++)
             {
-                double x = rest.GetX(i), y = rest.GetY(i);
+                double x = rest[i * 3], y = rest[i * 3 + 1];
                 double left = Smooth(x, -0.05, 0.05);
                 double dz = 0, down = 0;
-                foreach (var (leg, share) in new (double, double)[] { (0, left), (4, 1 - left) })
+                for (var half = 0; half < 2; half++)
                 {
+                    var (leg, share) = half == 0 ? (0, left) : (4, 1 - left);
                     // This much cloth hangs between the waist and here: it is used up from corner to corner.
                     double cloth = FLAP.@long / 2 - y;
                     double z = 0, d = 0;
-                    foreach (var c in new[] { leg, leg + 2 })
+                    for (var c = leg; c <= leg + 2; c += 2)
                     {
-                        double sz = lay[(int)(c)] - z, sd = lay[(int)(c + 1)] - d;
-                        double far = Js.Hypot(sz, sd);
+                        double sz = lay[c] - z, sd = lay[c + 1] - d;
+                        double far = Math.Sqrt(sz * sz + sd * sd);
                         if (far < 1e-3)
                             continue;
                         double k = Math.Min(1, cloth / far);
@@ -89,11 +101,27 @@ namespace PaidLeave.Items
                 double side = Math.Max(0, Math.Abs(x) - 0.11);
                 double gap = Math.Max(0, 1 - Math.Abs(x) / 0.09);
                 double sag = flat * (side * 1.1 + 0.022 * gap * gap * (3 - 2 * gap));
-                p.SetXYZ(i, x * (1 - 0.6 * flat * (side / 0.17)), FLAP.@long / 2 - down - sag, rest.GetZ(i) + dz);
+                at[i * 3] = (float)(x * (1 - 0.6 * flat * (side / 0.17)));
+                at[i * 3 + 1] = (float)(FLAP.@long / 2 - down - sag);
+                at[i * 3 + 2] = (float)(rest[i * 3 + 2] + dz);
             }
-            p.needsUpdate = true;
-            g.ComputeVertexNormals();
-            g.ComputeBoundingSphere();
+            // The back hangs with the front, as thick as the cloth is behind it. The edges keep their light and shade: they are a centimetre wide.
+            var normal = g.GetAttribute("normal");
+            var light = normal.array;
+            Skirt.Net(at, light, front, ACROSS, ACROSS, DOWN, false);
+            for (var row = 0; row < DOWN; row++)
+                for (var k = 0; k < ACROSS; k++)
+                {
+                    int f = (front + row * ACROSS + k) * 3, b = (back + row * ACROSS + ACROSS - 1 - k) * 3;
+                    at[b] = at[f];
+                    at[b + 1] = at[f + 1];
+                    at[b + 2] = at[f + 2] - rest[f + 2] + rest[b + 2];
+                    light[b] = -light[f];
+                    light[b + 1] = -light[f + 1];
+                    light[b + 2] = -light[f + 2];
+                }
+            p.needsUpdate = normal.needsUpdate = true;
+            g.boundingSphere = null; // (worked out again by whoever asks: nobody does in most pictures)
         }
     }
 }

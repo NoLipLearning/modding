@@ -75,15 +75,18 @@ namespace PaidLeave
                 next = null;
                 var on = spare ?? new Painter(size, true);
                 spare = null;
+                // (Nobody paints on that one before this is done.)
+                var seen = shown;
+                Painted++;
                 busy = Task.Run(() =>
                 {
                     var from = System.Diagnostics.Stopwatch.GetTimestamp();
+                    on.Like(seen);
                     on.Run(job.orders, job.words);
                     _ = on.Dots;
                     Took = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                     return on;
                 });
-                Painted++;
                 if (now) done = Finish();
             }
             return done;

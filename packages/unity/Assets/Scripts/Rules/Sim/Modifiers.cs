@@ -128,7 +128,9 @@ namespace PaidLeave.Sim
         /// <summary>Keeps known, distinct ids in the catalogue's order (anything else a save or a peer sent is dropped).</summary>
         public static List<string> CleanMods(object raw)
         {
-            var list = Js.IsList(raw) ? (List<object>)raw : new List<object>();
+            // (A list of words or of anything: the co-op host sends words.)
+            var list = new List<object>();
+            if (Js.IsList(raw)) foreach (var x in (System.Collections.IEnumerable)raw) list.Add(x);
             return IDS.FindAll(id => list.Contains(id));
         }
 

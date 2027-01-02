@@ -82,6 +82,67 @@ namespace PaidLeave.Town
             this.piles.Clear();
             this.square.Clear();
         }
+        List<BufferGeometry> Parts()
+        {
+            var all = new List<BufferGeometry>();
+            foreach (var (_, geos) in this.piles) all.AddRange(geos);
+            return all;
+        }
+        /// These parts go into a batch of their own.
+        Batch Apart(HashSet<BufferGeometry> up)
+        {
+            var off = new Batch();
+            if (up.Count == 0) return off;
+            foreach (var mat in new List<Material>(this.piles.Keys()))
+            {
+                var geos = this.piles.Get(mat);
+                var those = geos.FindAll(up.Contains);
+                if (those.Count == 0) continue;
+                off.piles.Set(mat, those);
+                if (those.Count == geos.Count) this.piles.Delete(mat);
+                else this.piles.Set(mat, geos.FindAll(g => !up.Contains(g)));
+                foreach (var g in those)
+                {
+                    if (!this.square.Has(g)) continue;
+                    off.square.Set(g, this.square.Get(g));
+                    this.square.Delete(g);
+                }
+            }
+            return off;
+        }
+        /// As `Flush`, and every mesh gets this name.
+        void FlushAs(string name, Object3D root, bool cast, double least)
+        {
+            var group = new Group();
+            Flush(group, cast, least);
+            group.Traverse(o => { if (o is Mesh) o.name = name; });
+            if (group.children.Count != 0) root.Add(group);
+        }
+        /// As `Flush`, with what hangs, and what belongs to tall furniture, in meshes of their own, so that the cutaway can take away a thing whole.
+        /// `onWall`: what is flat against a wall, which goes with it also where it reaches the floor.
+        internal void FlushRoom(Object3D root, bool cast, double least, Hung hung, Batch onWall = null)
+        {
+            var off = Apart(hung.Of(Parts()));
+            onWall?.MoveInto(off, new Matrix4());
+            var tall = Apart(hung.TallOf(Parts()));
+            FlushAs(Hung.Low, root, cast, least);
+            tall.FlushAs(Hung.Tall, root, cast, least);
+            off.FlushAs(Hung.Name, root, cast, least);
+        }
+        /// As `Flush`, with what is on the outside of walls that can be taken away (`Hung.OnWalls`) in meshes of its own.
+        internal void FlushTown(Object3D root, bool cast, double least, Predicate<BufferGeometry> onWalls)
+        {
+            var off = Apart(new HashSet<BufferGeometry>(Parts().FindAll(onWalls)));
+            Flush(root, cast, least);
+            off.FlushOutside(root);
+        }
+        /// As `Flush`, for what is on the outside of such walls: in small tiles, so that the shops further on keep their fronts.
+        internal void FlushOutside(Object3D root)
+        {
+            side = 24;
+            FlushAs(Hung.Outside, root, true, 0);
+        }
+        double side = Batches.TILE;
         /// `least`: how many triangles of plain colour it takes before they are cut into map tiles.
         public virtual void Flush(Object3D root, bool cast, double least = 20000)
         {
@@ -122,6 +183,7 @@ namespace PaidLeave.Town
                 m.castShadow = cast && !mat.transparent;
                 m.receiveShadow = !mat.transparent;
                 m.renderOrder = Js.MaybeNumber(mat.userData.Get("order")) ?? 0;
+                if (mat.userData.Get("sheet") != null) m.name = Hung.Sheet;
                 return m;
             }
             // The shared-colour piles hold most of the town, so each is cut into map tiles: a view only
@@ -130,9 +192,9 @@ namespace PaidLeave.Town
             // big piles: the goods on shop shelves are thousands of small parts in a handful of shops.
             var cuts = new List<(Material, List<List<BufferGeometry>>)>();
             foreach (var (flat, geos) in plain)
-                cuts.Push((PaletteMaterial(flat), Tiles(geos, least)));
+                cuts.Push((PaletteMaterial(flat), Tiles(geos, least, side)));
             foreach (var (mat, geos) in this.piles)
-                cuts.Push((mat, mat.transparent ? new List<List<BufferGeometry>> { geos } : Tiles(geos, 5000)));
+                cuts.Push((mat, mat.transparent ? new List<List<BufferGeometry>> { geos } : Tiles(geos, Math.Min(5000, least), side)));
             foreach (var (mat, cut) in cuts)
             {
                 foreach (var tile in cut)
@@ -291,9 +353,9 @@ namespace PaidLeave.Town
         /// `least` for a town full of rooms: worth cutting early, most of it is behind you or behind a wall.
         public static readonly double BUILT_UP = 9000;
         /// Size of a map tile for the shared-colour piles, in metres.
-        public static readonly double TILE = 48;
+        public const double TILE = 48;
         /// Groups geometries by the map tile their middle is in (only piles of `least` triangles or more are cut).
-        public static List<List<BufferGeometry>> Tiles(List<BufferGeometry> geos, double least)
+        public static List<List<BufferGeometry>> Tiles(List<BufferGeometry> geos, double least, double side = TILE)
         {
             double tris = 0;
             foreach (var g in geos)
@@ -307,7 +369,7 @@ namespace PaidLeave.Town
                 if (g.boundingBox == null)
                     g.ComputeBoundingBox();
                 g.boundingBox.GetCenter(c);
-                var k = $"{Js.Str(Math.Floor(c.x / TILE))},{Js.Str(Math.Floor(c.z / TILE))}";
+                var k = $"{Js.Str(Math.Floor(c.x / side))},{Js.Str(Math.Floor(c.z / side))}";
                 var list = by.Get(k);
                 if (list != null)
                     list.Push(g);

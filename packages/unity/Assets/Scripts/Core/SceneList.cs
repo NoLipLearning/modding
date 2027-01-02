@@ -73,16 +73,21 @@ namespace PaidLeave.Core
 
         // ---- What is remembered from one picture to the next ----
 
-        sealed class Shaped : Three.Drawn { public Shaped(object of) : base(of) { } public int rev, turn, count, groups, drawn; public bool split; public readonly BufferAttribute[] of = new BufferAttribute[14]; public readonly int[] v = new int[14]; public int[] index; }
+        sealed class Shaped : Three.Drawn { public Shaped(object of) : base(of) { } public int rev, turn, count, groups, drawn, changed; public Attributes list; public bool split; public readonly BufferAttribute[] of = new BufferAttribute[14]; public readonly int[] v = new int[14]; public int[] index; }
         sealed class Painted : Three.Drawn { public Painted(object of) : base(of) { } public int turn, shown, map, shines, cloth; public double[] was; public int many; }
-        sealed class Pictured : Three.Drawn { public Pictured(object of) : base(of) { } public int v = -1; }
+        sealed class Pictured : Three.Drawn { public Pictured(object of) : base(of) { } public int v = -1; public double[] drawn; }
         /// Everything that was handed over and not let go of.
         readonly List<Shaped> shapes = new List<Shaped>();
         readonly List<Painted> paints = new List<Painted>();
         readonly List<Pictured> pictures = new List<Pictured>();
         public (int shapes, int paints, int pictures) Held => (shapes.Count, paints.Count, pictures.Count);
         sealed class Kept { public int n, id, rev, paint, flags, still, turn, place; public double order, many; public bool on; public Quiet group; }
-        sealed class Thing { public readonly double[] from = new double[10], world = new double[16]; public bool placed; public int rev, over, turn; public Kept[] kept; public Quiet quiet; public int fur = -1, coat; }
+        sealed class Thing { public readonly double[] from = new double[10], world = new double[16]; public bool placed; public int rev, over, turn; public Kept[] kept; public Quiet quiet; public int fur = -1, coat; public Said said; }
+        /// What was written down for somebody of a crowd when they were last looked at, where the places are in it, and where they stood.
+        sealed class Said { public float[] numbers = new float[2048]; public int length, turn = -1; public bool listed; public readonly List<int> places = new List<int>(), uses = new List<int>(); public readonly Matrix4 back = new Matrix4(); }
+        Said saying;
+        /// Everybody who may be said again: what is written down for them names shapes and paints by number, so those are kept as long.
+        readonly List<Said> told = new List<Said>();
         /// Something that says it doesn't change (`Object3D.still`), or one version of a thing in there.
         sealed class Quiet
         {
@@ -162,11 +167,14 @@ namespace PaidLeave.Core
             Place(o, t);
         }
 
+        bool Same(Object3D o, Thing t) => o.held && o.alive && t.said != null && t.said.turn == turn - 1;
+
         void PlaceShown(Object3D o)
         {
             if (!o.visible) return;
             var t = Of(o);
             Place(o, t);
+            if (o.away || Same(o, t)) return;
             if (o.still && t.quiet is { settled: true } q && q.passed == turn - 1 && q.changed == o.changed && q.walked == t.rev) { Versions(q); return; }
             if (o is LOD l) l.Update(at);
             var c = o.children;
@@ -203,6 +211,14 @@ namespace PaidLeave.Core
             var s = (Shaped)g.drawer;
             if (s != null && s.turn == turn && (!parts || s.split)) return s;
             var a = g.attributes;
+            if (s != null && s.list == a && s.changed == a.changed && s.of[0] is { } had && !(parts && !s.split) && s.count == had.count && s.index == g.index?.array
+                && s.drawn == (kind == 0 ? 0 : (int)Math.Min(had.count, g.drawCount)) && s.groups == (s.split ? g.groups.Count : 0))
+            {
+                // The same lists as in the last picture: only what is in them can have changed.
+                var still = true;
+                for (var i = 0; still && i < 11; i++) still = s.of[i] == null || s.of[i].version == s.v[i];
+                if (still) { s.turn = turn; return s; }
+            }
             var p = a.position;
             if (p == null) return null;
             if (s == null) shapes.Add(s = new Shaped(g) { id = ++ids, count = -1 });
@@ -210,6 +226,7 @@ namespace PaidLeave.Core
             // Cut in parts only for somebody with a paint for each: a plain box has six, and is one thing to draw.
             if (parts) s.split = true;
             s.turn = turn;
+            (s.list, s.changed) = (a, a.changed);
             BufferAttribute A(string k) => g.GetAttribute(k);
             var color = a.color;
             now[0] = p;
@@ -251,7 +268,17 @@ namespace PaidLeave.Core
 
         // ---- Paints ----
 
-        static readonly int Putting = Page.Order("putImageData"), Copying = Page.Order("drawImage");
+        static readonly int Putting = Page.Order("putImageData"), Copying = Page.Order("drawImage"), Wiping = Page.Order("size");
+        /// A sheet that starts clean and comes out as it is already: a dead face is drawn again in every picture, and only its blood still creeps, by a
+        /// millionth of a dot. Measured against what was drawn last, so that a slow creep adds up until it is drawn.
+        static bool Same(double[] drawn, Page c)
+        {
+            if (drawn == null || drawn.Length != c.orders.Count) return false;
+            for (var i = 0; i < drawn.Length; i++)
+                if (!(Math.Abs(drawn[i] - c.orders[i]) < 0.004)) return false;
+            return true;
+        }
+
         int Picture(Texture t)
         {
             // Copies of a picture (a longer line, a stripe turned a little) share what is painted on it.
@@ -270,12 +297,15 @@ namespace PaidLeave.Core
             }
             foreach (var (n, dots) in c.images) host.Image(first + n, dots);
             c.images.Clear();
+            if (Same(p.drawn, c)) { c.Told(); return p.id; }
             var orders = c.orders.ToArray();
+            var alone = c.again && orders.Length > 0 && orders[0] == Wiping;
             // Pictures and sheets that it speaks of by number are numbered from `first` on for whoever draws.
             for (var i = 0; i < orders.Length; i += 2 + (int)orders[i + 1])
-                if ((int)orders[i] is var what && (what == Putting || what == Copying)) orders[i + 2] += first;
+                if ((int)orders[i] is var what && (what == Putting || what == Copying)) { orders[i + 2] += first; alone = false; }
+            p.drawn = alone ? orders : null;
             host.Picture(p.id, (int)c.width, (int)c.height, orders, Page.Words, how);
-            c.orders = new List<double>();
+            c.Told();
             return p.id;
         }
 
@@ -385,13 +415,16 @@ namespace PaidLeave.Core
 
         /// How often it is looked for, in pictures, and how much at most is thrown away in one: a whole town at once would hold it up.
         const int Often = 60, Most = 400;
-        bool more, tidied;
-        int full = 5000;
+        bool more;
+        int full = 5000, sweeps = -1;
         /// Lets go of every shape, paint and picture whose owner was disposed of or is gone for good, as soon as nothing that stands uses it.
         /// Shared and kept ones have an owner, so they stay.
         void Clear()
         {
+            using var timed = Timed.Of("scene: letting go of old things");
             var left = Most;
+            // Whoever was not in the last picture is written down anew before they are shown.
+            told.RemoveAll(s => { var old = s.turn < turn - 1; if (old) s.listed = false; return old; });
             HashSet<int> used = null;
             bool Used(int id)
             {
@@ -399,6 +432,7 @@ namespace PaidLeave.Core
                 {
                     used = new HashSet<int>();
                     foreach (var k in standing) if (k.on) { used.Add(k.id); used.Add(k.paint); }
+                    foreach (var s in told) foreach (var n in s.uses) used.Add(n);
                 }
                 return used.Contains(id);
             }
@@ -427,11 +461,14 @@ namespace PaidLeave.Core
             });
             more = left == 0;
             if (more) return;
-            // What nobody has any more is only found once the memory is tidied. That happens by itself, but not because of what the other side holds.
+            // What nobody has any more is only found once the memory is swept. In play that happens by itself every few seconds, and asking for it
+            // stops the picture (60 ms in the riot), so that is only done when it doesn't come and far too much is held.
             var held = shapes.Count + pictures.Count * 4;
-            if (held <= full) return;
-            if (tidied) (full, tidied) = (held * 3 / 2, false);
-            else { GC.Collect(); tidied = true; }
+            if (held <= full) { sweeps = -1; return; }
+            var now = GC.CollectionCount(GC.MaxGeneration);
+            if (sweeps < 0) sweeps = now;
+            else if (now > sweeps) (full, sweeps) = (held * 3 / 2, -1);
+            else if (held > full * 3) GC.Collect();
         }
 
         // ---- One thing ----
@@ -441,7 +478,7 @@ namespace PaidLeave.Core
         {
             if (!Shows(m)) return;
             // Only the time for new things counts: on a slow computer all the rest must not use it up.
-            var fresh = share > 0 && (m.drawer == null || o.geometry.drawer == null);
+            var fresh = share > 0 && (m.drawer == null || (o.geometry.instead ?? o.geometry).drawer == null);
             if (fresh && given.Elapsed.TotalMilliseconds > share)
             {
                 whole = false;
@@ -452,6 +489,10 @@ namespace PaidLeave.Core
             Hand(o, t, m, part, kind);
             if (fresh) given.Stop();
         }
+        /// Of whoever is being written down.
+        int rough;
+        static double Long(double[] e) => Math.Sqrt(Math.Max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], Math.Max(e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10])));
+        static Sphere Round(BufferGeometry g) { g.ComputeBoundingSphere(); return g.boundingSphere; }
         void Hand(Mesh o, Thing t, Material m, int part, int kind)
         {
             var id = Paint(m);
@@ -463,15 +504,24 @@ namespace PaidLeave.Core
             var skin = (o as SkinnedMesh)?.skeleton != null ? (SkinnedMesh)o : null;
             var holes = live?.holes is { count: > 0 } h ? h : null;
             var marks = live?.marks is { count: > 0 } k ? k : null;
-            var flags = (o.castShadow ? Shadow : 0) | (live?.bend != null ? Bent : 0) | (skin != null ? Boned : 0) | (holes != null ? Holed : 0) | (inst != null ? Many : 0) | (inst?.instanceColor != null ? Tinted : 0) | (marks != null ? Marked : 0);
-            var form = Shape(o.geometry, kind, part >= 0);
+            var shade = o.castShadow;
+            if (rough > 0 && (o.geometry.boundingSphere ?? Round(o.geometry)) is { } ball)
+            {
+                var size = ball.radius * Long(o.matrixWorld.elements);
+                if (rough > 1 && size < 0.025) return;
+                shade &= size > (rough > 1 ? 0.09 : 0.05);
+            }
+            var flags = (shade ? Shadow : 0) | (live?.bend != null ? Bent : 0) | (skin != null ? Boned : 0) | (holes != null ? Holed : 0) | (inst != null ? Many : 0) | (inst?.instanceColor != null ? Tinted : 0) | (marks != null ? Marked : 0);
+            var form = Shape(o.geometry.instead ?? o.geometry, kind, part >= 0);
             if (form == null) return;
             if (quiet != null) quiet.paints.Add(m);
-            if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0) { if (Stands(o, t, part, form, id, flags)) return; }
+            if (kind != 1 && kind != 4 && (flags & ~(Shadow | Many | Tinted)) == 0 && saying == null) { if (Stands(o, t, part, form, id, flags)) return; }
             else Always(o);
             Push(1, form.id, id);
+            if (saying != null) { saying.uses.Add(form.id); saying.uses.Add(id); }
             Push(part, kind, flags);
             Push(o.renderOrder);
+            saying?.places.Add(length);
             Push(o.matrixWorld);
             if (live?.bend is { } b) { Push(b.a); Push(b.b); Push(b.c); Push(b.toHead); Push(b.fromHead); }
             if (skin != null)
@@ -505,6 +555,7 @@ namespace PaidLeave.Core
             for (var i = 0; i < inst.count; i++)
             {
                 inst.GetMatrixAt(i, one);
+                saying?.places.Add(length);
                 Push(one.Premultiply(o.matrixWorld));
                 if (inst.instanceColor is { } c) Push(c.array[i * 3], c.array[i * 3 + 1], c.array[i * 3 + 2]);
             }
@@ -513,6 +564,7 @@ namespace PaidLeave.Core
         void Herd(Flock o, Thing t, int id)
         {
             Always(o);
+            lamp = true;
             if (o.count == 0) return;
             if (t.fur != o.version || t.coat != id) { (t.fur, t.coat) = (o.version, id); host.Fur(id, o.coat, o.table, o.wide, o.high); }
             var form = Shape(o.geometry, 0, false);
@@ -531,7 +583,7 @@ namespace PaidLeave.Core
         {
             if (o is Mesh x)
             {
-                if (o.name == "sky") { skySeen = true; if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
+                if (o.name == "sky") { skySeen = true; o.onBeforeRender?.Invoke(); if (leads && x.material is ShaderMaterial s) host.Sky(s.uniforms); return; }
                 var kind = o is Points ? 1 : o is LineSegments ? 3 : o is Line ? 2 : o is Sprite ? 4 : 0;
                 if (o.onBeforeRender != null) { Always(o); o.onBeforeRender(); }
                 if (x.material is ArtMaterial { art: 3 } lens) { Always(o); Push(10, lens.sting); return; }
@@ -545,11 +597,13 @@ namespace PaidLeave.Core
             }
             if (!(o is Light l)) return;
             Always(o);
+            // Where a lamp is isn't written down as a place: nobody with one is held.
+            lamp = true;
             if (o is PointLight p)
             {
                 if (p.intensity <= 0) return;
                 var e = p.matrixWorld.elements;
-                Push(2); Push(e[12], e[13], e[14]); Push(p.color.r, p.color.g, p.color.b); Push(p.intensity, p.distance);
+                Push(2); Push(e[12], e[13], e[14]); Push(p.color.r, p.color.g, p.color.b); Push(p.intensity, p.soft ? -p.distance : p.distance);
             }
             else if (o is SpotLight q)
             {
@@ -572,10 +626,65 @@ namespace PaidLeave.Core
 
         void Below(Object3D o) { var c = o.children; for (var i = 0; i < c.Count; i++) Walk(c[i]); }
 
+        bool lamp;
+        /// Somebody of a crowd: written down as it is handed over, and said again as long as they are held.
+        void Alive(Object3D o, Thing t)
+        {
+            if (o.away)
+            {
+                // As good as the last time they were in it, as long as they are held.
+                if (!o.held) t.said = null;
+                else if (t.said != null && t.said.turn == turn - 1) t.said.turn = turn;
+                return;
+            }
+            if (Same(o, t))
+            {
+                t.said.turn = turn;
+                Again(t.said, o.matrixWorld);
+                return;
+            }
+            var s = t.said ??= new Said();
+            s.places.Clear();
+            s.uses.Clear();
+            var start = length;
+            lamp = false;
+            var all = whole;
+            (whole, saying, rough) = (true, s, o.rough);
+            Look(o, t);
+            Below(o);
+            (saying, rough) = (null, 0);
+            s.turn = whole && !lamp ? turn : -1;
+            if (s.turn == turn && !s.listed) { s.listed = true; told.Add(s); }
+            whole &= all;
+            s.length = length - start;
+            if (s.numbers.Length < s.length) s.numbers = new float[s.length * 5 / 4];
+            Array.Copy(numbers, start, s.numbers, 0, s.length);
+            for (var i = 0; i < s.places.Count; i++) s.places[i] -= start;
+            s.back.Copy(o.matrixWorld).Invert();
+        }
+        void Again(Said s, Matrix4 now)
+        {
+            while (length + s.length > numbers.Length) Array.Resize(ref numbers, numbers.Length * 2);
+            Array.Copy(s.numbers, 0, numbers, length, s.length);
+            // From where they stood then to where they are now.
+            var e = one.MultiplyMatrices(now, s.back).elements;
+            foreach (var place in s.places)
+            {
+                var k = length + place;
+                for (var c = 0; c < 4; c++)
+                {
+                    double x = numbers[k + c], y = numbers[k + 4 + c], z = numbers[k + 8 + c], w = c == 3 ? 1 : 0;
+                    for (var r = 0; r < 3; r++) numbers[k + r * 4 + c] = (float)(e[r] * x + e[r + 4] * y + e[r + 8] * z + e[r + 12] * w);
+                }
+            }
+            length += s.length;
+        }
+
         void Walk(Object3D o)
         {
             if (!o.visible) return;
             var t = Of(o);
+            if (o.alive && quiet == null && saying == null) { Alive(o, t); return; }
             var lod = o as LOD;
             // Something that stands still, or one of the versions of a thing that does.
             if (o.still && quiet == null || lod != null && quiet != null)
@@ -610,6 +719,7 @@ namespace PaidLeave.Core
         /// One picture, seen from `eye`. Leaves the list in `numbers`, without the camera in front of it.
         public int Collect(PerspectiveCamera eye)
         {
+            using var timed = Timed.Of("scene: looking for changes");
             turn++;
             whole = true;
             given.Reset();

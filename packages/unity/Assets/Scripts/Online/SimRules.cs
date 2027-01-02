@@ -27,7 +27,10 @@ namespace PaidLeave.Online
         {
             var ids = new List<string>();
             foreach (var x in snap["incidentIds"].Items) ids.Add(x.Text);
-            return new SimShift(Sim.ShiftSnapshotRules.RestoreShift(book.Level(levelId), book.Incidents, new Sim.ShiftSnapshot
+            // (The march comes up in a shift, but is in no list.)
+            var calls = new List<Sim.IIncident>(book.Incidents);
+            if (book.Incident(Sim.Protest.CALL) is { } march) calls.Add(march);
+            return new SimShift(Sim.ShiftSnapshotRules.RestoreShift(book.Level(levelId), calls, new Sim.ShiftSnapshot
             {
                 version = snap.Sum("version"), levelId = snap.Said("levelId"), incidentIds = ids, rng = snap.Sum("rng"), state = snap.Said("state"),
                 patrol = Snap(snap.Field("patrol")), call = Snap(snap.Field("call")),

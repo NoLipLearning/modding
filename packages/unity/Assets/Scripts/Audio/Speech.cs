@@ -48,8 +48,9 @@ namespace PaidLeave.GameSound
 
         /// Puts a line in the queue. `then` is told when it starts, with how long it sounds, or null when it never does. `urgent`
         /// cuts in on the line that is playing. `from`: where the speaker stands. Dispatch keys the radio up as it starts and down as
-        /// it ends; when people talk over most of a line it is said again at the next quiet moment, and `again` is told.
-        public void Say(string text, string voice, bool urgent = false, double volume = 1, Speaker from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null)
+        /// it ends; when people talk over a line that has only just begun it is said again at the next quiet moment: `again` is told null as it is cut
+        /// off, and what plays when it comes back. `gone`: it is no longer true, so it isn't said.
+        public void Say(string text, string voice, bool urgent = false, double volume = 1, Speaker from = null, string slot = null, Action<Spoken> then = null, Action<Spoken> again = null, Func<bool> gone = null, bool answer = false, Func<string> fresh = null)
         {
             var radio = voice == "dispatch";
             var take = all.Cast.Take(slot, voice, VoiceCast.LineKey(text));
@@ -58,13 +59,20 @@ namespace PaidLeave.GameSound
             var cut = false;
             queue.Add(new SpeechQueue.Job
             {
-                Radio = radio, Who = slot ?? voice, Text = text, Urgent = urgent, Then = then,
+                Radio = radio, Who = slot ?? voice, Text = text, Urgent = urgent, Answer = answer, Then = then,
                 Quiet = radio ? RadioQuiet : 0,
-                Again = radio ? again ?? (s => { }) : null,
+                Again = radio ? again ?? (s => { }) : null, Gone = gone,
                 Play = () =>
                 {
                     StopAsides();
                     cut = false;
+                    // It may have waited until its words were no longer right ("about twenty seconds out").
+                    if (fresh?.Invoke() is { } right && right != text)
+                    {
+                        text = right;
+                        take = all.Cast.Take(slot, voice, VoiceCast.LineKey(text));
+                        loading = !Clips.Has(text, voice, slot) && Clips.Soon(text, voice, slot);
+                    }
                     if (voice == "officer") Clips.DuckRadio(Duck);
                     var (vol, cutoff) = Through(voice, from, volume);
                     var c = Clips.Play(text, voice, vol, cutoff, 1, from, 0, slot);
@@ -226,6 +234,8 @@ namespace PaidLeave.GameSound
             }
             On(radio)?.Stop();
         }
+        /// A call begins: of the lines dispatch had not got round to only those are said that `keep` names.
+        public void ForgetRadio(Predicate<string> keep) => queue.ForgetRadio(keep);
         /// Cuts off dispatch and what waits behind it; the people at the scene carry on.
         public void SkipRadio()
         {

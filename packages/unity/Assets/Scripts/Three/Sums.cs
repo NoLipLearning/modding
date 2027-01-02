@@ -119,25 +119,34 @@ namespace PaidLeave.Three
         double _x, _y, _z;
         string _order;
         internal Action changed;
-        public double x { get => _x; set { _x = value; changed?.Invoke(); } }
-        public double y { get => _y; set { _y = value; changed?.Invoke(); } }
-        public double z { get => _z; set { _z = value; changed?.Invoke(); } }
-        public string order { get => _order; set { _order = value; changed?.Invoke(); } }
+        /// The turn these angles are still to be worked out from, or null. Joints are turned a thousand times a picture, and hardly anybody asks for
+        /// their angles.
+        internal Quaternion late;
+        void Now() { var q = late; late = null; SetFromQuaternion(q, null, false); }
+        public double x { get { if (late != null) Now(); return _x; } set { if (late != null) Now(); _x = value; changed?.Invoke(); } }
+        public double y { get { if (late != null) Now(); return _y; } set { if (late != null) Now(); _y = value; changed?.Invoke(); } }
+        public double z { get { if (late != null) Now(); return _z; } set { if (late != null) Now(); _z = value; changed?.Invoke(); } }
+        public string order { get => _order; set { if (late != null) Now(); _order = value; changed?.Invoke(); } }
         public Euler(double x = 0, double y = 0, double z = 0, string order = "XYZ") { _x = x; _y = y; _z = z; _order = order; }
         public Euler Set(double x, double y, double z, string order = null)
         {
+            late = null;
             _x = x; _y = y; _z = z; _order = order ?? _order;
             changed?.Invoke();
             return this;
         }
-        public Euler Copy(Euler e) => Set(e._x, e._y, e._z, e._order);
-        public Euler Clone() => new Euler(_x, _y, _z, _order);
+        public Euler Copy(Euler e) => Set(e.x, e.y, e.z, e._order);
+        public Euler Clone() => new Euler(x, y, z, _order);
         public Euler SetFromRotationMatrix(Matrix4 m, string order = null, bool tell = true)
         {
             var e = m.elements;
-            double m11 = e[0], m12 = e[4], m13 = e[8], m21 = e[1], m22 = e[5], m23 = e[9], m31 = e[2], m32 = e[6], m33 = e[10];
-            double C(double v) => Math.Max(-1, Math.Min(1, v));
+            return Turned(e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10], order, tell);
+        }
+        Euler Turned(double m11, double m12, double m13, double m21, double m22, double m23, double m31, double m32, double m33, string order, bool tell)
+        {
+            static double C(double v) => Math.Max(-1, Math.Min(1, v));
             order ??= _order;
+            late = null;
             const double near = 0.9999999;
             switch (order)
             {
@@ -171,8 +180,13 @@ namespace PaidLeave.Three
             if (tell) changed?.Invoke();
             return this;
         }
-        public Euler SetFromQuaternion(Quaternion q, string order = null, bool tell = true) =>
-            SetFromRotationMatrix(new Matrix4().MakeRotationFromQuaternion(q), order, tell);
+        public Euler SetFromQuaternion(Quaternion q, string order = null, bool tell = true)
+        {
+            // The turn as in `Matrix4.Compose`, without making one.
+            double x = q.x, y = q.y, z = q.z, w = q.w, x2 = x + x, y2 = y + y, z2 = z + z;
+            double xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+            return Turned(1 - (yy + zz), xy - wz, xz + wy, xy + wz, 1 - (xx + zz), yz - wx, xz - wy, yz + wx, 1 - (xx + yy), order, tell);
+        }
     }
 
     public class Quaternion
@@ -218,7 +232,11 @@ namespace PaidLeave.Three
         public Quaternion SetFromRotationMatrix(Matrix4 m)
         {
             var e = m.elements;
-            double m11 = e[0], m12 = e[4], m13 = e[8], m21 = e[1], m22 = e[5], m23 = e[9], m31 = e[2], m32 = e[6], m33 = e[10], trace = m11 + m22 + m33;
+            return Turned(e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]);
+        }
+        internal Quaternion Turned(double m11, double m12, double m13, double m21, double m22, double m23, double m31, double m32, double m33)
+        {
+            var trace = m11 + m22 + m33;
             if (trace > 0) { var s = 0.5 / Math.Sqrt(trace + 1.0); return Set((m32 - m23) * s, (m13 - m31) * s, (m21 - m12) * s, 0.25 / s); }
             if (m11 > m22 && m11 > m33) { var s = 2.0 * Math.Sqrt(1.0 + m11 - m22 - m33); return Set(0.25 * s, (m12 + m21) / s, (m13 + m31) / s, (m32 - m23) / s); }
             if (m22 > m33) { var s = 2.0 * Math.Sqrt(1.0 + m22 - m11 - m33); return Set((m12 + m21) / s, 0.25 * s, (m23 + m32) / s, (m13 - m31) / s); }
@@ -356,13 +374,20 @@ namespace PaidLeave.Three
         }
         public Matrix4 Multiply(Matrix4 m) => MultiplyMatrices(this, m);
         public Matrix4 Premultiply(Matrix4 m) => MultiplyMatrices(m, this);
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 MultiplyMatrices(Matrix4 a, Matrix4 b)
         {
-            double[] p = a.elements, q = b.elements, to = new double[16];
-            for (var c = 0; c < 4; c++)
-                for (var r = 0; r < 4; r++)
-                    to[c * 4 + r] = p[r] * q[c * 4] + p[r + 4] * q[c * 4 + 1] + p[r + 8] * q[c * 4 + 2] + p[r + 12] * q[c * 4 + 3];
-            Array.Copy(to, elements, 16);
+            double[] p = a.elements, q = b.elements, to = elements;
+            double p0 = p[0], p1 = p[1], p2 = p[2], p3 = p[3], p4 = p[4], p5 = p[5], p6 = p[6], p7 = p[7], p8 = p[8], p9 = p[9], p10 = p[10], p11 = p[11], p12 = p[12], p13 = p[13], p14 = p[14], p15 = p[15];
+            // A column of `b` is read before the same column is written, so either one may be this one.
+            for (var c = 0; c < 16; c += 4)
+            {
+                double x = q[c], y = q[c + 1], z = q[c + 2], w = q[c + 3];
+                to[c] = p0 * x + p4 * y + p8 * z + p12 * w;
+                to[c + 1] = p1 * x + p5 * y + p9 * z + p13 * w;
+                to[c + 2] = p2 * x + p6 * y + p10 * z + p14 * w;
+                to[c + 3] = p3 * x + p7 * y + p11 * z + p15 * w;
+            }
             return this;
         }
         public double Determinant()
@@ -372,6 +397,7 @@ namespace PaidLeave.Three
             double t11 = n23 * n34 - n24 * n33, t12 = n22 * n34 - n24 * n32, t13 = n22 * n33 - n23 * n32, t21 = n21 * n34 - n24 * n31, t22 = n21 * n33 - n23 * n31, t23 = n21 * n32 - n22 * n31;
             return n11 * (n42 * t11 - n43 * t12 + n44 * t13) - n12 * (n41 * t11 - n43 * t21 + n44 * t22) + n13 * (n41 * t12 - n42 * t21 + n44 * t23) - n14 * (n41 * t13 - n42 * t22 + n43 * t23);
         }
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 Invert()
         {
             var e = elements;
@@ -387,6 +413,7 @@ namespace PaidLeave.Three
             e[12] = (n22 * t8 - n12 * t10 - n32 * t7) * d; e[13] = (n11 * t10 - n21 * t8 + n31 * t7) * d; e[14] = (n24 * t2 - n14 * t4 - n34 * t1) * d; e[15] = (n13 * t4 - n23 * t2 + n33 * t1) * d;
             return this;
         }
+        [Unity.IL2CPP.CompilerServices.Il2CppSetOption(Unity.IL2CPP.CompilerServices.Option.ArrayBoundsChecks, false)]
         public Matrix4 Compose(Vector3 p, Quaternion q, Vector3 s)
         {
             double x = q.x, y = q.y, z = q.z, w = q.w, x2 = x + x, y2 = y + y, z2 = z + z;
@@ -406,10 +433,8 @@ namespace PaidLeave.Three
             if (det == 0) { s.Set(1, 1, 1); q.Identity(); return this; }
             double sx = Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]), sy = Math.Sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]), sz = Math.Sqrt(e[8] * e[8] + e[9] * e[9] + e[10] * e[10]);
             if (det < 0) sx = -sx;
-            var m = Clone();
             double ix = 1 / sx, iy = 1 / sy, iz = 1 / sz;
-            for (var i = 0; i < 3; i++) { m.elements[i] *= ix; m.elements[4 + i] *= iy; m.elements[8 + i] *= iz; }
-            q.SetFromRotationMatrix(m);
+            q.Turned(e[0] * ix, e[4] * iy, e[8] * iz, e[1] * ix, e[5] * iy, e[9] * iz, e[2] * ix, e[6] * iy, e[10] * iz);
             s.Set(sx, sy, sz);
             return this;
         }
@@ -450,9 +475,20 @@ namespace PaidLeave.Three
         public Box3 Union(Box3 b) { min.Min(b.min); max.Max(b.max); return this; }
         public Box3 SetFromBufferAttribute(BufferAttribute a)
         {
-            MakeEmpty();
-            var p = new Vector3();
-            for (var i = 0; i < a.count; i++) ExpandByPoint(p.FromBufferAttribute(a, i));
+            double ax = double.PositiveInfinity, ay = ax, az = ax, bx = double.NegativeInfinity, by = bx, bz = bx;
+            var l = a.array;
+            for (int k = 0, step = a.itemSize; k + step <= l.Length; k += step)
+            {
+                double x = l[k], y = l[k + 1], z = l[k + 2];
+                if (!(x >= ax)) ax = x;
+                if (!(y >= ay)) ay = y;
+                if (!(z >= az)) az = z;
+                if (!(x <= bx)) bx = x;
+                if (!(y <= by)) by = y;
+                if (!(z <= bz)) bz = z;
+            }
+            min.Set(ax, ay, az);
+            max.Set(bx, by, bz);
             return this;
         }
         public Vector3 GetCenter(Vector3 to) => IsEmpty() ? to.Set(0, 0, 0) : to.AddVectors(min, max).MultiplyScalar(0.5);

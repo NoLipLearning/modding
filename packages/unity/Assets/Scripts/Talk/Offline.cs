@@ -42,6 +42,9 @@ namespace PaidLeave.Talk
         readonly Dictionary<int, Action<string>> waiting = new Dictionary<int, Action<string>>();
         IListenWorker worker;
         int next = 1;
+        /// How often in a row it broke. After a few times the next start of the game has to do.
+        int broke;
+        const int Tries = 3;
 
         /// `make`: null, or throws, when nothing here can listen.
         public OfflineListener(Func<IListenWorker> make) => this.make = make;
@@ -63,7 +66,7 @@ namespace PaidLeave.Talk
             worker.OnMessage = m =>
             {
                 if (m.type == "progress") Progress = Math.Max(Progress, Math.Min(99, m.pct ?? 0));
-                else if (m.type == "ready") (State, Progress) = ("ready", 100);
+                else if (m.type == "ready") (State, Progress, broke) = ("ready", 100, 0);
                 else if (m.type == "heard")
                 {
                     State = "ready";
@@ -81,6 +84,7 @@ namespace PaidLeave.Talk
         void Fail()
         {
             State = "failed";
+            broke++;
             var all = waiting.OrderBy(w => w.Key).Select(w => w.Value).ToList();
             waiting.Clear();
             foreach (var done in all) done(null);
@@ -89,12 +93,22 @@ namespace PaidLeave.Talk
         public void Warm()
         {
             if (State == "idle") Start();
+            else if (State == "failed") Again();
+        }
+
+        /// Broken once is not broken for good: the worker gets itself ready anew when it is asked again (`ListenWorker.Failed`).
+        bool Again()
+        {
+            if (worker == null || broke >= Tries) return false;
+            (State, Progress) = ("loading", 0);
+            worker.Load();
+            return true;
         }
 
         public void Hear(Clip clip, Action<string> done)
         {
             var w = Start();
-            if (w == null || State == "failed") { done(null); return; }
+            if (w == null || State == "failed" && !Again()) { done(null); return; }
             waiting[next] = done;
             // A copy, so the replay keeps its own samples.
             w.Hear(next++, (float[])clip.samples.Clone());

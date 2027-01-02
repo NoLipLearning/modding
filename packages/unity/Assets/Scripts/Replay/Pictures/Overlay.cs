@@ -36,6 +36,8 @@ namespace PaidLeave.Replay
         /// The security camera's tag, on a security shot ("QUIK FUEL").
         public string secTag;
         public List<Caption> captions = new List<Caption>();
+        /// The player's "Caption size".
+        public double captionPx = 22;
         /// The footage is the drone's right now.
         public JToken fpv;
         public Plan plan;
@@ -119,8 +121,8 @@ namespace PaidLeave.Replay
         /// Said and shown only when the player has opted in to face blur.
         public const string FaceObscured = "The driver's face has been obscured.";
 
-        /// The drone's own display (`drawFpvHud` in hud/fpvHud.ts): the pen, the flight, the time, and whether it is played live.
-        public static Action<Pen, JToken, double, bool> DrawFpvHud = (ctx, f, t, play) => FpvHud.DrawFpvHud(ctx, FpvFacts.Read(PaidLeave.Front.Json.Parse(f.ToString(Newtonsoft.Json.Formatting.None))), t, play);
+        /// The drone's own display (`drawFpvHud` in hud/fpvHud.ts): the pen, the flight, the time, and where the player's buttons begin.
+        public static Action<Pen, JToken, double, double> DrawFpvHud = (ctx, f, t, floor) => FpvHud.DrawFpvHud(ctx, FpvFacts.Read(PaidLeave.Front.Json.Parse(f.ToString(Newtonsoft.Json.Formatting.None))), t, false, null, floor);
 
         static (double x, double y)? Project(OverlayState.Lens cam, V3 p)
         {
@@ -212,7 +214,7 @@ namespace PaidLeave.Replay
             return true;
         }
 
-        static void TitleCard(Pen ctx, bool faceBlur, string caption)
+        static void TitleCard(Pen ctx, bool faceBlur, string caption, double floor)
         {
             ctx.FillStyle = "#04060b";
             ctx.FillRect(0, 0, W, H);
@@ -225,7 +227,7 @@ namespace PaidLeave.Replay
             ctx.StrokeRect(W / 2 - 300, 440, 600, faceBlur ? 96 : 64);
             Txt(ctx, "WARNING: THIS VIDEO CONTAINS GRAPHIC CONTENT", W / 2, 478, 20, "#ff7a70", "center", Display, "700");
             if (faceBlur) Txt(ctx, FaceObscured, W / 2, 510, 16, "#d8d8d8", "center", Barlow, "500");
-            Txt(ctx, "Fictional agency. Footage generated from a game session.", W / 2, H - 120, 14, "rgba(255,255,255,.55)", "center");
+            Txt(ctx, "Fictional agency. Footage generated from a game session.", W / 2, Math.Min(H - 120, floor - 14), 14, "rgba(255,255,255,.55)", "center");
         }
 
         /// What the camera's clock counts from now: a scene can move the time of day on.
@@ -298,7 +300,7 @@ namespace PaidLeave.Replay
         }
 
         /// Department-style rings on the live footage: a white outer and a coloured inner ring, with a label.
-        static void DrawHighlights(Pen ctx, OverlayState s)
+        static void DrawHighlights(Pen ctx, OverlayState s, double words)
         {
             foreach (var h in s.plan.highlights)
             {
@@ -314,7 +316,8 @@ namespace PaidLeave.Replay
                 Ring(ctx, x, y, r + 6, "#ffffff", 2);
                 Ring(ctx, x, y, r, h.color, 4);
                 var lx = Math.Min(W - 40, Math.Max(40, x));
-                var ly = y - r - 22 < 150 ? y + r + 30 : y - r - 22;
+                // Never on the subtitles, which end above the player's buttons.
+                var ly = Math.Min(words - 18, y - r - 22 < 150 ? y + r + 30 : y - r - 22);
                 ctx.Font = "700 18px \"Barlow Condensed\",sans-serif";
                 var w = ctx.MeasureText(h.label) + 20;
                 ctx.FillStyle = "rgba(0,0,0,.65)";
@@ -335,21 +338,26 @@ namespace PaidLeave.Replay
             // With a press statement the summary takes the left column and the statement the right.
             var press = s.plan.press ?? new List<string>();
             if (press.Count > 0) PressPanel(ctx, press);
-            foreach (var line in s.plan.summary)
+            var lines = s.plan.summary.Select(l => WrapLines(ctx, l, press.Count > 0 ? 560 : 980, 22)).ToList();
+            // A long summary draws closer together, so that it ends above the newspaper.
+            var room = (NewsTop(ctx, s) - 14 - y) / (lines.Sum(ls => ls.Count * 32 + 10) + 20);
+            var tight = Math.Min(1, room);
+            var size = Math.Min(22, Math.Floor(32 * tight * 0.8));
+            foreach (var ls in lines)
             {
-                foreach (var l in WrapLines(ctx, line, press.Count > 0 ? 560 : 980, 22))
+                foreach (var l in ls)
                 {
-                    ctx.Font = "500 22px \"Barlow\",sans-serif";
+                    ctx.Font = $"500 {(int)size}px \"Barlow\",sans-serif";
                     ctx.FillStyle = "#e6e8ec";
                     ctx.TextAlign = "left";
                     ctx.FillText(l, 150, y);
-                    y += 32;
+                    y += 32 * tight;
                 }
-                y += 10;
+                y += 10 * tight;
             }
             var o = s.plan.shots.Count(x => x.by == "officer");
             var d = s.plan.shots.Count(x => x.by == "driver");
-            Txt(ctx, $"ROUNDS FIRED — OFFICER: {o}   DRIVER: {d}", 150, y + 20, 16, "#aab2c0");
+            Txt(ctx, $"ROUNDS FIRED — OFFICER: {o}   DRIVER: {d}", 150, y + 20 * tight, 16, "#aab2c0");
             NewsClip(ctx, s);
         }
 
@@ -362,8 +370,14 @@ namespace PaidLeave.Replay
             var h = 86.0 + wrapped.Sum(ls => ls.Count * 23 + 10);
             ctx.FillStyle = "#f4f1ea";
             ctx.FillRect(x, y, w, h);
-            Txt(ctx, "FOR IMMEDIATE RELEASE", x + 20, y + 32, 15, "#8a1c1c", "left", Display, "700");
-            Txt(ctx, "Paid Leave PD · Office of Public Affairs", x + 20, y + 54, 13, "#4a4a4a", "left", Display, "500");
+            // Plain ink: the dark edge that `Txt` gives words over the footage made these unreadable on paper.
+            ctx.TextAlign = "left";
+            ctx.Font = $"700 19px {Display}";
+            ctx.FillStyle = "#8a1c1c";
+            ctx.FillText("FOR IMMEDIATE RELEASE", x + 20, y + 32);
+            ctx.Font = $"500 16px {Display}";
+            ctx.FillStyle = "#4a4a4a";
+            ctx.FillText("Paid Leave PD · Office of Public Affairs", x + 20, y + 54);
             var ty = y + 84;
             ctx.FillStyle = "#1c1c1c";
             ctx.TextAlign = "left";
@@ -381,14 +395,17 @@ namespace PaidLeave.Replay
         }
 
         /// The fake local-news clipping along the bottom of the end card.
+        /// Above the buttons, which covered its last line.
+        static double NewsTop(Pen ctx, OverlayState s) =>
+            Math.Min(H - 70, s.floor - 8) - (s.plan.news == null ? 0 : 84 + WrapLines(ctx, s.plan.news.headline, W - 340, 28).Count * 32);
         static void NewsClip(Pen ctx, OverlayState s)
         {
             var n = s.plan.news;
             if (n == null) return;
             const double x = 150, w = W - 300;
             var head = WrapLines(ctx, n.headline, w - 40, 28);
-            var h = 74 + head.Count * 32;
-            var y = H - h - 70;
+            var h = 84 + head.Count * 32;
+            var y = NewsTop(ctx, s);
             ctx.FillStyle = "#ece6d6";
             ctx.FillRect(x, y, w, h);
             ctx.FillStyle = "#1a1812";
@@ -426,16 +443,16 @@ namespace PaidLeave.Replay
         {
             var blurred = false;
             s.face = null;
-            if (s.phase == "intro") TitleCard(ctx, s.faceBlur, s.caption);
+            if (s.phase == "intro") TitleCard(ctx, s.faceBlur, s.caption, s.floor);
             else if (s.phase == "dispatch") DispatchCard(ctx, s);
             else if (s.phase == "outro") SummaryCard(ctx, s);
             else
             {
                 blurred = Camera(ctx, s);
-                DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)));
+                var words = DrawCaptions(ctx, s.captions, s.t, Math.Min(H - 90, Math.Max(H / 2, s.floor - 18)), s.captionPx);
                 var f = s.frozen;
                 var black = s.camOff?.black == true;
-                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s);
+                if (f == null && !s.orbit && !black && !s.dark) DrawHighlights(ctx, s, words);
                 if (f != null && !s.orbit) FreezeFrame(ctx, s, f);
                 if (s.bullet != null)
                 {
@@ -449,9 +466,10 @@ namespace PaidLeave.Replay
                 if (s.paused) Txt(ctx, "❚❚ PAUSED", 28, 70, 16, "#ffffff");
                 if (s.jumped != 0 && f == null)
                 {
-                    var m = Js.Str(Math.Floor(s.jumped / 60));
-                    var sec = Js.Str(Js.Round(s.jumped % 60)).PadLeft(2, '0');
-                    Txt(ctx, $"▶▶ {m}:{sec} LATER", 28, 96, 16, "#ffffff", "left", Display, "700");
+                    var all = Js.Round(s.jumped);
+                    var m = Js.Str(Math.Floor(all / 60));
+                    var sec = Js.Str(all % 60).PadLeft(2, '0');
+                    Txt(ctx, $"▶▶ {m}:{sec} LATER", s.fpv != null ? 48 : 28, s.fpv != null ? 138 : 96, 16, "#ffffff", "left", Display, "700");
                 }
                 if (!s.clip) Timeline(ctx, s);
                 // The bodycam, dash and other cameras print the time themselves.
@@ -469,7 +487,7 @@ namespace PaidLeave.Replay
             if (s.fpv == null && s.orbit) return false;
             if (s.fpv == null && (s.angle == "dash" || s.angle == "sec")) FromHud.LowRes(ctx);
             var blurred = s.faceBlur && PixelateHead(ctx, s);
-            if (s.fpv != null) DrawFpvHud(ctx, s.fpv, s.t, false);
+            if (s.fpv != null) DrawFpvHud(ctx, s.fpv, s.t, s.floor);
             else if (s.angle == "dash") DrawDashcamOverlay(ctx, s.t, Now(s));
             else if (s.angle == "sec") DrawSecurityOverlay(ctx, s.t, Now(s), s.secTag ?? "CAM 2");
             else if (s.angle == "dog") DrawDogcamOverlay(ctx, s.t, Now(s));
@@ -520,7 +538,7 @@ namespace PaidLeave.Replay
             ctx.Restore();
             if (u == 1)
                 Txt(ctx, (shot.OtherText("gun") == "shotgun" ? "PRIMARY PELLET" : "SHOT PATH") + "  /  " + Js.Str(FromRules.Feet(distance)) + " FT",
-                    W / 2, 132, 19, "#ffca55", "center", Display, "700");
+                    W / 2, 148, 19, "#ffca55", "center", Display, "700");
         }
     }
 }

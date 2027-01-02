@@ -121,11 +121,10 @@ namespace PaidLeave.Front
             // Cuffed is not checked: pat him down, then call Code 4.
             var cuffed = w.State == "cuffed";
             if (cuffed && !w.Searched && w.Near < 3 && !w.Watching) all.Add("search");
-            if (w.CanClear && (cuffed ? w.Searched : w.T > 20) && w.T > 8) all.Add("codeFour");
             if (!w.Light && IsDark(w) && w.T > 3) all.Add("light");
             // Nobody chats with the dead, unless somebody else is standing there.
             if ((w.Hp > 0 || w.Bystander) && w.InView && w.Near < 12 && !w.Watching) all.Add("talk");
-            if (!notesOpen && w.Noted) all.Add("notes");
+            // Not "Code 4" and not the notebook: both stand on the screen already, with their keys, whenever they are of use.
             return all;
         }
 
@@ -135,6 +134,8 @@ namespace PaidLeave.Front
         int? world;
         bool wasLight = true, wasNotes, wasCrouch, wasLights;
         public Hints(IHintStore store) => this.store = store;
+        /// Once he knows it, it isn't counted on: the whole save was written anew in every single picture while the player ran.
+        void Used(string id) { if (store.Uses(id) < HintUses) store.Use(id); }
 
         /// Once a picture; `dt` in real seconds. `notesOpen`: the notebook; `busy`: something else owns the screen (a wheel, the pause,
         /// the ride-along, a dark camera). The hint to draw, or null.
@@ -148,17 +149,17 @@ namespace PaidLeave.Front
             }
             // Counts what the player does, even with hints off, so they go away by themselves.
             foreach (var (id, n) in w.Done)
-                for (var i = done[id]; i < n; i++) store.Use(id);
+                for (var i = done[id]; i < n; i++) Used(id);
             done = w.Done;
-            if (w.Light && !wasLight) store.Use("light");
+            if (w.Light && !wasLight) Used("light");
             wasLight = w.Light;
-            if (notesOpen && !wasNotes) store.Use("notes");
+            if (notesOpen && !wasNotes) Used("notes");
             wasNotes = notesOpen;
-            if (w.Crouch && !wasCrouch) store.Use("crouch");
+            if (w.Crouch && !wasCrouch) Used("crouch");
             wasCrouch = w.Crouch;
-            if (w.Lights && !wasLights) store.Use("lights");
+            if (w.Lights && !wasLights) Used("lights");
             wasLights = w.Lights;
-            if (w.Pace > 5) store.Use("sprint");
+            if (w.Pace > 5) Used("sprint");
 
             if (!store.Enabled || busy)
             {

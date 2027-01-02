@@ -57,6 +57,7 @@ namespace PaidLeave.Sim
             return (world.incident.civilians ?? new List<CivilianDef>()).FindAll(
                 def => (!Js.Truthy(def.twist)
                 || world.twists.Contains(def.twist))
+                && !Mobs.Is(def.id)
                 && WalksOn(world, def)
             ).ConvertAll(def => Place(world, def, taken, RollBehavior(world, def)));
         }
@@ -194,6 +195,11 @@ namespace PaidLeave.Sim
         public static void CivUp(World world, Civilian c)
         {
             c.fighter = null;
+            if (c.mob != null)
+            {
+                Mobs.GotUp(world, c);
+                return;
+            }
             if (DriverPile.InPile(world, c) != null)
             {
                 // Only bowled over in the pile: straight back into it, fish in hand.
@@ -275,7 +281,7 @@ namespace PaidLeave.Sim
             foreach (var c in world.civilians.Each())
             {
                 c.t += Types.DT;
-                if (c.state == "gone" || c.fighter != null) continue;
+                if (c.state == "gone" || c.fighter != null || c.mob != null) continue;
                 if (Ems.OnGurney(world, c.id))
                 {
                     c.stride = null;
@@ -367,7 +373,7 @@ namespace PaidLeave.Sim
                                 CivSay(world, c, world.rng.Pick(IdleLines(world, c)));
                             break;
                         case "handsUp":
-                            target = SkeletonRules.POSES["handsUp"];
+                            target = HandsUp.CivilianPose(world, c);
                             yawT = toOfficer;
                             break;
                         case "cower":
@@ -386,6 +392,7 @@ namespace PaidLeave.Sim
                             break;
                     }
                 }
+                if (piled == null && (c.state == "idle" || c.state == "argue" || c.state == "film") && HandsUp.No(world, c.id) is { } no) (target, yawT) = (no, toOfficer);
                 var d1 = world.driver;
                 if (piled == null && d1.brawl == c.id && (c.state == "idle" || c.state == "argue"))
                 {
@@ -500,10 +507,19 @@ namespace PaidLeave.Sim
             c.phoneOut = true;
         }
 
+        /// <summary>The officer's raised weapon points at them.</summary>
+        static bool AimedAt(World world, Civilian c)
+        {
+            var o = world.officer;
+            if (o.weapon == 0 || o.aimBlend < 0.5) return false;
+            double dx = c.pos.x - o.pos.x, dz = c.pos.z - o.pos.z;
+            return V8.Hypot(dx, dz) < 25 && Math.Abs(SharedMath.WrapAngle(V8.Atan2(-dx, -dz) - o.yaw)) < 0.22;
+        }
+
         /// <summary>An order aimed at a civilian. Reluctant people need telling more than once.</summary>
         public static void CivilianOrder(World world, Civilian c, string id)
         {
-            if (!CivActive(c)) return;
+            if (!CivActive(c) || c.mob != null && Mobs.Order(world, c, id)) return;
             var n = c.told[id] = (c.told[id] ?? 0) + 1;
             var ok = n.Value >= NEEDS[c.behavior].Value || c.scared && c.behavior != "refuse";
             var o = world.officer;
@@ -567,6 +583,14 @@ namespace PaidLeave.Sim
                 }
                 case "hands":
                 case "stop":
+                    // Not everybody thinks he has to. A gun on him, and everybody does.
+                    if (HandsUp.On && !ok && !AimedAt(world, c) && c.state != "handsUp" && c.state != "walk")
+                    {
+                        HandsUp.Refuse(world, c.id);
+                        CivSay(world, c, world.rng.Pick(CiviliansLines.CIV_LINES.stall), true);
+                        return;
+                    }
+                    HandsUp.Told(world, c.id);
                     c.path = new List<Vec3>();
                     c.goal = null;
                     c.phoneOut = false;
@@ -613,7 +637,7 @@ namespace PaidLeave.Sim
                     zone = zone,
                     blow = blow,
                     dead = dead,
-                    up = world.horde == null
+                    up = !Protest.StaysDown(world)
                     && Bleed.GetsUp(world, c.id, zone, weapon, dead, blow),
                 }
             );

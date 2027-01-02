@@ -478,6 +478,18 @@ namespace PaidLeave.People
             Clear(i, _was, ankleY, pitch, k);
         }
 
+        /// How far the shin of somebody who falls on his front comes up (radians of the knee) to let the foot turn over
+        /// under it. With no room there the foot went round sideways instead, square to the leg.
+        readonly double[] through = new double[2];
+        public double Through(int i, double ankleY, double pitch, double dt)
+        {
+            var need = pitch > 0.4 && pitch < 2.2 ? Math.Min(0.9, HeelUp(ankleY, pitch, BendOf(ankles[i]))) : 0;
+            // A video that jumps to another moment: at once where it belongs (minutes back in time `Exp` has no end).
+            if (dt < 0 || dt > 0.2) return through[i] = need;
+            var was = through[i];
+            return through[i] = need > was ? Math.Min(need, was + 13 * dt) : was + (need - was) * (1 - Math.Exp(-10 * dt));
+        }
+
         /// How far the lowest of the toes and the heel is above the floor, bent this much (toes down is positive).
         static double Under(double ankleY, double pitch, double bend)
         {

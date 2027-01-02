@@ -49,6 +49,7 @@ namespace PaidLeave.Front
         readonly bool showStats;
         string banner = "", previous = "";
         double bannerUntil, bestWave;
+        string place;
         int seen;
         int? last;
 
@@ -57,7 +58,7 @@ namespace PaidLeave.Front
         {
             (this.stats, this.showStats) = (stats, showStats);
             el.Id = "hordeHud";
-            el.Style.CssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;font:600 16px/1.3 sans-serif;" +
+            el.Style.CssText = "position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:30;font:600 16px/1.3 sans-serif;" +
                 "color:#ffd23f;text-shadow:0 2px 4px #000;text-align:center;pointer-events:none;display:none";
             Doc.Body.Append(el);
         }
@@ -94,12 +95,21 @@ namespace PaidLeave.Front
             var yours = h.Officers.Length > 1 ? $" (yours {Js.Str(By(h, me))})" : "";
             var best = double.IsNaN(bestWave) ? "undefined" : Js.Str(bestWave);
             var html = $"MANDATORY OVERTIME · Wave {Js.Str(h.Wave)} · Down {Js.Str(h.Downed)}{yours} · Best: wave {best}";
-            // Lower than in the browser, where the radio's box is in the same place.
-            if (now < bannerUntil) html += $"<br><span style=\"display:block;margin-top:86px;font-size:28px\">{banner}</span>";
+            // On a dark board of its own: behind it may be the bar's pink sign.
+            if (now < bannerUntil) html += $"<br><span style=\"display:block;margin-top:14px;padding:8px 22px;border-radius:6px;background:rgba(0,0,0,.72);font-size:30px\">{banner}</span>";
             if (showStats)
             {
                 var m = stats();
                 html += $"<br><span style=\"font:12px monospace;color:#9f9\">up {Js.Str(h.Up)} · bodies {Js.Str(h.Bodies)} · geometries {(m is { } g ? Js.Str(g.geometries) : "?")} · textures {(m is { } x ? Js.Str(x.textures) : "?")}</span>";
+            }
+            // Under a radio line, which has the top of the screen.
+            var top = Draw.RadioStrip() is { } radio ? $"{Js.Str(Js.Round((radio.Bottom + 8) / Draw.H * PageWindow.Top.H))}px" : "18px";
+            if (top != place) el.Style["top"] = place = top;
+            // The note of a town secret goes under it.
+            if (Doc.ById("secretToast") is { } note)
+            {
+                var r = el.GetBoundingClientRect();
+                note.Style["top"] = $"{Js.Str(Js.Round(r.Y + r.H + 10))}px";
             }
             if (html == previous) return;
             el.InnerHTML = html;

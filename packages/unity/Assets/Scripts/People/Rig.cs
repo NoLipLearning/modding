@@ -68,6 +68,19 @@ namespace PaidLeave.People
         /// A lit cigarette.
         public readonly Object3D smoke;
 
+        /// Works out where the joints from `from` down are, and nothing of what hangs on them: a head alone has dozens of things on it, and whoever
+        /// keeps hands out of walls asks several times in a picture. What is drawn is placed when it is drawn (`SceneList.Place`).
+        public void PlaceJoints(Joint from)
+        {
+            all[(int)from].UpdateWorldMatrix(true, false);
+            placed[(int)from] = true;
+            for (var i = (int)from + 1; i < Count; i++)
+                if (placed[i] = placed[(int)Parent[i].Value]) all[i].UpdateWorldMatrix(false, false);
+            placed[(int)from] = false;
+            for (var i = (int)from + 1; i < Count; i++) placed[i] = false;
+        }
+        readonly bool[] placed = new bool[Count];
+
         public Bones()
         {
             var g = Rig.Scale;
@@ -106,6 +119,7 @@ namespace PaidLeave.People
             }
             (arms, legs) = (new[] { L, R }, new[] { LL, RL });
             for (var i = 0; i < Count; i++) rest[i] = all[i].position.Clone();
+            Underfoot.Plant(root, new Feet { knees = new[] { LL.knee, RL.knee }, hips = hips, neck = neck });
 
             held = Under(R.hand, 0, Rig.HeldY, Rig.HeldZ);
             held.scale.SetScalar(Rig.HeldSize);

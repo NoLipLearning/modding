@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'vitest';
-import { addOfficer, createWorld, emptyInput, step } from '../src/index';
+import {
+  addOfficer,
+  createShift,
+  createWorld,
+  emptyInput,
+  endMission,
+  shiftWorld,
+  step,
+  stepShift,
+  toRecording,
+} from '../src/index';
+import { captionAt, clockAt } from '@ci/shared';
 import { CATALOG } from '../test/content';
 import { canClear } from '../src/interactions';
 import { leadOfficer } from '../src/backup';
@@ -59,4 +70,41 @@ describe('Dec 22: an overdose nobody treats', () => {
     },
     60_000,
   );
+});
+
+describe('Jan 1: the picture stayed black between two calls', () => {
+  test('Code 4 on patrol ends nothing and refuses nothing', () => {
+    const shift = createShift(CATALOG.levels['neighborhood']!, { seed: 12, incidents: CATALOG.incidents });
+    const w = shift.patrol;
+    for (let i = 0; i < 30 * 25; i++)
+      stepShift(shift, [{ ...emptyInput(shiftWorld(shift)), clear: i % 30 === 0 && !shift.call }]);
+    expect(w.mission.ended).toBe(false);
+    expect(w.mission.refused).toBeUndefined();
+    endMission(w, 3, 'escaped');
+    expect(w.mission.ended).toBe(false);
+  });
+});
+
+describe('Jan 1: the video told another time than the bodycam in play', () => {
+  const inc = CATALOG.incidents.find((i) => i.id === 'end-of-the-pier')!;
+  const clock = (time?: 'day' | 'dusk' | 'night') => {
+    const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 1, driverMode: 'comply', time });
+    return toRecording(w).clock;
+  };
+  test('by day and at dusk the recording has the hour of the shift, else the hour of the call', () => {
+    expect(clock('day')).toBe(clockAt('day', inc.clock));
+    expect(clock('dusk')).toBe(clockAt('dusk', inc.clock));
+    expect(clock('night')).toBe(inc.clock);
+    expect(clock()).toBe(inc.clock);
+  });
+});
+
+describe('Jan 1: the title card of the video still had the hour of the call', () => {
+  test.each(CATALOG.incidents.filter((i) => i.clock).map((i) => [i.id, i] as const))('%s', (_id, inc) => {
+    const own = inc.briefing.caption;
+    expect(captionAt(own, inc.clock, inc.clock)).toBe(own);
+    const said = /\b\d{2}:\d{2}$/;
+    if (said.test(own)) expect(captionAt(own, '14:15:00', inc.clock)).toBe(own.replace(said, '14:15'));
+    else expect(own).not.toMatch(/\d:\d{2}/);
+  });
 });

@@ -178,11 +178,39 @@ namespace PaidLeave
             var args = Environment.GetCommandLineArgs();
             var at = Array.IndexOf(args, "--to");
             var to = Path.Combine(at < 0 ? "../../../builds" : args[at + 1], file);
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to });
+            // --native: the C# made into machine code ahead of time (IL2CPP), to time beside the usual one. Only for `--csharp`: the script engine makes code while it runs.
+            var native = Array.IndexOf(args, "--native") >= 0;
+            var all = UnityEditor.Build.NamedBuildTarget.Standalone;
+            var (backend, strip, cpp) = (PlayerSettings.GetScriptingBackend(all), PlayerSettings.GetManagedStrippingLevel(all), PlayerSettings.GetIl2CppCompilerConfiguration(all));
+            // --development: the only kind of build in which Unity lets `--trace-states` write anything down. It listens for the editor on the network, so Windows may ask about its firewall.
+            var options = Array.IndexOf(args, "--development") >= 0 ? BuildOptions.Development : BuildOptions.None;
+            BuildReport r;
+            try
+            {
+                if (native)
+                {
+                    PlayerSettings.SetScriptingBackend(all, ScriptingImplementation.IL2CPP);
+                    PlayerSettings.SetManagedStrippingLevel(all, ManagedStrippingLevel.Minimal);
+                    // All the compiler can do, across all files at once. It takes longer to make; --quick-native: as Unity does it by itself, to try something out.
+                    PlayerSettings.SetIl2CppCompilerConfiguration(all, Array.IndexOf(args, "--quick-native") >= 0 ? Il2CppCompilerConfiguration.Release : Il2CppCompilerConfiguration.Master);
+                }
+                r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = target, locationPathName = to, options = options });
+            }
+            finally
+            {
+                if (native)
+                {
+                    PlayerSettings.SetScriptingBackend(all, backend);
+                    PlayerSettings.SetManagedStrippingLevel(all, strip);
+                    PlayerSettings.SetIl2CppCompilerConfiguration(all, cpp);
+                }
+            }
             if (r.summary.result != BuildResult.Succeeded) throw new Exception($"{target}: {r.summary.result}");
             var data = target == BuildTarget.StandaloneOSX ? to + "/Contents/Resources/Data" : Path.ChangeExtension(to, null) + "_Data";
             Directory.CreateDirectory(data);
             Copy(Path.GetFullPath("generated/streaming"), Path.GetFullPath(data) + "/StreamingAssets");
+            // What the graphics card can make ahead (Core/ReadyUnity.cs).
+            if (Directory.Exists("states")) Copy(Path.GetFullPath("states"), Path.GetFullPath(data) + "/StreamingAssets/states");
             Debug.Log($"BUILT {to} {r.summary.totalSize / 1048576} MB in {r.summary.totalTime.TotalSeconds:0} s");
         }
 

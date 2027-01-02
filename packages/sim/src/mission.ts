@@ -23,6 +23,8 @@ export function endMission(world: World, delay: number, reason = 'ended'): void 
   if (world.mission.ended) return;
   // The horde arena ends only when the officer goes down.
   if (world.opts.horde && reason !== 'hordeOver') return;
+  // Between calls there is no call to end: the camera went off and the picture stayed black until the next one.
+  if (world.opts.patrol && hasCamOff(reason)) return;
   world.mission.ended = true;
   world.mission.endAt = world.t + (hasCamOff(reason) ? Math.max(delay, CAM_OFF_SECONDS) : delay);
   world.mission.endReason = reason;

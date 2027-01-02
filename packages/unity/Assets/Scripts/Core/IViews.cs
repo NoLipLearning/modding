@@ -49,6 +49,10 @@ namespace PaidLeave.Core
 
         // ---- Made ahead, so that nothing stalls. Each does one thing and says whether there was one to do. ----
 
+        /// Bystanders who are not made yet come a picture later, when `MakeNext` is asked: whoever `eye` sees first.
+        /// True while one of those is still missing: the picture stays dark until they are there, so that nobody appears out of nothing.
+        bool Soon { get; set; }
+        bool MakeNext(TypesFrame f, OfficerFrame eye);
         bool PrewarmBody(IReadOnlyList<ILook> looks);
         bool PrewarmShapes(IReadOnlyList<ILook> looks);
         bool PrewarmBig(IReadOnlyList<ILook> looks);

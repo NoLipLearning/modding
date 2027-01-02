@@ -104,7 +104,8 @@ namespace PaidLeave.People
             h.ApplyLivePose(d.pose, i);
             var neck = h.Bones.neck;
             if (turned != 0) neck.rotation.y += turned;
-            h.FitRoof(f.t, d.inCar == true);
+            // With a gun out of the window the arms go where that takes them.
+            h.FitRoof(f.t, d.inCar == true, d.gunOut ? (SeatRoom.Seat?)null : n == 0 && d.cuffs != true ? SeatRoom.Seat.Driver : SeatRoom.Seat.Any, d.seatYaw ?? 0);
             // All of that together can ask for more than a neck has.
             neck.rotation.y = SharedMath.Clamp(neck.rotation.y, -NECK, NECK);
         }

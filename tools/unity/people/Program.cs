@@ -16,7 +16,7 @@ public static class Program
     {
         static readonly Vector3[] none = new Vector3[0];
         public Variant Shape { get; set; }
-        public double Depth(string part, Vector3 at) => 1;
+        public double Depth(Joint part, Vector3 at) => 1;
         public void SetAnkle(int side, Quaternion q) { }
         public Hung Hanging() => null;
         public IReadOnlyList<Vector3> PropCorners() => none;
@@ -24,6 +24,7 @@ public static class Program
         public string Held => null;
         public bool Settled => true;
         public bool HardHead => false;
+        public bool Cuffed => false;
         public IReadOnlyList<Vector3> HeadOutline() => none;
         public double Crown() => 0;
         public void ShowPen(bool on) { }
@@ -65,14 +66,14 @@ public static class Program
     {
         Poser h = null;
         var (name, frame, bad, all) = ("", 0, 0, 0);
-        double worst = 0;
+        double worst = 0, hands = 0;
         string where = "";
         void Done()
         {
             if (name == "") return;
             all++;
             if (worst > 1e-6) bad++;
-            Console.WriteLine($"{(worst > 1e-6 ? "DIFFERS" : "same   ")} {name}: at most {worst:0.0000000} {where}");
+            Console.WriteLine($"{(worst > 1e-6 ? "DIFFERS" : "same   ")} {name}: at most {worst:0.0000000} {where}; hands {hands:0.00}");
         }
         foreach (var line in File.ReadLines(args[0]))
         {
@@ -88,7 +89,7 @@ public static class Program
             if (op == "new")
             {
                 Done();
-                (name, frame, worst, where) = ((string)o["name"], 0, 0, "");
+                (name, frame, worst, hands, where) = ((string)o["name"], 0, 0, 0, "");
                 h = new Poser(new Bones(), new Bare { Shape = Variant.Read(o["look"].ToString()) });
                 h.Bones.gun.visible = h.Bones.knife.visible = false;
                 continue;
@@ -117,6 +118,8 @@ public static class Program
                 {
                     var off = Math.Abs(want[k] - got[k]);
                     if (double.IsNaN(got[k]) || double.IsNaN(off)) off = double.PositiveInfinity;
+                    // Hands turn and bend here as they did not in the old game (`Palms`): told apart, and no fault.
+                    if (Bones.Names[j].StartsWith("hand")) { hands = Math.Max(hands, off); continue; }
                     if (off <= worst) continue;
                     if (worst <= 1e-6 && off > 1e-6) where = $"(first in picture {frame}, {Bones.Names[j]})";
                     worst = off;

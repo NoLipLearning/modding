@@ -104,6 +104,7 @@ namespace PaidLeave.Front
         readonly Contents all;
         readonly MenuUi menu;
         readonly HordeHud hordeHud;
+        readonly HotAirHud hotAirHud = new HotAirHud();
         readonly RaccoonHud raccoonHud;
         readonly BackdropUi backdrop;
         readonly Action applyUiScale;
@@ -159,6 +160,7 @@ namespace PaidLeave.Front
             BindStarts();
             menu = MenuUi.Bind(Settings, all.Calls, new MenuUi.Hooks
             {
+                OnceOver = true,
                 OnChange = () =>
                 {
                     SettingsChanged();
@@ -205,6 +207,7 @@ namespace PaidLeave.Front
                 quit.Hidden = false;
                 quit.On("click", d.Quit);
             }
+            if (d.Full != null) FullScreenUi.Bind(d.Full);
 
             // Sound starts with the first click or key press on the title screen, and the menu music with it.
             Action<Happening> wake = null;
@@ -219,8 +222,8 @@ namespace PaidLeave.Front
 
             Track(Json.Object(("type", "session")));
             Clock.SetInterval(() => d.Reports.Flush(Shares), 30000);
-            BindWelcome();
             BrowserSaveUi.Bind(() => save, Another);
+            BindWelcome();
             BindScores();
             BindScene();
             BindBugs();
@@ -235,6 +238,7 @@ namespace PaidLeave.Front
             toastMode = Mode;
             ShowCareer();
             TakeSeatAgain();
+            UiScaleUi.Fit();
         }
 
         // ---- Small help ----
@@ -334,6 +338,8 @@ namespace PaidLeave.Front
         {
             calls.Stop();
             sounds.StopSpeech();
+            // At once: the next picture is already the video or a card.
+            ToastUi.ClearCall();
         }
         /// A world was made: the player is in it.
         void Playing()
@@ -343,8 +349,10 @@ namespace PaidLeave.Front
             menu.Hide();
         }
         /// The review or the shift report is about to come up.
+        double readingAt;
         void Reading()
         {
+            if (Mode != "review") readingAt = Clock.Now;
             Mode = "review";
             sounds.Scene("quiet");
         }
@@ -392,6 +400,12 @@ namespace PaidLeave.Front
             var pick = CoopPick();
             pick.Remove("shift");
             (pick["horde"], pick["driverMode"]) = (true, "comply");
+            return pick;
+        }
+        Json MarchPick()
+        {
+            var pick = HordePick();
+            pick["protest"] = true;
             return pick;
         }
         /// The host of a co-op room watching their call's video: the room watches along.
@@ -465,7 +479,9 @@ namespace PaidLeave.Front
             raccoonHud.Update(Mode == "play" ? now.Raccoons : 0);
             if (Mode == "play")
             {
-                hordeHud.Update(HordeFacts.Read(now.Horde), now.T, now.Me);
+                var march = HotAirFacts.Read(now.Horde);
+                hordeHud.Update(march != null ? null : HordeFacts.Read(now.Horde), now.T, now.Me);
+                hotAirHud.Update(march, now.T, now.Me, march == null ? null : KeyName("use"));
                 TurnToasts(now);
             }
             TurnPause(now);

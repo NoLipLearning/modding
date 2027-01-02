@@ -61,7 +61,7 @@ namespace PaidLeave.Core
             (Flecks, this.billows) = (flecks, billows);
             chips = new FleckChips(flecks, () => Solids);
             Mist = new Sprayed(this);
-            Lent = new ViewsLent { level = SetLevel, haze = new Hazes(this), wrecks = new Wrecks(this), flame = new Muzzle(this), rain = new Raining(this), air = new Air(this) };
+            Lent = new ViewsLent { level = SetLevel, haze = new Hazes(this), wrecks = new Wrecks(this), flame = new Muzzle(this), rain = new Raining(this), air = new Air(this), chips = chips };
         }
 
         /// Burning people and ground fires (Town/Flamess.cs) and what falls off a car (CarBits) come here too. Once, before the first level is built.
@@ -415,9 +415,16 @@ namespace PaidLeave.Core
             public void Burst(uint seed, V3 nozzle, V3 eye, V3 dir, double range, double cone, int color, double thick, bool powder)
             {
                 of.Place();
-                left = 4;
+                left = Math.Max(left, 4);
                 of.Flecks.Spray(seed, F(nozzle), F(eye), F(dir), (float)range, (float)cone, of.Light(color), (float)thick, powder);
             }
+            public int Squirt(uint seed, V3 nozzle, V3 eye, V3 to, bool hit, double flow, double wide, int color, double floor)
+            {
+                of.Place();
+                left = flow + 2 + Flecks.Lies;
+                return of.Flecks.Squirt(seed, F(nozzle), F(eye), F(to), hit ? 1 : 0, 0.12f, (float)flow, (float)wide, of.Light(color), (float)floor);
+            }
+            public void Aim(int which, V3 nozzle, V3 to, bool hit) => of.Flecks.Aim(which, F(nozzle), F(to), hit ? 1 : 0, 0.12f);
             public void Update(double dt)
             {
                 if (left <= 0) return;

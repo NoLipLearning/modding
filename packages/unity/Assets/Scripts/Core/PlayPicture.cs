@@ -48,33 +48,58 @@ namespace PaidLeave.Core
             };
         }
 
+        /// This picture is the first of another place: its display has to be painted with it. (It is painted beside the game and comes a picture late, which
+        /// nobody sees but here: the goals and the key hints of the old place lay over the new one.)
+        public bool Cut;
+
         /// One picture, `dt` seconds after the last. True when the call (or the shift) is over and the review should show.
         public bool Frame(double dt)
         {
+            Cut = false;
             // On a co-op shift the ticks arrive from the server: catch up if a call started or ended.
             if (shift != null && net != null) Follow();
             if (world == null) return false;
             if (!Input.Paused) Input.Tick(dt);
-            voice?.Want(d.settings.VoiceCommands && !d.settings.MicMode && !Input.Paused && world.officer.alive);
-            mic?.Update(dt);
-            if (!Input.Paused) warmSpeech.Warm(world, d.sound?.Clips);
+            using (Timed.Of("microphone"))
+            {
+                voice?.Want(d.settings.VoiceCommands && !d.settings.MicMode && !Input.Paused && world.officer.alive);
+                mic?.Update(dt);
+            }
+            using (Timed.Of("voices: made ready ahead")) if (!Input.Paused) warmSpeech.Warm(world, d.sound?.Clips);
             var held = net == null && Input.Paused;
-            var alpha = Frozen ? 1 : loop.Advance(dt, held);
+            double alpha;
+            using (Timed.Of("rules")) alpha = Frozen ? 1 : loop.Advance(dt, held);
             var w = world;
-            if (shift != null) OnShift(w, held);
-            else carRadio?.Stop();
+            using (Timed.Of("shift"))
+            {
+                if (shift != null) OnShift(w, held);
+                else carRadio?.Stop();
+            }
+            // Back in the street after a call its last frames are from before that call, somewhere else in town: nothing is drawn or blended with those.
+            var n = w.frames.Count;
+            var news = n == 0 || w.frames[n - 1] == before ? 0 : n == 1 || w.frames[n - 2] == before ? 1 : 2;
+            if (arriving && news == 0)
+            {
+                // (Unity forgets people and cars after every picture: they are handed over once more.)
+                if (lastPost != null) d.renderer?.Render(d.views.Scene, d.views.Camera, lastPost, 0);
+                return shift.ended;
+            }
+            if (arriving)
+            {
+                Arrive(w);
+                Cut = true;
+            }
             NewEvents(w);
             MoveSpeakers(w.t);
-            var n = w.frames.Count;
             // On a co-op call ticks come from the server, so blend by the time since the last one.
             var k = net != null ? Math.Min(1, net.SinceTick() / (Types.DT * 1000)) : alpha;
-            var t = n >= 2 ? w.frames[n - 2].t + k * Types.DT : w.t;
-            var f = n >= 2 ? PlayFrames.FrameAt(w.frames, t) : n == 1 ? w.frames[0] : null;
-            if (f != null) Picture(w, f, t, dt, held);
+            var t = news == 2 ? w.frames[n - 2].t + k * Types.DT : w.t;
+            var f = news == 2 ? PlayFrames.FrameAt(w.frames, t) : news == 1 ? w.frames[n - 1] : null;
+            using (Timed.Of("camera and the rest of play")) if (f != null) Picture(w, f, t, dt, held);
             damage = Math.Max(0, damage - dt * 0.6);
             foreach (var m in hitMarks) m.Age += dt;
             if (hitMarks.Count > 0 && hitMarks[0].Age > F.HitDir.HitMarkS) hitMarks.RemoveAll(m => m.Age > F.HitDir.HitMarkS);
-            flash = Math.Max(0, flash - dt * 10);
+            flash.Update(dt);
             // Hides once per call; after that Tab is in charge.
             if (helpAutoHide && w.t > 12) helpAutoHide = Input.ShowHelp = false;
             return shift != null ? shift.ended : WorldRules.IsFinished(w);
@@ -83,7 +108,9 @@ namespace PaidLeave.Core
         void OnShift(World w, bool held)
         {
             for (; radioSeen < shift.radio.Count; radioSeen++) VoiceShiftLine(shift.radio[radioSeen], w.officer.pos);
-            PrewarmCall();
+            // A few things a picture when there is time for it: the way may be short.
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            do PrewarmCall(); while (shift.call == null && shapeQueue.Count + warmQueue.Count > 0 && since.Elapsed.TotalMilliseconds < 4);
             // A call just accepted: the "on your way" sting.
             var taken = 0;
             foreach (var c in shift.calls) if (c.acceptedAt != null) taken++;
@@ -95,6 +122,32 @@ namespace PaidLeave.Core
             if (Input.TakeHorn() && car != null) Sfx?.CarHorn();
         }
 
+        /// Whom the officer had hold of last, in which call, and until when his eyes follow him.
+        World clinchIn;
+        int clinchOf;
+        double clinchTo = -1;
+        /// Where those eyes are now. (Not read back from the officer: he turns once per step of the rules, and there are more pictures than that.)
+        double clinchYaw, clinchPitch;
+        (double yaw, double pitch)? ScuffleLook(World w, double dt)
+        {
+            if (w != clinchIn) (clinchIn, clinchTo) = (w, -1);
+            var g = w.scuffle;
+            if (w.t >= clinchTo && Me < w.officers.Count) (clinchYaw, clinchPitch) = (w.officers[Me].yaw, w.officers[Me].pitch);
+            if (g != null && g.oi == Me && (g.kind == "tackle" || g.kind == "slip")) (clinchOf, clinchTo) = ((int)g.si, w.t + 0.5);
+            if (w.t >= clinchTo || Me >= w.officers.Count) return null;
+            var (o, him) = (w.officers[Me], clinchOf == 0 ? w.driver : Suspects.SuspectAt(w, clinchOf));
+            if (!o.alive || him == null) return null;
+            double dx = him.pos.x - o.pos.x, dz = him.pos.z - o.pos.z, far = V8.Hypot(dx, dz);
+            if (far < 0.05) return null;
+            var down = him.ragdoll != null || him.state == "prone" || him.state == "struggling";
+            var ease = Math.Min(1, dt * (g?.kind == "slip" ? 16 : 9));
+            var pitch = down ? -Math.Atan2(1.15, Math.Max(0.6, far)) : -0.3;
+            clinchYaw += SharedMath.WrapAngle(Math.Atan2(-dx, -dz) - clinchYaw) * ease;
+            clinchPitch += (pitch - clinchPitch) * ease * 0.6;
+            return (clinchYaw, clinchPitch);
+        }
+        /// How the last picture was treated.
+        R.PostParams lastPost;
         void Picture(World w, TypesFrame f, double t, double dt, bool held)
         {
             var (views, cam, camFx, still) = (d.views, d.views.Camera, d.settings.CamFx, Input.Paused ? 0 : dt);
@@ -104,9 +157,11 @@ namespace PaidLeave.Core
             views.SetBig(high);
             views.Wearer(Me);
             LineUp(w);
-            views.ApplyFrame(f);
+            bool missing;
+            using (Timed.Of("a call begins: who was not ready")) missing = views.MakeNext(f, net != null ? OwnFrame(f) : f.officer);
+            using (Timed.Of("people and cars")) views.ApplyFrame(f);
             if (f.critters?.up != null) Moments?.RaccoonChatter(f.critters.up, f.t, P(f.officer.pos));
-            views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
+            using (Timed.Of("swarm drones")) views.ApplySwarm(f, w.incident.swarm?.targets ?? noTargets);
             views.Strips?.SetGhost(Spikes.StripGhost(w, Me));
             var own = net != null ? OwnFrame(f) : f.officer;
             // Other players, and the backup officer once he's on the call.
@@ -125,6 +180,8 @@ namespace PaidLeave.Core
                 var ease = Math.Min(1, dt * 3.2) * z.k;
                 Input.Face(o.yaw + SharedMath.WrapAngle(z.yaw - o.yaw) * ease, o.pitch + (z.pitch - o.pitch) * ease);
             }
+            // Hold of somebody for a takedown: the officer keeps his eyes on him, round every turn, and down to where he lands or off to where he runs.
+            if (zoom == null && !Input.Paused && ScuffleLook(w, dt) is { } at) Input.Face(at.yaw, at.pitch);
             // The sprint kick widens the view a touch (plan 16 Track M); the setting is the base.
             var wide = d.settings.Fov + (R.SwarmCam.ZoomFov - d.settings.Fov) * (zoom?.k ?? 0);
             var fov = Js.Round((wide + r.fovKick) * 10) / 10;
@@ -171,34 +228,50 @@ namespace PaidLeave.Core
             else if (fpvWas && f.fpv == null) Input.Face(own.yaw);
             if (drone != null)
             {
-                PlayCams.FpvCamera(cam, drone, f, camFx);
+                // In the air the picture turns with the mouse at once. The drone itself is slower, and looked as if it did not listen (Eric, Jan 2).
+                var look = drone.phase == "fly" && steered && Autopilot == null && CrewInput == null && !Input.Paused ? Input.Looks : ((double, double)?)null;
+                PlayCams.FpvCamera(cam, drone, f, camFx, look);
                 fallK = 0;
             }
             var flown = drone != null && drone.phase != "open" ? Me : -1;
             // The call opens outside, on the building, and comes up over the wall to the officer.
             var flyIn = f.swarm?.phase == "open" && mate == null ? Math.Min(1, f.t / Js.Or(w.incident.swarm?.open, 1)) : (double?)null;
             if (flyIn is { } far) PlayCams.SwarmOpen(cam, far);
+            var outside = Outside?.Invoke(f);
+            var (dresser, dressed) = (false, false);
+            if (outside == null && watching < 0 && drone == null && flyIn == null && (outside = suitUp.See(w, own, cam, still, out dresser)) != null) dressed = true;
+            dressing = dressed;
+            if (outside is { } film)
+            {
+                var lens = new R.Lens { pos = new R.V3(film.at.x, film.at.y, film.at.z) };
+                lens.LookAt(new R.V3(film.look.x, film.look.y, film.look.z));
+                lens.fov = film.fov;
+                PlayCams.Put(lens, cam);
+                fallK = 0;
+            }
             // Whoever plays is a person standing by the car (or on the roof), seen from out there.
             if (views.Officer is { } me)
             {
-                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null;
-                if (drone != null || flyIn != null)
+                var filmed = outside != null && (dressed ? dresser : OutsideMe);
+                me.Root.visible = flyIn != null ? flyIn < 0.93 : drone != null || filmed;
+                if (drone != null || flyIn != null || filmed)
                 {
                     me.Root.position.Set(own.pos.x, own.pos.y, own.pos.z);
-                    me.Root.rotation.y = own.yaw + Math.PI;
-                    views.DrawOfficer(me, Me, own, f, false);
+                    // (All of it: a fall leaves the whole body tilted.)
+                    me.Root.rotation.Set(0, own.yaw + Math.PI, 0);
+                    using (Timed.Of("the officer, seen from outside")) views.DrawOfficer(me, Me, own, f, false);
                 }
             }
             if (f.fpv != null || fpvWas) views.ApplyFpv(f, flown);
             fpvWas = f.fpv != null;
-            views.SceneProps?.Apply(w.incident, w.events, w.t);
+            using (Timed.Of("things of the scene")) views.SceneProps?.Apply(w.incident, w.events, w.t);
             // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
             var cu = R.CamOff.Clock(w.mission.ended, w.mission.endReason, w.mission.endAt, t);
             var camOff = cu >= 0 ? R.CamOff.Look(cu) : (R.CamOffLook?)null;
             if (camOff is { } off) Turned(cam, off.pitch, 0, off.roll);
-            Around(w, f, cam, held, flown);
-            HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null);
-            d.mist?.Update(still, cam.position);
+            using (Timed.Of("sound")) Around(w, f, cam, held, flown);
+            using (Timed.Of("hands and tools")) HandsAndTools(w, f, own, r, cam, dt, still, camOff, meIdx, outside != null || drone != null || flyIn != null || zoom is { } zz && zz.k > 0.12, mate == null && drone == null && outside == null);
+            using (Timed.Of("mist")) d.mist?.Update(still, cam.position);
             if (!Input.Paused)
             {
                 var since = w.trip?.hitAt is { } hitAt ? w.t - hitAt : double.NegativeInfinity;
@@ -210,20 +283,21 @@ namespace PaidLeave.Core
             Sfx?.TripHum(Input.Paused ? 0 : trip);
             var prevPhase = stepPhase;
             stepPhase += V8.Hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
-            if (Math.Floor(prevPhase / Math.PI) != Math.Floor(stepPhase / Math.PI)) Sfx?.Step(SharedLevel.SurfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
-            Moments?.Cars(P(w.officer.pos), PlaySounds.Cars(w.cars, heardCars), held);
+            if (Math.Floor(prevPhase / Math.PI) != Math.Floor(stepPhase / Math.PI)) using (Timed.Of("sound")) Sfx?.Step(SharedLevel.SurfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
+            using (Timed.Of("sound")) Moments?.Cars(P(w.officer.pos), PlaySounds.Cars(w.cars, heardCars), held);
             // Driving turns the bodycam with the car.
             var seat = VehicleRules.SeatOf(w, w.officers.IndexOf(w.officer))?.car;
             if (seat != null && !double.IsNaN(lastCarYaw)) Input.Kick(0, SharedMath.WrapAngle(seat.yaw - lastCarYaw));
             // Just sat down: look out of the windshield, as the rules have the officer do.
             else if (seat != null) Input.Face(VehicleRules.SeatYaw(seat));
             lastCarYaw = seat?.yaw ?? double.NaN;
-            views.Level?.Strobe(w.t);
-            views.Level?.ShiftAt(shift == null ? (double?)null : shift.opts.freeRoam == true ? shift.t / 3600 % 1 : shift.t / shift.length);
-            d.gore?.Update(still);
+            using (Timed.Of("the town's lights")) views.Level?.Strobe(w.t);
+            using (Timed.Of("the time of day")) views.Level?.ShiftAt(shift == null ? (double?)null : shift.opts.freeRoam == true ? shift.t / 3600 % 1 : shift.t / shift.length);
+            using (Timed.Of("wounds")) d.gore?.Update(still);
             views.Flashes?.Update(dt);
             if (warmNext)
             {
+                using var timed = Timed.Of("a new place made ready");
                 // A new place (plan W15): build every shader it needs now, while the screen is still changing over, so none is built the
                 // first time the player turns to look at something.
                 warmNext = false;
@@ -232,23 +306,24 @@ namespace PaidLeave.Core
                 d.renderer?.WarmShadows();
             }
             var muck = MuckRules.MuckAt(w.events, Me, w.t);
-            d.renderer?.Render(views.Scene, cam, new R.PostParams
+            lastPost = new R.PostParams
             {
-                damage = drone != null ? 0 : damage,
+                damage = drone != null || outside != null ? 0 : damage,
                 angVel = r.angVel * camFx,
                 rollShutter = r.rollShutter * camFx,
                 fx = camFx,
-                // Hundreds of rounds at a bright sky: a full flash for each would be a strobe.
-                flash = f.swarm != null ? flash * 0.22 : flash,
+                flash = flash.Now,
                 drops = d.gore?.Lens,
                 trip = trip,
                 muck = muck == null ? null : new R.PostParams.Muck { what = muck.what, k = muck.k },
                 smoke = PlayCams.SmokeSeen(w.frames[w.frames.Count - 1], cam),
                 wet = Math.Max(0, 1 - Math.Max(0, w.t - wetAt) / S.Scenery.WetSeconds),
-                fade = camOff?.black == true || SceneRules.SceneDark(w) ? 1
-                    : w.officer.alive || mate != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
-            }, dt);
-            Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
+                fade = missing || camOff?.black == true || SceneRules.SceneDark(w) ? 1
+                    : w.officer.alive || mate != null || outside != null ? 0 : Math.Min(w.officer.down != null ? 0.25 : 0.7, w.officer.deathT / 5),
+            };
+            d.renderer?.Render(views.Scene, cam, lastPost, dt);
+            if (outside != null && !dressed) return;
+            using (Timed.Of("display: what it says")) Display(w, f, own, cam, dt, camOff, drone, flyIn != null, mate != null);
         }
 
         /// Everything that goes on sounding around the officer.
@@ -289,14 +364,17 @@ namespace PaidLeave.Core
             var left = tasers.Before(w);
             if (chest != null)
             {
+                Raycast.HoldStill();
                 chest.Moving(o.yaw, o.pitch, V8.Hypot(o.vel.x, o.vel.z),
                     own.alive && own.weapon != 0 ? PlayCams.ToolClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity,
                     own.alive && own.fl && own.seated != true ? PlayCams.BeamClearance(w, cam.position, cam.quaternion) : double.PositiveInfinity, d.settings.CamFx);
+                Raycast.Move();
+                chest.Wearing(own.alive && own.seated != true && there ? own.wear : null);
                 chest.SprayState((int)o.pepper);
                 chest.LongGunLook(o.longGun?.id);
                 chest.Set(weapon, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl && own.seated != true, reload, still, w.tick);
                 if (camOff is { } off) chest.CamOff(off.lower, off.reach, off.press);
-                chest.Punch(fistAt is { } fist ? w.t - fist.t : -1, fistAt?.hand ?? "R");
+                chest.Punch(fistAt is { } fist ? w.t - fist.t : -1, fistAt?.hand ?? "R", fistAt?.blow);
                 chest.Shove(shoveAt >= 0 ? w.t - shoveAt : -1);
                 var g = w.grab;
                 var tugging = g != null && g.phase == "struggle" && g.oi == w.officers.IndexOf(o);
@@ -319,6 +397,7 @@ namespace PaidLeave.Core
             ShowProps(w);
             // Both hands are on the patient: the weapon is out of sight until the dressing is on.
             if (d.gore?.Aiding() == true || away) chest?.CamOff(1, 0, 0);
+            if (Outside != null || dressing) chest?.NoHands();
             tasers.After(w, still);
             cues?.Update(new S.ToolState
             {
@@ -366,7 +445,7 @@ namespace PaidLeave.Core
             var wheelUp = wheel.Open || wheel.Gear.Open;
             var idle = Input.Paused || wheelUp || camOff != null || !o.alive;
             var facts = PlayFacts.Hud(w, shift, set.BodyLanguageHints);
-            hint = hints?.Update(PlayFacts.Hints(w), dt, keyMap, Input.ShowNotes, idle || facts.Tutorial != null || shift?.opts.mods?.Contains("manual") == true);
+            hint = hints?.Update(PlayFacts.Hints(w, facts.InView), dt, keyMap, Input.ShowNotes, idle || facts.Tutorial != null || shift?.opts.mods?.Contains("manual") == true);
             target = set.UseOutlines && !idle ? F.Outline.UseTarget(PlayFacts.Outline(w)) : null;
             cam.UpdateMatrixWorld();
             var places = PlayFacts.Waypoint(w, shift);
@@ -374,7 +453,8 @@ namespace PaidLeave.Core
             // A new player's first three shifts always show the marker, whatever the setting (plan W12).
             var wp = idle ? null : (set.Waypoints || shift?.opts.early == true || shift?.opts.firstShift == true ? F.Waypoint.WaypointFor(places) : null) ?? F.Waypoint.HelpWaypoint(places, lostFor);
             F.HudState.Way way = null;
-            if (wp != null)
+            // The march comes to you.
+            if (wp != null && !Protest.On(w))
             {
                 double dx = wp.Pos.X - o.pos.x, dz = wp.Pos.Z - o.pos.z;
                 var side = dx * Math.Cos(o.yaw) - dz * Math.Sin(o.yaw) < 0 ? -1 : 1;
@@ -398,7 +478,7 @@ namespace PaidLeave.Core
                 },
                 Hint = hint != null,
                 Outline = target != null ? F.Outline.ScreenBox(target, project) : null,
-                Faces = wheel.Quick.Lines.Count > 0 ? F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
+                Faces = wheel.Quick.Lines.Count > 0 ? KeptFree(w, F.OffFaces.FacesOnScreen(HeadsSeen(), eye, project)) : (IReadOnlyList<F.Box>)Array.Empty<F.Box>(),
                 Waypoint = way,
                 Captions = captions,
                 Hits = hitMarks,
@@ -426,6 +506,12 @@ namespace PaidLeave.Core
             Problem = m.problem, Loading = m.loading != null, Thinking = m.thinking, Holding = m.holding, What = m.what, Quiet = m.quiet, Reported = m.reported,
             Level = m.level, Text = m.text, Chip = m.chip, Menu = m.labels, Sel = m.sel,
         };
+        /// The readout on the back of the taser in your hand is kept free of the talk list as a face is.
+        static IReadOnlyList<F.Box> KeptFree(World w, List<F.Box> faces)
+        {
+            if (w.officer.weapon == 2) faces.Add(new F.Box(770, 445, 858, 510));
+            return faces;
+        }
         IEnumerable<F.HeadSeen> HeadsSeen()
         {
             foreach (var h in d.views.People())
@@ -448,7 +534,7 @@ namespace PaidLeave.Core
                 book.Empty();
                 (told, anew) = (0, true);
             }
-            var lines = PlayFacts.Quick(w, wheel.Quick.Lines);
+            var lines = NoLines ? new F.QuickFacts { Lines = Array.Empty<F.QuickLine>(), Also = Array.Empty<F.QuickLine>() } : PlayFacts.Quick(w, wheel.Quick.Lines);
             F.Hud.DrawQuick = (pen, bottom, key, high, faces, left) => F.Quick.DrawQuick(pen, lines, wheel.Quick, bottom, key, high, faces, left);
             F.Hud.DrawWheel = pen => F.Wheel.DrawWheel(pen, Orders(), wheel);
             F.Hud.DrawWheelTip = (pen, key, top) => F.Wheel.DrawWheelTip(pen, Orders(), wheel, key, top);
@@ -457,7 +543,7 @@ namespace PaidLeave.Core
             F.Hud.DrawSwarmHud = pen => F.SwarmHud.DrawSwarmHud(pen, sky);
             F.Hud.DrawHint = (pen, y) => F.Hints.DrawHint(pen, hint, y);
             sheet.Pen.ClearRect(0, 0, sheet.Width, sheet.Height);
-            F.Hud.DrawPlayHud(sheet.Pen, facts, state);
+            using (Timed.Of("display: laying it out")) F.Hud.DrawPlayHud(sheet.Pen, facts, state);
             if (!full && Same(sheet.Orders)) return;
             shown = sheet.Orders.ToArray();
             var fresh = anew;

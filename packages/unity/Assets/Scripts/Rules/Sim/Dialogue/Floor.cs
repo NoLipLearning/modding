@@ -341,7 +341,7 @@ namespace PaidLeave.Sim
         /// The takes on one recorded voice, as playback rates: 1 is as recorded, the others a little higher or
         /// lower. Small enough that nobody sounds sped up, far enough apart to tell two people apart.
         /// </summary>
-        public static readonly List<double> CAST_RATES = new List<double> { 1, 0.93, 1.07, 0.88, 1.12, 0.96, 1.04 };
+        public static readonly List<double> CAST_RATES = new List<double> { 1, 0.95, 1.05, 0.91, 1.09, 0.97, 1.03 };
 
         /// <summary>
         /// How fast this person's lines play, so they keep one voice all call and nobody else at the scene
@@ -428,20 +428,17 @@ namespace PaidLeave.Sim
         {
             var f = world.floor;
             e.t = world.t;
+            if (lane == "radio") e.text = Backup.TimeLeft(world, e.text);
             e.dur = LineSeconds(
                 e.text,
                 VoiceOf(e),
                 SharedVoiceCast.SpeakerSlot(world.incident.id, e, world.driver?.personality?.id),
                 e.take ?? 1
             );
-            // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
-            // follows their state: quicker when panicking, slower when drunk.
-            var rate = CastRate(world, e);
-            if (e.type == "speak" && Js.Same(e.who, "driver") && !Js.Truthy(e.si))
-                rate *= DialogueDelivery.DeliveryRate(world);
-            // Everyone at the scene says a shout like a shout and a stumble like a stumble.
-            if (lane == "talk") rate *= DialogueDelivery.Inflection(e.text);
-            rate = Js.Round(rate * 100) / 100;
+            // Each person keeps their own take on their voice (the cast), the same for every line they say. Playing a recording
+            // faster also makes it higher, so a speed that followed the mood or the punctuation gave one person a new voice
+            // with every line, like a machine. The mood is in how the line was recorded.
+            var rate = Js.Round(CastRate(world, e) * 100) / 100;
             if (rate != 1)
             {
                 e.rate = rate;
@@ -595,6 +592,7 @@ namespace PaidLeave.Sim
             opts ??= new SayOpts();
             var f = world.floor;
             var e = new SimEvent(line) { t = world.t };
+            e.text = Hours.Line(world, e.text);
             if (e.type == "ask" && f.spokenAsk == e.id) e.spoken = true;
             // The suspect and officer the code is acting as, the way their wrappers tag events made now.
             if (world.si > 0 && (e.type == "ask" || e.type == "speak" && Js.Same(e.who, "driver"))) e.si = world.si;
@@ -738,6 +736,40 @@ namespace PaidLeave.Sim
             && w.ems.phase != "driving"
             && w.ems.again != true;
 
+        static readonly Regex MEDICS_COMING = Js.Re(@"^Copy.* en route\b", "");
+        static readonly Regex BACKUP_COMING = Js.Re(@"\b(unit 14|fourteen|backup)\b.*\b(en route|on the way|coming to you|minutes?|seconds out)\b", "i");
+
+        static readonly Regex MEDICS_STAGING = Js.Re(@"\bstaging nearby\b", "");
+
+        /// <summary>Dispatch answers what the officer asked for by radio.</summary>
+        static readonly Regex ANSWER = Js.Re(@"^(Copy\b|Unit 12, copy\b)", "");
+        /// <summary>The sound asks too: an answer doesn't wait there for the talk to pause.</summary>
+        public static bool Answers(string text) => ANSWER.IsMatch(text);
+
+        /// <summary>
+        /// A radio line about somebody who is on their way, and they are here by now: an ambulance (Eric's report 587), or Unit 14. Or about
+        /// medics who wait down the street, and they have come in since. The sound
+        /// asks too, for a line that is waiting for its turn there.
+        /// </summary>
+        public static bool Arrived(World w, string text) =>
+            MedicsHere(w) && MEDICS_COMING.IsMatch(text)
+            || w.ems?.staged != true && MEDICS_STAGING.IsMatch(text)
+            || BACKUP_COMING.IsMatch(text) && w.officers.Exists(o => o.ai?.onSceneAt >= 0)
+            || w.backup != null && PLANNED.IsMatch(text);
+
+        /// <summary>The call's own "Unit 14 is en route to back you. E.T.A. four minutes.": old news once the officer has called for backup.</summary>
+        static readonly Regex PLANNED = Js.Re(@"\b(unit 14|fourteen|backup)\b.*\bminutes?\b", "i");
+
+        /// <summary>It still had the radio as the officer called, and the answer waited behind a line that nobody heard.</summary>
+        internal static void ForgetPlanned(World world)
+        {
+            var f = world.floor;
+            var n = f.now.radio;
+            if (n == null || !world.events.Exists(e => e.type == "radio" && e.t == n.from && PLANNED.IsMatch(e.text ?? ""))) return;
+            f.now["radio"] = null;
+            f.freeAt["radio"] = f.endedAt["radio"] = world.t;
+        }
+
         /// <summary>Once a tick: lines whose turn has come are said, and remarks that waited too long are let go.</summary>
         public static void UpdateFloor(World world)
         {
@@ -762,9 +794,8 @@ namespace PaidLeave.Sim
                 {
                     // Help on its way, or a dog still sniffing, is no news once the call is over.
                     if (world.mission.ended && w.lane == "radio" && ON_THE_WAY.IsMatch(w.e.text)) return false;
-                    // Nor an ambulance on its way that has been standing here since (Eric's report 587).
-                    if (w.lane == "radio" && MedicsHere(world) && Js.Re(@"^Copy.* en route\b", "").IsMatch(w.e.text))
-                        return false;
+                    // Nor anybody on their way who has been standing here since.
+                    if (w.lane == "radio" && Arrived(world, w.e.text)) return false;
                     // Nor is what the call is about, to an officer who is in the middle of it.
                     if (w.lane == "radio"
                         && w.briefing == true
@@ -784,13 +815,13 @@ namespace PaidLeave.Sim
             foreach (var lane in new List<string> { "talk", "radio" })
             {
                 if (f.now[lane] != null && f.now[lane].until <= world.t) f.now[lane] = null;
-                // The radio keeps its news until nobody is in the middle of a scene.
-                if (lane == "radio"
-                    && Js.Truthy(SceneRules.SceneSilences(world, new SceneSilencesLine { type = "radio" }, "wait")))
-                    continue;
+                // The radio keeps its news until nobody is in the middle of a scene. Only what the officer asked for himself is answered in
+                // between, after the usual wait for a gap: backup came to a long talk without a word from anybody.
+                var hush = lane == "radio" ? SceneRules.SceneSilences(world, new SceneSilencesLine { type = "radio" }, "wait") : null;
+                if (hush == "drop") continue;
                 for (; ; )
                 {
-                    double i = f.waiting.FindIndex(w => w.lane == lane);
+                    double i = f.waiting.FindIndex(w => w.lane == lane && (hush == null || w.aside != true && ANSWER.IsMatch(w.e.text)));
                     // Colour that is still waiting for a quiet moment never holds up news behind it.
                     if (i >= 0
                         && f.waiting[(int)i].aside == true

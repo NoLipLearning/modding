@@ -31,7 +31,11 @@ namespace PaidLeave.Sim
         {
             if (world.mission.ended) return;
             // The horde arena ends only when the officer goes down.
+            // (As a call in a shift the march can be closed with Code 4, like any other.)
+            if (reason == "cleared" && Protest.On(world) && world.opts.inShift == true) reason = "hordeOver";
             if (world.opts.horde == true && reason != "hordeOver") return;
+            // Between calls there is no call to end: the camera went off and the picture stayed black until the next one.
+            if (world.opts.patrol == true && HasCamOff(reason)) return;
             world.mission.ended = true;
             world.mission.endAt = world.t + (HasCamOff(reason) ? Math.Max(delay, CAM_OFF_SECONDS) : delay);
             world.mission.endReason = reason;
@@ -204,7 +208,12 @@ namespace PaidLeave.Sim
 
         internal static void RunAction(World world, SharedSchemasAction a)
         {
-            if (a.radio != null) Radio(world, a.radio);
+            if (a.radio != null)
+            {
+                // "Unit 14 is two minutes out", with Unit 14 standing there or twenty seconds away by dispatch's own word.
+                if (world.backup == null || !Js.Re(@"\b(unit 14|fourteen|backup)('s| is)\b.*\bminutes? out\b", "i").IsMatch(a.radio))
+                    Radio(world, a.radio);
+            }
             else if (a.send != null)
             {
                 var c = world.civilians.Find(x => x.id == a.send);
