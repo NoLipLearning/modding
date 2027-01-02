@@ -178,3 +178,7 @@ A successful door kick shows a right boot on the bodycam and drives the officerâ
 - **People choose whether to put their hands up, and how** (`Rules/Sim/HandsUp.cs`): high, by the head, in front, behind the head, or only one. Who doesn't want to folds his arms, shrugs, waves it off or points, and may come round when told again. A gun on them settles it for bystanders.
 - **Punches** (`Rules/Sim/Combo.cs`): a jab, a straight right, and a haymaker for whoever keeps going. A miss or a pause starts again at the jab. Everybody's fist is there when it lands; poses eased it, so it arrived after his head had gone back (`Striking` in `People/Poses/Life.cs`).
   Checks for all five: `dotnet run -c Release -- takedowns` in `tools/unity/playcs`, or one part of it: `tackle`, `clinch`, `off`, `cuffing`, `choose`, `looks`, `punches`, `films`. Films: `--call=chaos:hands:tackle|slip|punches|off|kneel|up` (`Core/StagedHands.cs`).
+
+## Optional door kick
+
+With `--new-kick`, a kick waits five game ticks for impact before the lock, door, sound and reaction change. Every player in a test session must start with the same setting. Leaving the switch out restores the immediate swing with no kick animation. Both live views aim at the latch side. The short officer model steps forward visually without moving the player's collision position.

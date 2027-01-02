@@ -453,6 +453,7 @@ namespace PaidLeave.Sim
             gear = o.gear;
             gearAt = o.gearAt;
             kickReadyAt = o.kickReadyAt;
+            kickPanel = o.kickPanel;
             autoCuff = o.autoCuff;
             lean = o.lean;
             seated = o.seated;
