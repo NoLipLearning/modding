@@ -41,8 +41,8 @@ namespace PaidLeave.Sim
         /// <summary>A haymaker puts a man down even when he saw it coming, only not as often.</summary>
         internal static bool Fresh(World world, string blow) => blow == "haymaker" && world.rng.Next() < 0.35;
 
-        /// <summary>How far it sends somebody back (m).</summary>
-        internal static double Push(string blow) => blow == "jab" ? 0.12 : blow == "cross" ? 0.25 : blow == "haymaker" ? 0.7 : 0.4;
+        /// <summary>How far it sends somebody back (m). It is all done in one tick, so a body that falls with it flies off at that speed.</summary>
+        internal static double Push(string blow) => blow == "jab" ? 0.12 : blow == "cross" ? 0.25 : blow == "haymaker" ? 0.3 : 0.4;
 
         /// <summary>How hard it looks: what it does to a head (1 the old hook).</summary>
         public static double Weight(string blow) => blow == "jab" ? 0.6 : blow == "haymaker" ? 1.5 : 1;

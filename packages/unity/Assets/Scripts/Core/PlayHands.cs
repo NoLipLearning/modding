@@ -96,6 +96,8 @@ namespace PaidLeave.Core
                 if (idle != null && Peaceful(w)) gest = (idle, w.t);
                 else if (idle != null) handsBusyAt = w.t;
             }
+            // With both hands on somebody there is none for the radio, and it does not come up afterwards, over the man who got away.
+            if (doing is "cuff" or "haul") gest = null;
             if (doing != handsDoing)
             {
                 handsFrom = handsOn.Count > 0 ? (handsOn, w.t) : ((List<HandPose>, double)?)null;

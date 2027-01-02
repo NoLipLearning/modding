@@ -129,6 +129,8 @@ namespace PaidLeave.Views
             var give = Math.Sin(Clamp01((u - Combo.Like(blow).windup) / 0.25) * Math.PI);
             at.z += 0.05 * give;
             at.y -= 0.03 * give;
+            // The haymaker comes across where this one is: it swings back and down out of the way, as it would.
+            if (blow == "haymaker") at = Mix(at, new At(0.4, -0.66, -0.3, 0.3, 0.1, 0.4), Ease(Clamp01(u / 0.3)) * (1 - Ease(Clamp01((u - Combo.Like(blow).windup - 0.42) / 0.25))));
             return Look(at, s, true);
         }
 

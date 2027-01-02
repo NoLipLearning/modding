@@ -126,10 +126,13 @@ namespace PaidLeave.Core
         World clinchIn;
         int clinchOf;
         double clinchTo = -1;
+        /// Where those eyes are now. (Not read back from the officer: he turns once per step of the rules, and there are more pictures than that.)
+        double clinchYaw, clinchPitch;
         (double yaw, double pitch)? ScuffleLook(World w, double dt)
         {
             if (w != clinchIn) (clinchIn, clinchTo) = (w, -1);
             var g = w.scuffle;
+            if (w.t >= clinchTo && Me < w.officers.Count) (clinchYaw, clinchPitch) = (w.officers[Me].yaw, w.officers[Me].pitch);
             if (g != null && g.oi == Me && (g.kind == "tackle" || g.kind == "slip")) (clinchOf, clinchTo) = ((int)g.si, w.t + 0.5);
             if (w.t >= clinchTo || Me >= w.officers.Count) return null;
             var (o, him) = (w.officers[Me], clinchOf == 0 ? w.driver : Suspects.SuspectAt(w, clinchOf));
@@ -137,9 +140,11 @@ namespace PaidLeave.Core
             double dx = him.pos.x - o.pos.x, dz = him.pos.z - o.pos.z, far = V8.Hypot(dx, dz);
             if (far < 0.05) return null;
             var down = him.ragdoll != null || him.state == "prone" || him.state == "struggling";
-            var ease = Math.Min(1, dt * 9);
+            var ease = Math.Min(1, dt * (g?.kind == "slip" ? 16 : 9));
             var pitch = down ? -Math.Atan2(1.15, Math.Max(0.6, far)) : -0.3;
-            return (o.yaw + SharedMath.WrapAngle(Math.Atan2(-dx, -dz) - o.yaw) * ease, o.pitch + (pitch - o.pitch) * ease * 0.6);
+            clinchYaw += SharedMath.WrapAngle(Math.Atan2(-dx, -dz) - clinchYaw) * ease;
+            clinchPitch += (pitch - clinchPitch) * ease * 0.6;
+            return (clinchYaw, clinchPitch);
         }
         /// How the last picture was treated.
         R.PostParams lastPost;

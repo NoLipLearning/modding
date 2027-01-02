@@ -99,6 +99,8 @@ static partial class Program
         (d.ragdoll, d.ragdolled) = (null, false);
     }
 
+    /// EVERY=<n>: a picture each n-th frame of the films; FILM=<name>: only that one.
+    static int? Every => int.TryParse(Environment.GetEnvironmentVariable("EVERY"), out var n) ? n : null;
     static int Takedowns(PaidLeave.Replay.CallBook book, string content, string only)
     {
         PaidLeave.People.Poser.On = true;
@@ -222,8 +224,8 @@ static partial class Program
                         if (PaidLeave.People.Holds.haul?.Invoke(0, t.views.camera) != null) held++;
                         near = Math.Min(near, Skin(t.views.driver.Bones, t.Lens));
                     }
-                    // And afterwards he is still in the picture: on the ground, or on his way out.
-                    if (w.events.FindLast(e => e.type == "takedown") is { } td && w.t - td.t > 0.3 && w.t - td.t < 0.5)
+                    // And from then on he stays in the picture: down to the ground, or under his arm, round behind him and off.
+                    if (w.events.FindLast(e => e.type == "scuffle" && (e.phase == "win" || e.phase == "lose")) is { } td && w.t - td.t < 1)
                     {
                         after++;
                         var at = t.views.driver.Bones.spine.GetWorldPosition(new Vector3()).Sub(t.Lens).ApplyQuaternion(t.views.camera.GetWorldQuaternion(new Quaternion()).Invert());
@@ -233,7 +235,7 @@ static partial class Program
                     if (w.t > 1.5 && n % 12 == 0) { t.Shot($"{name}-{n:000}-eye"); t.Beside($"{name}-{n:000}-side", t.views.driver.Bones, 1.5); }
                 }
                 t.play.Stop();
-                Say(seen > 20 && held == seen && near > 0.1 && after > 5 && lost == 0, $"{name}: out of sight afterwards in {lost} of {after}: the officer's hands are on him in {held} of {seen} pictures, his skin {near:0.00} m from the lens at the nearest; he is {w.driver.state}");
+                Say(seen > 20 && held == seen && near > 0.5 && after > 50 && lost == 0, $"{name}: out of sight afterwards in {lost} of {after}: the officer's hands are on him in {held} of {seen} pictures, his skin {near:0.00} m from the lens at the nearest; he is {w.driver.state}");
             }
         if (Do("looks"))
         {
@@ -312,18 +314,18 @@ static partial class Program
         }
         if (Do("films"))
             // The scenes for the films from Unity (StagedHands.cs) still show what they are for.
-            foreach (var name in StagedHands.Names)
+            foreach (var name in StagedHands.Names.Where(x => Environment.GetEnvironmentVariable("FILM") is not { } one || one == x))
             {
                 var t = new Desk3(book, content, Staged.Call, null, new WorldOpts { seed = 12, driverMode = "random", twists = "none", handsOn = true });
                 Staged.Begin(t.play, "hands:" + name);
-                for (var n = 0; n < 60 * 9; n++) { t.Frame(); if (n % 36 == 0 && t.w.t > 1.8) t.Shot($"film-{name}-{n:000}"); }
+                for (var n = 0; n < 60 * 9; n++) { t.Frame(); if (n % (Every ?? 36) == 0 && t.w.t > 1.8) t.Shot($"film-{name}-{n:000}"); }
                 bool Seen(string type, Func<SimEvent, bool> ok) => t.w.events.Exists(e => e.type == type && ok(e));
                 var good = name switch
                 {
                     "tackle" => Seen("takedown", e => e.ok == true), "slip" => Seen("takedown", e => e.ok != true), "punches" => Seen("punch", e => e.hit is true && e.kind as string == "haymaker"),
                     "off" => t.w.walkers[t.w.walkers.Count - 1].stop == null, "kneel" => t.w.driver.state == "cuffed", _ => t.w.driver.state == "hands_up",
                 };
-                Say(good, $"film of {name}: he is {t.w.driver.state} at the end");
+                Say(good, $"film of {name}: he is {t.w.driver.state} at the end, {SharedMath.Dist2d(t.w.driver.pos, t.w.officer.pos):0.0} m away");
                 t.play.Stop();
             }
         if (Do("punches"))

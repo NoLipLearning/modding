@@ -7,7 +7,7 @@ namespace PaidLeave.Core
     /// --call=chaos:hands:tackle` and the others, with and without `--old-cuffs`. Two seconds in it starts, and it is over by the ninth.
     public static class StagedHands
     {
-        /// tackle: he grabs him, hangs on and throws him. slip: he hangs on too slowly and is left holding air. punches: a jab, a straight
+        /// tackle: he grabs him, hangs on and throws him. slip: he hangs on too slowly and is left holding air, and off he runs. punches: a jab, a straight
         /// right, a haymaker. off: the cuffs come off somebody in the street. kneel: the cuffs go on a man on his knees. up: told to put his hands up.
         public static readonly string[] Names = { "tackle", "slip", "punches", "off", "kneel", "up" };
 
@@ -35,7 +35,7 @@ namespace PaidLeave.Core
                     o.pos = new Vec3 { x = 0, y = SharedTerrain.HeightAt(w.level, 0, 20), z = 20 };
                     // For the cuffs in the street the suspect of the call is out of the way.
                     d.pos = him != null ? new Vec3 { x = 0, y = o.pos.y, z = 45 } : new Vec3 { x = 0, y = o.pos.y, z = name == "up" ? 22 : 20.95 };
-                    (d.yaw, d.intent, d.compliance, d.state, d.t) = (Math.PI, name is "up" or "kneel" ? "comply" : "fight", name == "kneel" ? 95 : 20, name == "kneel" ? "kneeling" : "standing", 0);
+                    (d.yaw, d.intent, d.compliance, d.state, d.t) = (Math.PI, name switch { "up" or "kneel" => "comply", "slip" => "flee", _ => "fight" }, name == "kneel" ? 95 : 20, name == "kneel" ? "kneeling" : "standing", 0);
                     d.stayKneel = name == "kneel";
                     if (name == "kneel") w.scuffled = null;
                 }
@@ -47,7 +47,7 @@ namespace PaidLeave.Core
                 var at = him?.pos ?? d.pos;
                 double dx = at.x - o.pos.x, dz = at.z - o.pos.z;
                 // The view goes along by itself while he has hold of him (ScuffleLook).
-                if (w.scuffle == null) (i.yaw, i.pitch) = (V8.Hypot(dx, dz) < 0.2 ? Math.PI : V8.Atan2(-dx, -dz), d.ragdoll != null ? -0.7 : name is "punches" or "up" ? -0.1 : -0.35);
+                if (w.scuffle == null) (i.yaw, i.pitch) = (V8.Hypot(dx, dz) < 0.2 ? Math.PI : V8.Atan2(-dx, -dz), d.ragdoll != null ? -V8.Atan2(1.1, Math.Max(0.9, V8.Hypot(dx, dz))) : name == "kneel" && d.state == "cuffed" ? -0.75 : name is "punches" or "up" ? -0.1 : -0.35);
                 if (w.t < 2) return;
                 switch (name)
                 {
