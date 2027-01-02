@@ -1,0 +1,115 @@
+// Written for the C# game: driving a patrol car and kicking a door in, for two short films.
+using System;
+using PaidLeave.Sim;
+
+namespace PaidLeave.Core
+{
+    /// `--call=move:wheel --seconds=16`: the officer gets in, drives off, turns hard both ways, slides with the handbrake, stops and gets out.
+    /// `--call=move:kick --seconds=5`: a shut door kicked in, through the bodycam. `move:kick:partner`: a partner kicks it, and the officer looks on.
+    public static class MovesFilm
+    {
+        public const string Call = "drunk-disorderly";
+
+        public static void Begin(Play play, string what, bool partner = false)
+        {
+            play.NoRadio = true;
+            if (what == "wheel") Wheel(play); else Kick(play, partner);
+        }
+
+        static void Wheel(Play play)
+        {
+            Vehicle car = null;
+            double pitch = -0.28;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var o = w.officer;
+                (i.move, i.fire, i.aim, i.interact, i.sprint) = (new XZ(), false, false, false, false);
+                if (car == null)
+                {
+                    var (at, way) = Open(w);
+                    car = VehicleRules.NewCar("unit", at, way);
+                    w.cars.Add(car);
+                    o.pos = VehicleRules.CarPoint(car, VehicleRules.DRIVER_DOOR);
+                }
+                var t = w.t;
+                i.yaw = o.seated == true ? VehicleRules.SeatYaw(car) : car.yaw + Math.PI / 2;
+                // Down at the hands first, then where the car goes, and at the hands again in the slide.
+                pitch += ((t < 4 || t is > 9 and < 10.5 ? -0.5 : -0.2) - pitch) * 0.06;
+                i.pitch = pitch;
+                i.interact = t is > 1 and < 1.1 || t > 14.5 && t < 14.6;
+                if (o.seated != true) return;
+                double gas = t < 2.5 ? 0 : t < 10 ? 1 : Math.Abs(car.speed) < 0.5 ? 0 : -Math.Sign(car.speed);
+                i.move = new XZ { x = t is > 4.5 and < 5.5 ? 1 : t is > 5.8 and < 6.45 ? -1 : t is > 8.6 and < 9.6 ? 1 : 0, z = gas };
+                i.jump = t is > 8.8 and < 9.5;
+            };
+        }
+
+        /// Where a car can go the furthest straight on, with room for a slide beside it: the longest road there is.
+        static (Vec3 at, double yaw) Open(World w)
+        {
+            var probe = VehicleRules.NewCar("probe", new Vec3(), 0);
+            (double far, Vec3 at, double yaw) best = (0, new Vec3(w.officer.pos), 0);
+            bool Free(double x, double z) { probe.pos = new Vec3 { x = x, y = 0, z = z }; return !VehicleRules.CarBlocked(w, probe); }
+            for (var turn = 0; turn < 4; turn++)
+                for (double x = -96; x <= 96; x += 4)
+                    for (double z = -96; z <= 96; z += 4)
+                    {
+                        double yaw = probe.yaw = turn * Math.PI / 2, sx = Math.Round(Math.Sin(yaw)), sz = Math.Round(Math.Cos(yaw)), far = 0;
+                        while (far < 110 && Free(x + sx * far, z + sz * far) && Free(x + sx * far + sz * 2, z + sz * far - sx * 2) && Free(x + sx * far - sz * 2, z + sz * far + sx * 2)) far += 2;
+                        if (far > best.far) best = (far, new Vec3 { x = x, y = 0, z = z }, yaw);
+                    }
+            return (best.at, best.yaw);
+        }
+
+        static void Kick(Play play, bool partner)
+        {
+            var door = -1;
+            double yaw = 0;
+            Vec3 from = null, beside = null, middle = null;
+            play.TestInput = i =>
+            {
+                var w = play.World;
+                var o = w.officer;
+                (i.move, i.fire, i.aim, i.interact, i.sprint) = (new XZ(), false, false, false, false);
+                if (door < 0)
+                {
+                    (door, from, beside, middle) = Shut(w);
+                    if (door < 0) throw new InvalidOperationException("No shut door with room before it in this call.");
+                    if (partner) WorldRules.AddOfficer(w, "Friend");
+                }
+                yaw = Math.Atan2(-(middle.x - from.x), -(middle.z - from.z));
+                var who = partner ? w.officers[1] : o;
+                if (w.t < 1.5) (who.pos, who.yaw, who.vel) = (new Vec3(from), yaw, new Vec3());
+                if (partner && w.t < 1.5) o.pos = new Vec3(beside);
+                (i.yaw, i.pitch) = partner ? (Math.Atan2(-(from.x - beside.x), -(from.z - beside.z)), -0.12) : (yaw, -0.15);
+                if (!partner) { i.kick = w.t is > 1.5 and < 1.6; return; }
+                if (w.t <= 1.5 || who.kickReadyAt > 0) return;
+                w.officer = who;
+                PaidLeave.Sim.Doors.KickDoor(w, door);
+                w.officer = o;
+            };
+        }
+
+        /// A shut door, where to stand before it, and where to look on from: nothing in the way of either.
+        static (int, Vec3, Vec3, Vec3) Shut(World w)
+        {
+            for (var n = 0; n < w.level.doors.Count; n++)
+            {
+                var d = w.level.doors[n];
+                if (d.kind == "gate" || w.doors[n].open || w.doors[n].peek || w.doors[n].off != null) continue;
+                var ends = PaidLeave.Sim.Doors.DoorSegment(d, 0);
+                double x = (ends[0].x + ends[1].x) / 2, z = (ends[0].z + ends[1].z) / 2, ax = (ends[1].x - ends[0].x) / d.width, az = (ends[1].z - ends[0].z) / d.width;
+                foreach (var side in new[] { 1, -1 })
+                    foreach (var left in new[] { 1, -1 })
+                    {
+                        Vec3 At(double out_, double along) { double px = x - az * side * out_ + ax * left * along, pz = z + ax * side * out_ + az * left * along; return new Vec3 { x = px, y = SharedTerrain.HeightAt(w.level, px, pz), z = pz }; }
+                        Vec3 a = At(0.95, 0), b = At(2.3, 2);
+                        Vec3 Up(Vec3 p) => new Vec3 { x = p.x, y = p.y + 1, z = p.z };
+                        if (Raycast.LineOfSight(w, Up(a), Up(b)) && Raycast.LineOfSight(w, Up(a), Up(At(3, 0))) && Raycast.LineOfSight(w, Up(b), Up(At(2.3, 2.8)))) return (n, a, b, new Vec3 { x = x, y = a.y, z = z });
+                    }
+            }
+            return (-1, null, null, null);
+        }
+    }
+}
