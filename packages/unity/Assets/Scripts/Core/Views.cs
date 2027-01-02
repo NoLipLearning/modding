@@ -1370,6 +1370,31 @@ namespace PaidLeave.Core
             return true;
         }
 
+        /// The people of the street while the unit is at a call, out of sight. All of them were made anew in the first picture after it, and the last one of
+        /// the call, black because the bodycam is off, stayed up that long (0.2 to 0.5 s outside Unity).
+        readonly Dictionary<string, IPerson> resting = new Dictionary<string, IPerson>();
+        const int RESTING_MAX = 64;
+        /// Who is not told by name or job is dressed by their place in the row.
+        static string WalkerKey(int i, object who) => who == null ? "street " + i : who is string name ? "who " + name : "job " + who;
+        void Rest(string key, IPerson h)
+        {
+            if (resting.Count >= RESTING_MAX || resting.ContainsKey(key))
+            {
+                h.Dispose();
+                return;
+            }
+            if (h.Look.big) h.SetBig(false);
+            var root = h.Bones.root;
+            (root.visible, root.held, root.away) = (false, false, false);
+            resting.Add(key, h);
+        }
+        IPerson Rested(string key)
+        {
+            if (!resting.Remove(key, out var h)) return null;
+            h.Bones.root.visible = true;
+            return h;
+        }
+
         static object WhoIs(FrameWalkers w) => w.who ?? (object)w.job;
 
         void PlaceWalkers(TypesFrame f)
@@ -1381,7 +1406,7 @@ namespace PaidLeave.Core
             while (walkers.Count > keep)
             {
                 var last = walkers.Count - 1;
-                walkers[last].Dispose();
+                Rest(WalkerKey(last, walkerWas[last]), walkers[last]);
                 walkers.RemoveAt(last);
                 walks.RemoveAt(last);
                 walkerWas.RemoveAt(last);
@@ -1392,8 +1417,12 @@ namespace PaidLeave.Core
             {
                 // Passers-by are dressed by hand, the same for everyone who sees them.
                 var w = f.walkers[walkers.Count];
-                var h = people.Make(Dressed(!string.IsNullOrEmpty(w.who) ? Residents.RESIDENTS[w.who].look : w.job is { } job ? Looks.WorkLook(job) : Looks.StreetLook(walkers.Count)), scene);
-                if (w.who == "judge") h.Bones.spine.Add(CourtKit.JudgeCollar());
+                var h = Rested(WalkerKey(walkers.Count, WhoIs(w)));
+                if (h == null)
+                {
+                    h = people.Make(Dressed(!string.IsNullOrEmpty(w.who) ? Residents.RESIDENTS[w.who].look : w.job is { } job ? Looks.WorkLook(job) : Looks.StreetLook(walkers.Count)), scene);
+                    if (w.who == "judge") h.Bones.spine.Add(CourtKit.JudgeCollar());
+                }
                 EmptyHands(h);
                 walkers.Add(h);
                 walks.Add(new WalkerPosing());
@@ -1446,12 +1475,12 @@ namespace PaidLeave.Core
             foreach (var c in moving) if (!c.police && c.ambulance != true) driven.Add(c);
             while (motorists.Count > driven.Count)
             {
-                motorists[motorists.Count - 1].Dispose();
+                Rest("driver " + (motorists.Count - 1), motorists[motorists.Count - 1]);
                 motorists.RemoveAt(motorists.Count - 1);
             }
             while (motorists.Count < driven.Count && !Enough())
             {
-                var h = people.Make(MotoristLook(motorists.Count), scene);
+                var h = Rested("driver " + motorists.Count) ?? people.Make(MotoristLook(motorists.Count), scene);
                 EmptyHands(h);
                 motorists.Add(h);
             }

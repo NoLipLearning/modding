@@ -805,6 +805,9 @@ static partial class Program
                 var whole = app.Views.GetType().GetField("whole", hidden).GetValue(app.Views);
                 return ((Sim.LevelEnv)whole.GetType().GetField("env", hidden).GetValue(whole)).background?.ToString();
             }
+            // Whoever is in the street, and whether it is still them after a call: made anew they held up its last picture, a black one.
+            List<PaidLeave.People.IPerson> Street() => ((List<PaidLeave.People.IPerson>)app.Views.GetType().GetField("walkers", hidden).GetValue(app.Views)).ToList();
+            var (street, patrolled, strangers, closed) = (new List<PaidLeave.People.IPerson>(), true, 0, 0);
             var (dark, longest, next, before, seen) = (0.0, 0.0, 0.0, GC.GetTotalAllocatedBytes(), "");
             for (var i = 0; i < Of("LENGTH", 720) * 60 && app.Desk.Mode == "play"; i++)
             {
@@ -827,8 +830,15 @@ static partial class Program
                 }
                 if (s.call != null && w == s.call && w.scene?.clock == null && app.Views.Everybody) asPlayed[w.seed] = (PaidLeave.Town.TimeOfDay.ShownClock(w.incident.clock), Sky());
                 app.Play.Advance(1 / 30.0);
-                if (i % 15 == 0) Turn(1 / 1000.0);
+                if (app.Play.Shift.call != null && patrolled) (street, patrolled) = (Street(), false);
+                if (i % 15 == 0 || app.Play.Shift.call == null && !patrolled) Turn(1 / 1000.0);
+                if (app.Play.Shift.call == null && !patrolled && app.Desk.Mode == "play")
+                {
+                    (patrolled, closed) = (true, closed + 1);
+                    strangers += Street().Take(street.Count).Count(h => !street.Contains(h));
+                }
             }
+            Want(closed > 0 && street.Count > 0 && strangers == 0, $"after {closed} calls the same {street.Count} people are in the street, {strangers} made anew");
             var finished = app.Play.Shift.calls.FindAll(c => c.recording != null && asPlayed.ContainsKey(c.recording.seed));
             app.Video.Videos.Exit();
             app.Desk.Mode = "video";
