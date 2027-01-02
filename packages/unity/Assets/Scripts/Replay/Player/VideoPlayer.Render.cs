@@ -150,12 +150,12 @@ namespace PaidLeave.Replay
         /// The picture of this moment.
         public void Render(double dt)
         {
-            if (plan == null || rec == null || review == null) return;
             if (show != null && show.el < FromRules.ReelCardS)
             {
                 RenderCard(show);
                 return;
             }
+            if (plan == null || rec == null || review == null) return;
             RenderFootage(dt);
         }
         void RenderFootage(double dt)
