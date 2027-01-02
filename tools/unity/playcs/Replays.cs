@@ -94,4 +94,26 @@ static partial class Sweep
             k.App.Video.Videos.Exit();
         }
     }
+
+    /// The online co-op server sleeps when nobody plays. The installed game asked it once and then said there was none.
+    static void Asleep(Kit k)
+    {
+        (string state, int asked) Ask(string address, double wakes, double seconds)
+        {
+            double now = 0;
+            var asked = 0;
+            var ui = new CoopOnlineUi(Doc.Create("div"), () => address, (_, say) => { asked++; if (now >= wakes) say(true); });
+            for (; now < seconds; now += 0.1) k.Turn(0.1, null);
+            return (ui.State, asked);
+        }
+        var online = PaidLeave.Online.Server.Url(PaidLeave.Online.PageAddress.App);
+        var early = Ask(online, 20, 15);
+        k.Want(early.state == "waking", $"after 15 s it says that {online} is waking up ({early.state}, asked {early.asked} times)");
+        var late = Ask(online, 20, 35);
+        k.Want(late.state == "ready", $"a server that needs 20 s to wake is found by itself ({late.state}, asked {late.asked} times)");
+        var never = Ask(online, 9999, 260);
+        k.Want(never.state == "missing" && never.asked == 18, $"one that never wakes is given up on ({never.state}, asked {never.asked} times)");
+        var here = Ask("ws://192.168.1.5:8787/ws", 9999, 10);
+        k.Want(here.state == "missing" && here.asked == 1, $"one on this network is asked once ({here.state}, asked {here.asked} times)");
+    }
 }

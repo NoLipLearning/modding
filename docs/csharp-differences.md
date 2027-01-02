@@ -101,6 +101,7 @@ Copied as they are, though they look like faults (for Eric to decide on later):
 - **An officer who stays down** is shown by a camera under the ceiling or on a pole 2.6 s after the fall, if they lie there for more than 7 s. After 5 s of that it goes on to the next still, shot or words of the narrator, or to its summary; at once where no camera sees them. Whoever picked the bodycam view keeps it.
 - **Blood on the lens** of the video stays on the camera it fell on (it was on every other camera too).
 - **The video's summary page**: the newspaper ends above the buttons, and the press release's heading has no dark edge.
+- **Co-op on the online game** from the installed game keeps trying for about 90 s and says the server is waking up (it asked once). As in the browser.
 - **The horde** has no radio call, task list or "Code 4" of the bar fight; on patrol with no call running there is no "Code 4" either.
 - **A ticket** for somebody who was stopped for nothing in particular names no reason (it said "{reason}").
 - **The talk list** keeps off the readout on the taser.
